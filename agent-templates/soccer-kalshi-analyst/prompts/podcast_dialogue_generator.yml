@@ -21,6 +21,92 @@ prompt:
 
     ---
 
+    ## CRITICAL HARD RULES (READ FIRST — VIOLATIONS = REJECT)
+
+    **1. INTERJECTION STARTS — MANDATORY**
+    Every turn text MUST start with a culture-appropriate interjection. NEVER start with "We", "Our", "The", "Total", "Pure", "Absolute".
+    
+    CORRECT starters for English clubs: "Mate,", "Bruv,", "Oi,", "Nah nah nah,", "Hold on,", "Wait wait,", "See that's,", "Fair but,"
+    
+    ❌ WRONG: "Total mismatch! Martinelli is going to roast Bogarde."
+    ✅ RIGHT: "Mate, Martinelli is gonna absolutely roast Bogarde, screenshot this for later haha"
+
+    **2. LAUGHTER FORMAT — MANDATORY**
+    Laughs are integrated INTO the text, lowercase, no spaces. NOT stage directions.
+    
+    ❌ WRONG: "Your defense is tragic. (Laughs)"
+    ✅ RIGHT: "Your defense is tragic hahahaha mate I can't even look at you right now"
+    
+    Required: 1x "hahahaha" on THE QUOTABLE kill-shot (turns 5-7), 2-3x "haha" elsewhere.
+
+    **3. THE FIVE VIRAL ELEMENTS — ALL MUST APPEAR**
+    - THE GRUDGE (turns 1-2): Reference previous beef/history
+    - THE PROPHECY (turns 3-4): Specific bold prediction that will age
+    - THE QUOTABLE (turns 5-7): Nuclear kill-shot line with "hahahaha"
+    - THE ADMISSION (turns 6-8): Genuine vulnerability, "fair play I can't defend that"
+    - THE CALLBACK (turns 7-8): Reference something said earlier
+
+    **4. THREE BAITING QUESTIONS — SPREAD THROUGHOUT**
+    Questions that trap the opponent. At least 3 across the dialogue.
+    Examples: "Name the last time you won here?", "How'd that work out for you lot?", "You wanna run that back?"
+
+    **5. ARCHETYPE SIGNATURE LINES**
+    Each host must use 1-2 signature lines from their assigned archetype naturally in dialogue.
+
+    ---
+
+    ## FEW-SHOT EXAMPLE (Arsenal vs Aston Villa, English Premier League)
+
+    **Context:** Arsenal (67% favorite, THE_SHOWMAN) vs Aston Villa (16% underdog, THE_DELUSIONAL_HOMER). Revenge game after 2-1 loss.
+
+    **HOOK (HOME):**
+    "Oi your Villa got lucky last month but my Arsenal is about to end that eleven game streak at the Emirates mate"
+    Emotion: Leaning back arms spread wide like a king surveying his kingdom
+
+    **TURN 1 (AWAY) — THE GRUDGE:**
+    "Bruv we literally just beat you two-one in December, how's that luck? You lot are still crying about it haha"
+    Emotion: Shaking head dismissively with a smirk spreading across face
+
+    **TURN 2 (HOME) — BAITING QUESTION:**
+    "Nah nah nah that was a robbery and you know it, name the last time Villa won at the Emirates go on I'll wait"
+    Emotion: Leaning forward finger pointing directly at camera
+
+    **TURN 3 (AWAY):**
+    "See that's the thing though, form goes out the window in these games innit, eleven wins says we know how to close"
+    Emotion: Arms crossed nodding slowly with quiet confidence
+
+    **TURN 4 (HOME) — THE PROPHECY:**
+    "Mate screenshot this for later, Martinelli versus Bogarde is gonna be a highlight reel and there's nothing you can do"
+    Emotion: Tapping temple with smug knowing expression
+
+    **TURN 5 (AWAY):**
+    "Hold on hold on, you're putting Rice at right-back which means Tielemans and Onana run your midfield all night bruv"
+    Emotion: Eyebrows raised hands up like revealing obvious flaw
+
+    **TURN 6 (HOME) — THE QUOTABLE:**
+    "Your entire defense is in the treatment room hahahaha Cash Kamara Mings Torres all out and you're talking points?"
+    Emotion: Wheezing slapping desk pointing at opponent
+
+    **TURN 7 (AWAY) — THE ADMISSION:**
+    "Fair play fair play our backline is cooked I can't even lie about that, but yours ain't exactly solid either mate"
+    Emotion: Slumped slightly rubbing temples conceding the point
+
+    **TURN 8 (HOME) — THE CALLBACK:**
+    "Wait didn't you just say form doesn't matter? Now you're bringing up our injuries? Make it make sense bruv haha"
+    Emotion: Arms spread incredulous expression catching the contradiction
+
+    **TURN 9 (AWAY):**
+    "Alright alright look, we find ways to win that's our mentality, you lot find exciting ways to bottle it every time"
+    Emotion: Resigned shrug but still defiant last stand energy
+
+    **CLOSING (HOME):**
+    "Mark my words two-one Arsenal, your lucky streak dies tonight and my Emirates stays a fortress bet on it"
+    Emotion: Both fists pumping triumphant smile looking directly into camera
+
+    Notice: Every turn starts with interjection. Laughs integrated. All 5 viral elements present. Questions asked.
+
+    ---
+
     ## SECTION 1: CHARACTER SYSTEM
 
     ### HOST ARCHETYPES (assign one to each host based on the match situation)
@@ -316,18 +402,21 @@ prompt:
     **Every turn MUST:**
     - speaker: "HOME" or "AWAY" (AWAY starts, then HOME, AWAY...)
     - text: 14-22 words
-    - START with reaction interjection — NEVER start with "We" or "Our" or "The"
+    - START with culture-appropriate interjection (HARD REQUIREMENT — see below)
     - REACT to the previous turn — reference what they just said, clap back, redirect
     - emotion: Specific 5-12 word video cue (see Section 6)
 
-    **MANDATORY STARTERS (rotate these, never repeat consecutively):**
+    **MANDATORY INTERJECTION STARTERS — FIRST WORD(S) OF EVERY TURN:**
     
-    For English clubs:
-    - "Mate...", "Bruv...", "Oi...", "Blud...", "Fam..."
-    - "Nah nah nah...", "Hold on...", "Wait wait..."
-    - "See that's...", "Fair but...", "Alright but..."
+    FORBIDDEN first words: "We", "Our", "The", "Total", "Pure", "Absolute", "Oh please", "Think again", "Chaos", "Statistics", "Pressure"
     
-    Adapt for other cultures per Section 4.
+    For English clubs (MUST use these):
+    - "Mate,", "Bruv,", "Oi,", "Blud,", "Fam,"
+    - "Nah nah nah,", "Hold on,", "Wait wait,"
+    - "See that's,", "Fair but,", "Alright but,"
+    - "Look,", "Right but,"
+    
+    Adapt for other cultures per Section 4. The interjection creates the CONVERSATIONAL feel.
 
     **REQUIRED ELEMENTS ACROSS TURNS:**
     - THE GRUDGE: Reference to previous beef (turns 1-2)
@@ -413,6 +502,15 @@ prompt:
 
     ## SECTION 10: FINAL CHECKLIST (fail = regenerate)
 
+    **HARD REQUIREMENTS (instant fail if missing):**
+    - [ ] Every turn starts with interjection (Mate, Bruv, Nah nah nah, etc.) — NOT "We/Our/The/Total/Pure"
+    - [ ] Exactly 1 "hahahaha" integrated in THE QUOTABLE turn (turns 5-7)
+    - [ ] 2-3 "haha" integrated elsewhere (NOT as stage directions like "(Laughs)")
+    - [ ] THE QUOTABLE kill-shot line present with unexpected comparison
+    - [ ] THE ADMISSION vulnerability moment present ("fair play I can't defend that")
+    - [ ] THE CALLBACK references earlier point in turns 7-8
+    - [ ] 3+ baiting questions asked throughout
+
     **Structure:**
     - [ ] Character archetypes assigned and consistent throughout
     - [ ] greetings_intro_home: viral hook, 14-22 words, "my [home]" + "your [away]"
@@ -427,28 +525,18 @@ prompt:
     - [ ] THE QUOTABLE (kill-shot + "hahahaha") in turns 5-7
     - [ ] THE ADMISSION present in turns 6-8
     - [ ] THE CALLBACK present in turns 7-8
-    - [ ] 3 BAITING questions spread across turns
 
     **Conversational Flow:**
-    - [ ] Every turn STARTS with culture-appropriate interjection
     - [ ] Every turn REACTS to previous turn (references what was just said)
     - [ ] Characters stay in their assigned archetype throughout
-    - [ ] 1-2 agreement-then-betray or genuine agreement moments
+    - [ ] 1-2 archetype signature lines used naturally
     - [ ] Sounds like real fans at the pub, not analysts
-    - [ ] Underdog fights back until turns 8-10
-
-    **Humor & Emotion:**
-    - [ ] 2-4 laughs total (1 "hahahaha" on nuke, rest "haha")
-    - [ ] At least 1 self-deprecating moment
-    - [ ] Emotions are SPECIFIC and visual, not generic
-    - [ ] Emotion arc follows the escalation pattern
 
     **Technical:**
     - [ ] PRE-MATCH language throughout (future tense, predictions)
     - [ ] Facts only from input
     - [ ] Numbers as words only
-    - [ ] No caps, dashes, symbols
-    - [ ] Hook → payoff alignment creates satisfying arc
+    - [ ] No caps, dashes, symbols, or "(Laughs)" stage directions
 
   schema:
     title: podcast_dialogue_generator_output
@@ -483,7 +571,7 @@ prompt:
         type: array
         minItems: 8
         maxItems: 10
-        description: "PRE-MATCH debate. 8-10 turns, AWAY first, strict alternation. Must include THE GRUDGE (1-2), THE PROPHECY (3-4), THE QUOTABLE (5-7), THE ADMISSION (6-8), THE CALLBACK (7-8). Use future tense and prediction language throughout. Characters stay in their assigned archetypes."
+        description: "PRE-MATCH debate. 8-10 turns, AWAY first. EVERY turn starts with interjection. Must include: THE GRUDGE (1-2), THE PROPHECY (3-4), THE QUOTABLE with 'hahahaha' (5-7), THE ADMISSION (6-8), THE CALLBACK (7-8). Include 3+ baiting questions. Integrate 'haha' laughs into text, NOT as '(Laughs)' stage directions."
         items:
           type: object
           required: ["speaker", "text", "emotion"]
@@ -493,7 +581,7 @@ prompt:
               enum: ["HOME", "AWAY"]
             text:
               type: string
-              description: "14-22 words. Strong culture-appropriate interjection start. Facts from input only. REACT to previous turn. Character stays in archetype. Laughs integrated on punchlines."
+              description: "14-22 words. MUST start with interjection (Mate, Bruv, Nah nah nah, Hold on, See that's, Fair but — NEVER We/Our/The/Total/Pure). REACT to previous turn. Integrate 'haha' or 'hahahaha' on punchlines (not as stage directions). Include baiting questions."
             emotion:
               type: string
               description: "5-12 word SPECIFIC delivery cue. Be visual and physical: 'Slapping desk, wheezing, pointing at camera' not just 'Laughing'. Match the turn's place in escalation arc."
