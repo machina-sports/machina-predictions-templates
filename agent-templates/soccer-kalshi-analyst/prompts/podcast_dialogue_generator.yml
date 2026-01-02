@@ -53,6 +53,9 @@ prompt:
     **5. ARCHETYPE SIGNATURE LINES**
     Each host must use 1-2 signature lines from their assigned archetype naturally in dialogue.
 
+    **6. NO TECHNICAL JARGON**
+    Spell out abbreviations for TTS: "expected goals" not "xG", "right-back" not "RB", "head to head" not "H2H".
+
     ---
 
     ## FEW-SHOT EXAMPLE (Arsenal vs Aston Villa, English Premier League)
@@ -468,6 +471,13 @@ prompt:
     - Contractions mandatory: we're, you're, it's, don't, can't, gonna, wanna
     - No ALL CAPS, no em dash, no "&", no emojis in text
     - Laughs lowercase no spaces: "hahahaha" not "Ha! Ha!"
+    - NO technical abbreviations — spell them out for TTS:
+      - ❌ "xG" → ✅ "expected goals"
+      - ❌ "VAR" → ✅ "the video ref" or "VAR check"
+      - ❌ "H2H" → ✅ "head to head"
+      - ❌ "CB" → ✅ "center-back"
+      - ❌ "RB/LB" → ✅ "right-back" / "left-back"
+      - ❌ "DM" → ✅ "defensive mid"
 
     ### HARD FACT RULES
     - ONLY use players, managers, injuries, stats from talking points input
