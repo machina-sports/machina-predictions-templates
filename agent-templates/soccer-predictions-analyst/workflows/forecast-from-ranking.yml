@@ -140,7 +140,11 @@ workflow:
       name: store-prediction
       condition: $.get('prediction_document') is not None
       config:
-        action: save
+        action: update
+        force-update: true
+      filters:
+        name: soccer-prediction
+        metadata.eventCode: $.get('eventCode')
       documents:
         soccer-prediction: $.get('prediction_document')
       metadata:

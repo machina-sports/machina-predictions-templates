@@ -149,7 +149,12 @@ Tasks:
 
 **3. event-update.yml**
 - Updates `sport:Event` with `forecasted: true` flag
-- Prevents duplicate predictions
+- Marks events as processed
+
+**Duplicate Prevention:**
+- `store-prediction` task uses `action: update` with `filters` on `metadata.eventCode`
+- If prediction exists for an event → overwrites (no duplicates)
+- If prediction doesn't exist → creates new document
 
 ### Python Scripts
 
@@ -181,21 +186,24 @@ def extract_event_data(request_data):
 ```python
 def extract_team_rankings(request_data):
     params = request_data.get('params', request_data)
-    # Extract rankings array from power-rankings-progressive document
-    rankings = power_rankings_doc.get('value', {}).get('rankings', [])
+    # Extract HOME/AWAY specific rankings from power-rankings-progressive document
+    rankings_home = power_rankings_doc.get('value', {}).get('rankings_home', [])
+    rankings_away = power_rankings_doc.get('value', {}).get('rankings_away', [])
+    rankings_total = power_rankings_doc.get('value', {}).get('rankings_total', [])
     
-    # Find home and away teams by team_id
-    home_ranking = next((t for t in rankings if str(t.get('team_id')) == home_team_id), None)
-    away_ranking = next((t for t in rankings if str(t.get('team_id')) == away_team_id), None)
+    # Find home team ranking (from rankings_home - performance at home)
+    home_ranking = next((t for t in rankings_home if str(t.get('team_id')) == home_team_id), None)
+    # Find away team ranking (from rankings_away - performance away)
+    away_ranking = next((t for t in rankings_away if str(t.get('team_id')) == away_team_id), None)
     
     # If team not found, calculate average ranking inline (no auxiliary functions)
     if not home_ranking or not away_ranking:
         numerical_fields = ['attack_strength', 'defense_strength', 'power_rating', ...]
         avg_ranking = {}
-        for field in numerical_fields:
-            values = [t.get(field) for t in rankings if t.get(field) is not None]
+        for field_path in numerical_fields:
+            values = [get_nested(t, field_path) for t in rankings_total if get_nested(t, field_path)]
             if values:
-                avg_ranking[field] = sum(values) / len(values)
+                avg_ranking[field_path] = sum(values) / len(values)
         
         # Use average for missing teams
         if not home_ranking:
@@ -206,13 +214,19 @@ def extract_team_rankings(request_data):
     return {
         "status": True,
         "data": {
-            "home_ranking": home_ranking,  # May have is_average: True flag
-            "away_ranking": away_ranking,  # May have is_average: True flag
+            "home_ranking": home_ranking,  # From rankings_home or average
+            "away_ranking": away_ranking,  # From rankings_away or average
             "used_average": bool(used_average)
         },
         "message": "Rankings extracted (with average fallback if needed)"
     }
 ```
+
+**Context-aware ranking extraction:**
+- **Home team** → Uses `rankings_home` (performance when playing at home)
+- **Away team** → Uses `rankings_away` (performance when playing away)
+- **Fallback** → Uses `rankings_total` average for missing teams
+- This provides more accurate predictions by considering home/away performance differences
 
 **Average Fallback Strategy:**
 - When a team is NOT found in power rankings (e.g., newly promoted teams, data gaps)
@@ -447,14 +461,19 @@ outputs:
     simulation_parameters: $.get('sim_params')  # Now receives evaluated dict
 ```
 
-### Document Save with Metadata
+### Document Save with Metadata (Upsert Pattern)
 
 ```yaml
 # Metadata MUST be expanded inline (YAML dict), not $.get() reference
+# Uses action: update with filters to prevent duplicates (upsert)
 - type: document
   name: store-prediction
   config:
-    action: save
+    action: update
+    force-update: true
+  filters:
+    name: soccer-prediction
+    metadata.eventCode: $.get('eventCode')
   documents:
     soccer-prediction: $.get('prediction_document')
   metadata:
@@ -468,6 +487,8 @@ outputs:
   outputs:
     prediction_document_id: $.get('documents')[0].get('_id')
 ```
+
+**Note:** This pattern ensures no duplicate predictions for the same event. If a prediction exists, it's overwritten; otherwise, a new one is created.
 
 ## Debugging & Verification
 

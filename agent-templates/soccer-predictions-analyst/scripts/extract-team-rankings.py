@@ -50,58 +50,75 @@ def extract_team_rankings(request_data: Dict[str, Any]) -> Dict[str, Any]:
                 "message": f"Invalid team IDs: home={home_team_id}, away={away_team_id}"
             }
         
-        # Extract rankings array from document
+        # Extract rankings arrays from document (home/away specific)
         value = power_rankings_doc.get('value', {})
-        rankings = value.get('rankings', [])
+        rankings_home = value.get('rankings_home', [])
+        rankings_away = value.get('rankings_away', [])
+        rankings_total = value.get('rankings_total', [])
         
-        if not rankings:
+        if not rankings_home or not rankings_away:
             return {
                 "status": False,
                 "data": {
                     "home_ranking": None,
                     "away_ranking": None
                 },
-                "message": "No rankings found in document"
+                "message": "No home/away rankings found in document"
             }
         
-        # Find home team ranking
+        # Find home team ranking (from rankings_home)
         home_ranking = None
-        for team in rankings:
+        for team in rankings_home:
             if str(team.get('team_id', '')) == home_team_id:
                 home_ranking = team
                 break
         
-        # Find away team ranking
+        # Find away team ranking (from rankings_away)
         away_ranking = None
-        for team in rankings:
+        for team in rankings_away:
             if str(team.get('team_id', '')) == away_team_id:
                 away_ranking = team
                 break
         
-        # Calculate average if needed
+        # Calculate average if needed (using total rankings for average)
         used_average = []
         
         if not home_ranking or not away_ranking:
-            # Calculate average ranking inline
+            # Calculate average ranking inline from total rankings
             numerical_fields = [
                 'attack_strength', 'defense_strength', 'form_rating',
                 'home_advantage', 'recent_goals_scored', 'recent_goals_conceded',
                 'win_rate', 'draw_rate', 'loss_rate', 'points_per_game',
                 'goals_for_per_game', 'goals_against_per_game', 'goal_difference',
                 'power_rating', 'offensive_rating', 'defensive_rating',
-                'expected_goals_for', 'expected_goals_against'
+                'expected_goals_for', 'expected_goals_against',
+                'breakdown.attack_score', 'breakdown.defense_score', 'breakdown.outcome_score',
+                'metrics.clean_sheet_rate', 'metrics.clean_sheets', 'metrics.concede_rate',
+                'metrics.draws', 'metrics.failed_to_score', 'metrics.games',
+                'metrics.goal_difference', 'metrics.goals_against', 'metrics.goals_for',
+                'metrics.goals_per_game', 'metrics.losses', 'metrics.points_per_game',
+                'metrics.scoring_rate', 'metrics.win_rate', 'metrics.wins',
+                'power_score', 'rank'
             ]
             
             avg_ranking = {}
-            for field in numerical_fields:
+            for field_path in numerical_fields:
                 values = []
-                for team in rankings:
-                    value = team.get(field)
-                    if value is not None and isinstance(value, (int, float)):
-                        values.append(value)
+                for team in rankings_total:
+                    # Handle nested fields
+                    current_value = team
+                    for part in field_path.split('.'):
+                        if isinstance(current_value, dict):
+                            current_value = current_value.get(part)
+                        else:
+                            current_value = None
+                            break
+                    
+                    if current_value is not None and isinstance(current_value, (int, float)):
+                        values.append(current_value)
                 
                 if values:
-                    avg_ranking[field] = sum(values) / len(values)
+                    avg_ranking[field_path] = sum(values) / len(values)
             
             # Use average for missing teams
             if not home_ranking:
