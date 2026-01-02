@@ -60,6 +60,21 @@ mcp_machina-client-dev_import_templates_from_git(
 )
 ```
 
+**Setup folders (run after installation):**
+```python
+# Execute folder configuration workflow to create UI document structure
+mcp_machina-client-dev_executor_workflow_name(
+    name="soccer-predictions-analyst-folders",
+    context={}
+)
+```
+
+**Document folders created:**
+- **Soccer Analytics** (replaces any previous Soccer Rankings folder)
+  - 📅 **League Fixtures** → `sport:Event` documents
+  - 🏆 **Power Rankings** → `power-rankings-progressive` documents
+  - 🎯 **Match Predictions** → `soccer-prediction` documents
+
 **Get agent:**
 ```python
 agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-predictions-analyst")
@@ -86,6 +101,23 @@ for event_code in events:
 ```
 
 ## Technical Details
+
+### Folder Structure (_folders.yml)
+
+**Document organization in UI:**
+```yaml
+Soccer Analytics:
+  - League Fixtures (sport:Event) - Match fixtures from API Football
+  - Power Rankings (power-rankings-progressive) - Team power rankings
+  - Match Predictions (soccer-prediction) - AI-generated predictions
+```
+
+**Configuration:**
+- Single folder "Soccer Analytics" consolidates all documents used in analysis
+- Sorted by date (most recent first)
+- List view for all document types
+
+**Note:** This folder replaces any "Soccer Rankings" folder from power-ranking template, consolidating all soccer analytics documents in one place.
 
 ### Workflows
 

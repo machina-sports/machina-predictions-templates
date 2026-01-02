@@ -25,6 +25,10 @@ setup:
 
 datasets:
 
+  # Folders
+  - type: workflow
+    path: _folders.yml
+
   # Agent
   - type: agent
     path: agents/analyst.yml
