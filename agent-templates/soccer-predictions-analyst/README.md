@@ -28,6 +28,7 @@ Event Consumer → Forecast Pipeline → Event Update
 **Standards:**
 - **Files:** kebab-case for ALL (workflows, prompts, Python scripts, connectors)
 - **Functions:** snake_case in Python (extract_event_data, run_monte_carlo_simulation)
+- **Python:** NO auxiliary functions - all logic inline within main function
 - **YAML:** Clean syntax, minimal comments, no unnecessary quotes
 
 ## Requirements
@@ -180,17 +181,46 @@ def extract_event_data(request_data):
 ```python
 def extract_team_rankings(request_data):
     params = request_data.get('params', request_data)
-    # Filters rankings array by team_id
-    # Returns individual team ranking objects
+    # Extract rankings array from power-rankings-progressive document
+    rankings = power_rankings_doc.get('value', {}).get('rankings', [])
+    
+    # Find home and away teams by team_id
+    home_ranking = next((t for t in rankings if str(t.get('team_id')) == home_team_id), None)
+    away_ranking = next((t for t in rankings if str(t.get('team_id')) == away_team_id), None)
+    
+    # If team not found, calculate average ranking inline (no auxiliary functions)
+    if not home_ranking or not away_ranking:
+        numerical_fields = ['attack_strength', 'defense_strength', 'power_rating', ...]
+        avg_ranking = {}
+        for field in numerical_fields:
+            values = [t.get(field) for t in rankings if t.get(field) is not None]
+            if values:
+                avg_ranking[field] = sum(values) / len(values)
+        
+        # Use average for missing teams
+        if not home_ranking:
+            home_ranking = {'team_id': home_team_id, 'is_average': True, **avg_ranking}
+        if not away_ranking:
+            away_ranking = {'team_id': away_team_id, 'is_average': True, **avg_ranking}
+    
     return {
         "status": True,
         "data": {
-            "home_ranking": {...},
-            "away_ranking": {...}
+            "home_ranking": home_ranking,  # May have is_average: True flag
+            "away_ranking": away_ranking,  # May have is_average: True flag
+            "used_average": bool(used_average)
         },
-        "message": "Team rankings extracted successfully"
+        "message": "Rankings extracted (with average fallback if needed)"
     }
 ```
+
+**Average Fallback Strategy:**
+- When a team is NOT found in power rankings (e.g., newly promoted teams, data gaps)
+- Calculates the AVERAGE of all numerical ranking fields inline (no auxiliary functions)
+- Creates a synthetic ranking with `is_average: True` flag
+- Allows predictions to proceed instead of failing
+- Typical use cases: Sport Recife, Santos, Mirassol, Ceará (Serie B teams in 2025)
+- **Note:** All logic is inline within `extract_team_rankings()` - no helper functions
 
 **3. monte-carlo.py**
 ```python

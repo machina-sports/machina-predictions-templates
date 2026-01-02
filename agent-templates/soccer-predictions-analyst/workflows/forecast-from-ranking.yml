@@ -74,9 +74,12 @@ workflow:
         power_rankings_doc: $.get('power_rankings_doc')
         home_team_id: $.get('home_team_id')
         away_team_id: $.get('away_team_id')
+        home_team_name: $.get('home_team_name')
+        away_team_name: $.get('away_team_name')
       outputs:
         home_ranking: $.get('home_ranking')
         away_ranking: $.get('away_ranking')
+        used_average: $.get('used_average')
 
     - type: prompt
       name: forecast-from-ranking-analyst
