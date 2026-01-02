@@ -1,0 +1,58 @@
+setup:
+  title: Soccer Predictions Analyst
+  description: |
+    Ultra-simplified soccer prediction system using power ranking data.
+    Generates match forecasts with 1 LLM call, no API Football dependency.
+  category:
+    - sports
+    - analytics
+    - soccer
+    - predictions
+  estimatedTime: 2 minutes
+  features:
+    - Power ranking-based predictions (no external APIs)
+    - Single LLM prompt for complete analysis
+    - Monte Carlo simulation (10,000 iterations)
+    - Tactical adjustments inline (home advantage, form, venue)
+    - Confidence scoring and abstention logic
+    - Frontend-compatible output (analyst UI)
+  integrations:
+    - google-genai
+    - machina-ai
+  status: available
+  value: agent-templates/soccer-predictions-analyst
+  version: 1.0.0
+
+datasets:
+
+  # Agent
+  - type: agent
+    path: agents/analyst.yml
+
+  # Prompts
+  - type: prompt
+    path: prompts/forecast-from-ranking.yml
+
+  # Scripts
+  - type: connector
+    path: scripts/extract-event-data.yml
+
+  - type: connector
+    path: scripts/extract-team-rankings.yml
+
+  - type: connector
+    path: scripts/monte-carlo.yml
+
+  - type: connector
+    path: scripts/prepare-prediction-document.yml
+
+
+  # Workflows
+  - type: workflow
+    path: workflows/event-consumer.yml
+
+  - type: workflow
+    path: workflows/event-update.yml
+
+  - type: workflow
+    path: workflows/forecast-from-ranking.yml

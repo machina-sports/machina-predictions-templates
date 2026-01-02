@@ -1,0 +1,8 @@
+connector:
+  name: soccer-extract-event-data
+  description: Extract structured data from sport:Event documents
+  filename: extract-event-data.py
+  filetype: pyscript
+  commands:
+    - name: Extract Event Data
+      value: extract_event_data

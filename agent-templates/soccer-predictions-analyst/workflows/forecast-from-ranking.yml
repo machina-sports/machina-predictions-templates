@@ -1,0 +1,155 @@
+workflow:
+  name: soccer-predictions-forecast-from-ranking
+  title: Soccer Predictions - Forecast from Ranking
+  description: |
+    Complete prediction pipeline in 1 workflow using power ranking data.
+    Load event → Search rankings → LLM forecast → Monte Carlo → Store prediction.
+  context-variables:
+    debugger:
+      enabled: true
+    google-genai:
+      credential: "$TEMP_CONTEXT_VARIABLE_VERTEX_AI_CREDENTIAL"
+      project_id: "$TEMP_CONTEXT_VARIABLE_VERTEX_AI_PROJECT_ID"
+      api_key: "$TEMP_CONTEXT_VARIABLE_GOOGLE_GENERATIVE_AI_API_KEY"
+  inputs:
+    eventCode: $.get('eventCode')
+  outputs:
+    workflow-status: $.get('workflow_executed_status', 'executed')
+    prediction_document_id: $.get('prediction_document_id')
+  tasks:
+    - type: document
+      name: load-event
+      config:
+        action: search
+        search-limit: 1
+      filters:
+        metadata.event_code: $.get('eventCode')
+      inputs:
+        name: "'sport:Event'"
+      outputs:
+        event_document: $.get('documents')[0] if len($.get('documents', [])) > 0 else None
+        workflow_executed_status: "'executed'"
+
+    - type: connector
+      name: extract-event-data
+      condition: $.get('event_document') is not None
+      connector:
+        name: soccer-extract-event-data
+        command: extract_event_data
+      inputs:
+        event_document: $.get('event_document')
+      outputs:
+        home_team_id: $.get('home_team_id')
+        away_team_id: $.get('away_team_id')
+        home_team_name: $.get('home_team_name')
+        away_team_name: $.get('away_team_name')
+        league_id: $.get('league_id')
+        league_name: $.get('league_name')
+        venue_name: $.get('venue_name')
+        match_date: $.get('match_date')
+        event_value: $.get('event_value')
+
+    - type: document
+      name: search-power-rankings
+      config:
+        action: search
+        search-limit: 1
+        search-sorters: ["metadata.date", -1]
+      filters:
+        name: "'power-rankings-progressive'"
+        metadata.league_id: $.get('league_id')
+        metadata.date: |
+          {'$lt': $.get('match_date')}
+      outputs:
+        power_rankings_doc: $.get('documents')[0] if len($.get('documents', [])) > 0 else None
+        power_rankings_found: len($.get('documents', [])) > 0
+
+    - type: connector
+      name: extract-team-rankings
+      condition: $.get('power_rankings_found') is True
+      connector:
+        name: soccer-extract-team-rankings
+        command: extract_team_rankings
+      inputs:
+        power_rankings_doc: $.get('power_rankings_doc')
+        home_team_id: $.get('home_team_id')
+        away_team_id: $.get('away_team_id')
+      outputs:
+        home_ranking: $.get('home_ranking')
+        away_ranking: $.get('away_ranking')
+
+    - type: prompt
+      name: forecast-from-ranking-analyst
+      condition: $.get('home_ranking') is not None and $.get('away_ranking') is not None
+      connector:
+        name: google-genai
+        command: invoke_prompt
+        model: gemini-3-pro-preview
+        location: global
+        provider: vertex_ai
+      inputs:
+        matchup: $.get('home_team_name') + ' vs ' + $.get('away_team_name')
+        match_date: $.get('match_date')
+        league: $.get('league_name')
+        venue: $.get('venue_name')
+        home_power_ranking: $.get('home_ranking')
+        away_power_ranking: $.get('away_ranking')
+      outputs:
+        forecast_output: $
+        sim_params: |
+          {
+            'home_expected_goals': $.get('forecast_output', {}).get('home_expected_goals', 1.5),
+            'away_expected_goals': $.get('forecast_output', {}).get('away_expected_goals', 1.5),
+            'variance_multiplier': $.get('forecast_output', {}).get('variance_multiplier', 1.0)
+          }
+
+    - type: connector
+      name: monte-carlo-simulation
+      condition: $.get('forecast_output') is not None
+      connector:
+        name: soccer-monte-carlo
+        command: run_monte_carlo_simulation
+      inputs:
+        simulation_parameters: $.get('sim_params')
+        num_simulations: 10000
+      outputs:
+        simulation_results: $.get('simulation_results')
+
+    - type: connector
+      name: prepare-prediction-document
+      connector:
+        name: soccer-prepare-prediction-document
+        command: prepare_prediction_document
+      inputs:
+        forecast_output: $.get('forecast_output')
+        simulation_results: $.get('simulation_results')
+        eventCode: $.get('eventCode')
+        home_team_name: $.get('home_team_name')
+        away_team_name: $.get('away_team_name')
+        league_name: $.get('league_name')
+        league_id: $.get('league_id')
+        match_date: $.get('match_date')
+      outputs:
+        prediction_document: $.get('document')
+        prediction_metadata: $.get('metadata')
+
+    - type: document
+      name: store-prediction
+      condition: $.get('prediction_document') is not None
+      config:
+        action: save
+      documents:
+        soccer-prediction: $.get('prediction_document')
+      metadata:
+        eventCode: $.get('prediction_metadata').get('eventCode')
+        home_team: $.get('prediction_metadata').get('home_team')
+        away_team: $.get('prediction_metadata').get('away_team')
+        league: $.get('prediction_metadata').get('league')
+        season: $.get('prediction_metadata').get('season')
+        match_date: $.get('prediction_metadata').get('match_date')
+        confidence: $.get('prediction_metadata').get('confidence')
+        abstain: $.get('prediction_metadata').get('abstain')
+        document_type: $.get('prediction_metadata').get('document_type')
+        phase: $.get('prediction_metadata').get('phase')
+      outputs:
+        prediction_document_id: $.get('documents')[0].get('_id')

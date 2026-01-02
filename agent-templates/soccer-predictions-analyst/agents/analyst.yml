@@ -1,0 +1,42 @@
+agent:
+  name: soccer-predictions-analyst
+  title: Soccer Predictions Analyst
+  description: |
+    Ultra-simplified soccer prediction system using only power ranking data.
+    Generates match forecasts with 1 LLM call, no API Football dependency.
+  context:
+    config-frequency: 10
+    status: "inactive"
+  context-agent:
+    eventCode: "$.get('eventCode')"
+  workflows:
+  
+    # 1. Consumer - Find fixtures needing predictions
+    - name: soccer-predictions-event-consumer
+      description: Identify fixtures eligible for AI forecasting
+      inputs:
+        eventCode: $.get('eventCode')
+      outputs:
+        fixture_exists: $.get('workflow-status', 'skipped') == 'executed'
+        analysis_fixture_id: $.get('eventCode')
+
+    # 2. Forecast (CORE) - Generate prediction from power ranking
+    - name: soccer-predictions-forecast-from-ranking
+      description: Generate complete forecast using power ranking data
+      condition: $.get('fixture_exists') is True
+      inputs:
+        eventCode: $.get('analysis_fixture_id')
+      outputs:
+        prediction_document_id: $.get('prediction_document_id')
+        forecast_complete: $.get('workflow-status', 'skipped') == 'executed'
+
+    # 3. Update - Mark fixture as forecasted
+    - name: soccer-predictions-event-update
+      description: Finalize analysis status and mark fixture as forecasted
+      condition: $.get('fixture_exists') is True
+      inputs:
+        eventCode: $.get('analysis_fixture_id')
+        is_finished: $.get('forecast_complete') is True
+      outputs:
+        update_status: $.get('workflow-status', 'skipped') == 'executed'
+

@@ -1,0 +1,8 @@
+connector:
+  name: soccer-prepare-prediction-document
+  description: Prepare soccer prediction document for storage from forecast and simulation results
+  filename: prepare-prediction-document.py
+  filetype: pyscript
+  commands:
+    - name: Prepare Prediction Document
+      value: prepare_prediction_document

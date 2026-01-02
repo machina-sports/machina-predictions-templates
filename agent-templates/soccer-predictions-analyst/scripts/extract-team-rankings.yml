@@ -1,0 +1,8 @@
+connector:
+  name: soccer-extract-team-rankings
+  description: Extract specific team rankings from power-rankings-progressive document
+  filename: extract-team-rankings.py
+  filetype: pyscript
+  commands:
+    - name: Extract Team Rankings
+      value: extract_team_rankings
