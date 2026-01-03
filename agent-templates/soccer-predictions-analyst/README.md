@@ -20,9 +20,10 @@ Event Consumer → Forecast Pipeline → Event Update
 ```
 
 **Components:**
-- 3 workflows (event-consumer, forecast-from-ranking, event-update)
+- 6 workflows (event-consumer, forecast-from-ranking, event-update, list-league-events, audit-consumer, audit-post-match)
+- 2 agents (soccer-predictions-analyst, soccer-predictions-audit)
 - 1 LLM prompt (forecast-from-ranking-analyst)
-- 4 Python scripts (extract-event-data, extract-team-rankings, monte-carlo, prepare-prediction-document)
+- 5 Python scripts (extract-event-data, extract-team-rankings, monte-carlo, prepare-prediction-document, audit-calculator)
 - 0 intermediate documents (single-pass pipeline)
 
 **Standards:**
@@ -75,6 +76,7 @@ mcp_machina-client-dev_executor_workflow_name(
   - 📅 **League Fixtures** → `sport:Event` documents
   - 🏆 **Power Rankings** → `power-rankings-progressive` documents
   - 🎯 **Match Predictions** → `soccer-prediction` documents
+  - 📊 **Prediction Audits** → `soccer-prediction-audit` documents
 
 **Get agent:**
 ```python
@@ -92,7 +94,7 @@ mcp_machina-client-dev_execute_agent(
     messages=[{"role": "user", "content": "Generate prediction"}]
 )
 
-# Batch execution example
+# Batch execution example (manual list)
 events = ["urn:apifootball:sport_event:123", "urn:apifootball:sport_event:456"]
 for event_code in events:
     mcp_machina-client-dev_execute_agent(
@@ -101,6 +103,187 @@ for event_code in events:
         messages=[{"role": "user", "content": f"Generate prediction for {event_code}"}]
     )
 ```
+
+**Batch execution for entire league/season:**
+```python
+# Step 1: Get all event codes for a league/season
+result = mcp_machina-client-dev_executor_workflow_name(
+    name="soccer-predictions-list-league-events",
+    context={"season_name": "Brazil Serie A 2025"}
+)
+event_codes = result.get('data', {}).get('event_codes', [])
+total_events = result.get('data', {}).get('total_events', 0)
+print(f"Found {total_events} events to process")
+
+# Step 2: Get agent ID
+agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-predictions-analyst")
+agent_id = agent['data']['data']['_id']
+
+# Step 3: Batch execute all predictions (disable rationale for cost savings)
+for event_code in event_codes:
+    mcp_machina-client-dev_execute_agent(
+        agent_id=agent_id,
+        context={"eventCode": event_code, "generate_rationale": False},
+        messages=[{"role": "user", "content": "Generate prediction"}]
+    )
+# All 380 predictions enqueued for async processing
+```
+
+## Audit System
+
+The predictions-analyst includes an automated audit system to validate prediction accuracy and track model performance over time.
+
+### Overview
+
+- **Agent:** `soccer-predictions-audit` (runs every 30 minutes)
+- **Purpose:** Compare predictions against actual match results
+- **Metrics:** Brier score, calibration, accuracy
+- **Documents:** `soccer-prediction-audit`
+
+### How It Works
+
+1. **Automated Monitoring** - Agent runs every 30 minutes
+2. **Find Finished Matches** - Identifies matches from last 48 hours with status FT/AET/PEN that haven't been audited
+3. **Load Prediction** - Retrieves the prediction document for the match
+4. **Calculate Metrics** - Compares prediction probabilities to actual outcome
+5. **Store Results** - Saves audit document with Brier score and calibration data
+6. **Mark Audited** - Updates event's version_control to prevent re-processing
+
+### Audit Metrics
+
+**Brier Score** (Lower is better)
+- Measures accuracy of probabilistic forecasts
+- Formula: `(predicted_prob - actual_outcome)^2`
+- Range: 0.0 (perfect) to 1.0 (worst)
+- Baseline (random): 0.25
+- Target: < 0.23
+
+**Calibration**
+- Compares predicted probabilities to actual success rates
+- Groups predictions into 10 bins (0-10%, 10-20%, ..., 90-100%)
+- Well-calibrated: If you predict 70% probability, you should be correct ~70% of the time
+- Target calibration error: < 5%
+
+**Accuracy**
+- Simple percentage of correct predictions (home/draw/away)
+- Exact score accuracy (most_likely_score matches actual score)
+
+### Audit Agent Setup
+
+**Get audit agent:**
+```python
+agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-predictions-audit")
+# Returns agent_id for audit agent
+```
+
+**Activate automated auditing:**
+```python
+# Update agent status to "active" to enable scheduled execution every 30 minutes
+mcp_machina-client-dev_update_agent(
+    item_id="<audit_agent_id>",
+    config={"context": {"status": "active"}}
+)
+```
+
+**Manual audit execution:**
+```python
+# Audit specific match (useful for re-processing or testing)
+mcp_machina-client-dev_execute_agent(
+    agent_id="<audit_agent_id>",
+    context={"fixture_id": "urn:apifootball:sport_event:1234567"},
+    messages=[{"role": "user", "content": "Audit match"}]
+)
+```
+
+**Query audit results:**
+```python
+# Get recent audits
+audits = mcp_machina-client-dev_search_documents(
+    filters={"name": "soccer-prediction-audit"},
+    page=1,
+    page_size=20,
+    sorters=["created", -1]
+)
+
+# Get audit for specific match
+audit = mcp_machina-client-dev_search_documents(
+    filters={
+        "name": "soccer-prediction-audit",
+        "metadata.fixture_id": "urn:apifootball:sport_event:1234567"
+    }
+)
+```
+
+### Audit Document Schema
+
+```json
+{
+  "fixture_id": "urn:apifootball:sport_event:1234567",
+  "matchup": "Team A vs Team B",
+  "match_date": "2025-04-17",
+  
+  "actual_result": {
+    "home_goals": 2,
+    "away_goals": 1,
+    "total_goals": 3,
+    "outcome": "home"
+  },
+  
+  "predicted_probabilities": {
+    "home_win": 0.6500,
+    "draw": 0.2000,
+    "away_win": 0.1500,
+    "over_2_5": 0.5700,
+    "under_2_5": 0.4300
+  },
+  
+  "brier_scores": {
+    "home_win": 0.1225,
+    "draw": 0.0400,
+    "away_win": 0.7225,
+    "over_2_5": 0.1849,
+    "under_2_5": 0.3249,
+    "combined_1x2": 0.2950
+  },
+  
+  "calibration": {
+    "predicted_outcome": "home",
+    "predicted_probability": 0.6500,
+    "actual_outcome": "home",
+    "prediction_correct": true,
+    "calibration_bin": 6,
+    "calibration_bin_label": "60-70%",
+    "most_likely_score": "2-1",
+    "actual_score": "2-1",
+    "exact_score_correct": true
+  },
+  
+  "confidence": 0.78,
+  "audit_timestamp": "2025-04-18T10:30:00Z"
+}
+```
+
+### Backtesting Reports
+
+The audit system includes an aggregation function to generate backtesting reports across multiple predictions:
+
+```python
+# Get all audits
+audits = mcp_machina-client-dev_search_documents(
+    filters={"name": "soccer-prediction-audit"},
+    page_size=500
+)
+
+# Aggregate metrics (manually using audit_calculator)
+# This would be part of a separate workflow or manual analysis
+```
+
+**Backtesting Report Includes:**
+- Overall Brier score (avg across all predictions)
+- Accuracy percentage
+- Calibration curve (predicted vs actual by bin)
+- Sample size and statistical significance
+- Recommendation based on performance thresholds
 
 ## Technical Details
 
@@ -112,6 +295,7 @@ Soccer Analytics:
   - League Fixtures (sport:Event) - Match fixtures from API Football
   - Power Rankings (power-rankings-progressive) - Team power rankings
   - Match Predictions (soccer-prediction) - AI-generated predictions
+  - Prediction Audits (soccer-prediction-audit) - Post-match audit results
 ```
 
 **Configuration:**
@@ -151,6 +335,47 @@ Tasks:
 **3. event-update.yml**
 - Updates `sport:Event` with `forecasted: true` flag
 - Marks events as processed
+
+**4. list-league-events.yml**
+```yaml
+Tasks:
+  1. load-league-events: Search sport:Event by season name
+     - filters: name = 'sport:Event', value.sport:competition.sport:season.name = season_name
+     - search-limit: 500 (covers full league seasons)
+     - outputs: event_codes (array), total_events (count)
+```
+- Queries all `sport:Event` documents for a given league/season
+- Returns array of event codes for batch processing
+- Default season: "Brazil Serie A 2025"
+- Useful for generating predictions for entire competitions (e.g., all 380 matches)
+- Example output: `["urn:apifootball:sport_event:1351091", "urn:apifootball:sport_event:1478047", ...]`
+
+**5. audit-consumer.yml** (Audit System)
+```yaml
+Tasks:
+  1. load-event-by-id: Load specific event if fixture_id provided (manual execution)
+  2. load-next-finished-event: Find next finished event from last 48 hours that hasn't been audited
+     - filters: status = 'FT/AET/PEN', audited != True, forecasted = True
+  3. load-prediction: Load corresponding prediction for the event
+  4. mark-event-auditing: Mark event as "auditing" to prevent duplicate processing
+```
+- Finds finished matches with predictions that need auditing
+- Supports both automatic (scheduled) and manual (fixture_id) execution
+- Prevents duplicate processing with version_control flags
+
+**6. audit-post-match.yml** (Audit System)
+```yaml
+Tasks:
+  1. load-event: Get actual match result from sport:Event
+  2. load-prediction: Get prediction document
+  3. calculate-audit: Calculate Brier score and calibration metrics
+  4. store-audit: Save audit result as soccer-prediction-audit document
+  5. mark-event-audited: Mark event as audited in version_control
+```
+- Compares predictions to actual results
+- Calculates Brier score (accuracy metric for probabilistic forecasts)
+- Tracks calibration (predicted probability vs actual success rate)
+- Stores audit results in `soccer-prediction-audit` documents
 
 **Duplicate Prevention:**
 - `store-prediction` task uses `action: update` with `filters` on `metadata.eventCode`
@@ -284,6 +509,69 @@ def prepare_prediction_document(request_data):
     }
 ```
 
+**5. audit-calculator.py**
+```python
+def calculate_audit_metrics(request_data):
+    params = request_data.get('params', request_data)
+    prediction = params.get('prediction')
+    actual_result = params.get('actual_result')
+    
+    # Calculate Brier scores
+    # Brier score = (predicted_prob - actual_outcome)^2
+    brier_home = (home_win_prob - actual_home_win) ** 2
+    brier_draw = (draw_prob - actual_draw) ** 2
+    brier_away = (away_win_prob - actual_away_win) ** 2
+    brier_1x2 = (brier_home + brier_draw + brier_away) / 3
+    
+    # Determine prediction correctness
+    predicted_outcome = max(probs, key=probs.get)
+    prediction_correct = predicted_outcome == actual_outcome
+    
+    # Calibration bin (0-10%, 10-20%, ..., 90-100%)
+    calibration_bin = min(int(predicted_prob * 10), 9)
+    
+    return {
+        "status": True,
+        "data": {
+            "audit_result": {
+                "brier_scores": {...},
+                "calibration": {...},
+                "actual_result": {...}
+            }
+        },
+        "message": "Audit metrics calculated successfully"
+    }
+
+def aggregate_audit_metrics(request_data):
+    params = request_data.get('params', request_data)
+    audit_results = params.get('audit_results', [])
+    
+    # Aggregate Brier scores
+    avg_brier_1x2 = sum(brier_scores_1x2) / len(brier_scores_1x2)
+    
+    # Build calibration curve
+    # For each bin: avg predicted probability vs actual success rate
+    
+    # Calculate overall accuracy
+    accuracy = correct_predictions / total_predictions
+    
+    # Generate recommendation
+    # Target: Brier < 0.23, Calibration error < 5%, Sample size >= 50
+    
+    return {
+        "status": True,
+        "data": {
+            "backtesting_report": {
+                "brier_scores": {...},
+                "accuracy": {...},
+                "calibration": {...},
+                "recommendation": "..."
+            }
+        },
+        "message": "Aggregated metrics into backtesting report"
+    }
+```
+
 ### LLM Prompt
 
 **forecast-from-ranking.yml**
@@ -374,9 +662,15 @@ print(f"Status: {agent['data']['data']['status']}")
 
 # 2. Check workflows
 print(f"Workflows: {len(agent['data']['data']['workflows'])}")
-# Expected: 3 workflows (event-consumer, forecast-from-ranking, event-update)
+# Expected: 4 workflows (event-consumer, forecast-from-ranking, event-update, list-league-events)
 
-# 3. Search for existing predictions
+# 3. Verify audit agent exists
+audit_agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-predictions-audit")
+print(f"Audit Agent ID: {audit_agent['data']['data']['_id']}")
+print(f"Audit Workflows: {len(audit_agent['data']['data']['workflows'])}")
+# Expected: 2 workflows (audit-consumer, post-match-auditor)
+
+# 4. Search for existing predictions
 predictions = mcp_machina-client-dev_search_documents(
     filters={"name": "soccer-prediction"},
     page=1,
@@ -537,6 +831,15 @@ prediction = mcp_machina-client-dev_search_documents(
         "metadata.eventCode": "urn:apifootball:sport_event:1234567"
     }
 )
+
+# Check audit results
+audits = mcp_machina-client-dev_search_documents(
+    filters={"name": "soccer-prediction-audit"},
+    page=1,
+    page_size=10,
+    sorters=["created", -1]
+)
+print(f"Total audits: {audits.get('data', {}).get('total', 0)}")
 ```
 
 **Common issues:**
@@ -596,6 +899,20 @@ prediction = mcp_machina-client-dev_search_documents(
 - **Average Confidence:** 0.90
 - **Predictions with Fallback:** 4 (Sport Recife, Santos x2, Mirassol, Ceará)
 - **No Duplicates:** Upsert pattern working correctly
+
+### Production Batch Processing
+
+**Brazil Serie A 2025 - Full Season (380 matches)**
+- Used `list-league-events` workflow to retrieve all event codes
+- Executed all 380 predictions with `generate_rationale: False` for cost optimization
+- All predictions enqueued successfully for async processing
+- Demonstrates scalability: agent can handle full league seasons in batch mode
+
+**Cost Optimization:**
+- LLM rationale generation: ~$0.02/prediction (Gemini 3.0 Pro)
+- Without rationale: ~$0.00/prediction (only Monte Carlo simulation)
+- Full season savings: ~$7.60 (380 matches × $0.02)
+- Use `generate_rationale: True` only for high-stakes matches or when analysis is needed
 
 ## License
 

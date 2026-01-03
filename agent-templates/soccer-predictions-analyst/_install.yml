@@ -30,9 +30,12 @@ datasets:
   - type: workflow
     path: _folders.yml
 
-  # Agent
+  # Agents
   - type: agent
     path: agents/analyst.yml
+
+  - type: agent
+    path: agents/audit.yml
 
   # Prompts
   - type: prompt
@@ -57,6 +60,9 @@ datasets:
   - type: connector
     path: scripts/prepare-prediction-document.yml
 
+  - type: connector
+    path: scripts/audit-calculator.yml
+
 
   # Workflows
   - type: workflow
@@ -70,3 +76,9 @@ datasets:
 
   - type: workflow
     path: workflows/list-league-events.yml
+
+  - type: workflow
+    path: workflows/audit-consumer.yml
+
+  - type: workflow
+    path: workflows/audit-post-match.yml

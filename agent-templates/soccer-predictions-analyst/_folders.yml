@@ -59,6 +59,17 @@ workflow:
                   },
                   "sorters": ['metadata.match_date', -1],
                   "view": "list"
+                },
+                {
+                  "name": "prediction-audits",
+                  "title": "Prediction Audits",
+                  "description": "Post-match audit results comparing predictions to actual outcomes",
+                  "category": "Soccer Analytics",
+                  "metadata": {
+                    "name": ["soccer-prediction-audit"]
+                  },
+                  "sorters": ['metadata.audit_date', -1],
+                  "view": "list"
                 }
               ]
             }
