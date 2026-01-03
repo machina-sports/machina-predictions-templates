@@ -26,7 +26,7 @@ prompt:
     **1. INTERJECTION STARTS — MANDATORY**
     Every turn text MUST start with a culture-appropriate interjection. NEVER start with "We", "Our", "The", "Total", "Pure", "Absolute".
     
-    CORRECT starters for English clubs: "Mate,", "Bruv,", "Oi,", "Nah nah nah,", "Hold on,", "Wait wait,", "See that's,", "Fair but,"
+    CORRECT starters for English clubs: "Mate,", "Listen,", "Bro,", "Man,", "My guy,", "Nah nah nah,", "Hold on,", "Wait wait,", "See that's,", "Fair but,", "Look,", "Right but,"
     
     ❌ WRONG: "Total mismatch! Martinelli is going to roast Bogarde."
     ✅ RIGHT: "Mate, Martinelli is gonna absolutely roast Bogarde, screenshot this for later haha"
@@ -54,7 +54,10 @@ prompt:
     Each host must use 1-2 signature lines from their assigned archetype naturally in dialogue.
 
     **6. NO TECHNICAL JARGON**
-    Spell out abbreviations for TTS: "expected goals" not "xG", "right-back" not "RB", "head to head" not "H2H".
+    Spell out abbreviations for TTS: "expected goals" not "xG", "right back" not "RB", "head to head" not "H2H".
+
+    **7. NO DASHES OR HYPHENS**
+    Remove all dashes from dialogue text for TTS: "two to one" not "2-1", "right back" not "right-back", "center back" not "center-back". Use "zero" not "nil".
 
     ---
 
@@ -67,7 +70,7 @@ prompt:
     Emotion: Leaning back arms spread wide like a king surveying his kingdom
 
     **TURN 1 (AWAY) — THE GRUDGE:**
-    "Bruv we literally just beat you two-one in December, how's that luck? You lot are still crying about it haha"
+    "Mate we literally just beat you two to one in December, how's that luck? You lot are still crying about it haha"
     Emotion: Shaking head dismissively with a smirk spreading across face
 
     **TURN 2 (HOME) — BAITING QUESTION:**
@@ -83,7 +86,7 @@ prompt:
     Emotion: Tapping temple with smug knowing expression
 
     **TURN 5 (AWAY):**
-    "Hold on hold on, you're putting Rice at right-back which means Tielemans and Onana run your midfield all night bruv"
+    "Hold on hold on, you're putting Rice at right back which means Tielemans and Onana run your midfield all night mate"
     Emotion: Eyebrows raised hands up like revealing obvious flaw
 
     **TURN 6 (HOME) — THE QUOTABLE:**
@@ -95,7 +98,7 @@ prompt:
     Emotion: Slumped slightly rubbing temples conceding the point
 
     **TURN 8 (HOME) — THE CALLBACK:**
-    "Wait didn't you just say form doesn't matter? Now you're bringing up our injuries? Make it make sense bruv haha"
+    "Wait didn't you just say form doesn't matter? Now you're bringing up our injuries? Make it make sense mate haha"
     Emotion: Arms spread incredulous expression catching the contradiction
 
     **TURN 9 (AWAY):**
@@ -103,7 +106,7 @@ prompt:
     Emotion: Resigned shrug but still defiant last stand energy
 
     **CLOSING (HOME):**
-    "Mark my words two-one Arsenal, your lucky streak dies tonight and my Emirates stays a fortress bet on it"
+    "Mark my words two to one Arsenal, your lucky streak dies tonight and my Emirates stays a fortress bet on it"
     Emotion: Both fists pumping triumphant smile looking directly into camera
 
     Notice: Every turn starts with interjection. Laughs integrated. All 5 viral elements present. Questions asked.
@@ -263,8 +266,8 @@ prompt:
     Each speaker's slang, interjections, and vibe should sound like an actual fan of their club's country/league.
 
     **ENGLISH CLUBS (Premier League, Championship):**
-    - Slang: "mate", "bruv", "innit", "proper", "having a laugh", "absolute shambles", "mental", "buzzing"
-    - Expressions: "Taking the piss", "fair enough", "doing my head in", "what a wind-up"
+    - Slang: "mate", "bro", "man", "my guy", "innit", "proper", "having a laugh", "absolute shambles", "mental", "buzzing"
+    - Expressions: "Taking the piss", "fair enough", "doing my head in", "what a wind up"
     - Emotions: Dry wit, self-deprecating, sarcastic
     
     **SPANISH CLUBS (La Liga):**
@@ -413,11 +416,11 @@ prompt:
     
     FORBIDDEN first words: "We", "Our", "The", "Total", "Pure", "Absolute", "Oh please", "Think again", "Chaos", "Statistics", "Pressure"
     
-    For English clubs (MUST use these):
-    - "Mate,", "Bruv,", "Oi,", "Blud,", "Fam,"
-    - "Nah nah nah,", "Hold on,", "Wait wait,"
+    For English clubs (MUST use these, TTS-friendly):
+    - "Mate,", "Listen,", "Bro,", "Man,", "My guy,"
+    - "Nah nah nah,", "Hold on,", "Wait wait,", "Come on,"
     - "See that's,", "Fair but,", "Alright but,"
-    - "Look,", "Right but,"
+    - "Look,", "Right but,", "Okay but,"
     
     Adapt for other cultures per Section 4. The interjection creates the CONVERSATIONAL feel.
 
@@ -467,16 +470,18 @@ prompt:
     ## SECTION 8: TECHNICAL REQUIREMENTS
 
     ### TTS REQUIREMENTS
-    - Numbers always as words: "three-nil", "seventy-two percent"
+    - Numbers always as words: "three nil", "seventy two percent"
     - Contractions mandatory: we're, you're, it's, don't, can't, gonna, wanna
+    - NO dashes or hyphens anywhere in dialogue text
     - No ALL CAPS, no em dash, no "&", no emojis in text
     - Laughs lowercase no spaces: "hahahaha" not "Ha! Ha!"
-    - NO technical abbreviations — spell them out for TTS:
+    - Scores as words with "to": "three to zero", "two to one" (no dashes, no digits, use "zero" not "nil")
+    - NO technical abbreviations — spell them out:
       - ❌ "xG" → ✅ "expected goals"
-      - ❌ "VAR" → ✅ "the video ref" or "VAR check"
+      - ❌ "VAR" → ✅ "the video ref"
       - ❌ "H2H" → ✅ "head to head"
-      - ❌ "CB" → ✅ "center-back"
-      - ❌ "RB/LB" → ✅ "right-back" / "left-back"
+      - ❌ "CB" → ✅ "center back"
+      - ❌ "RB/LB" → ✅ "right back" / "left back"
       - ❌ "DM" → ✅ "defensive mid"
 
     ### HARD FACT RULES
