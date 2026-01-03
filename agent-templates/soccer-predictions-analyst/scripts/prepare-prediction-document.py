@@ -93,18 +93,10 @@ def prepare_prediction_document(request_data: Dict[str, Any]) -> Dict[str, Any]:
             'timestamp': datetime.utcnow().isoformat()
         }
         
-        # Build metadata
+        # Build metadata (minimal - only for filters/search)
         metadata = {
             'eventCode': event_code,
-            'home_team': home_team_name,
-            'away_team': away_team_name,
-            'league': league_id,
-            'season': str(match_year),
-            'match_date': match_date,
-            'confidence': forecast_output.get('confidence', 0.5),
-            'abstain': forecast_output.get('abstain', False),
-            'document_type': 'prediction',
-            'phase': 'forecasting'
+            'match_date': match_date
         }
         
         return {

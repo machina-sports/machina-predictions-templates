@@ -234,13 +234,31 @@ def run_monte_carlo_simulation(request_data):
         over_2_5_prob = over_2_5 / num_simulations
         under_2_5_prob = under_2_5 / num_simulations
 
+        # Find most likely scoreline
+        exact_scorelines_dict = {
+            "0-0": exact_00,
+            "1-1": exact_11,
+            "1-0": exact_10,
+            "0-1": exact_01,
+            "2-1": exact_21,
+            "1-2": exact_12,
+            "2-0": exact_20,
+            "0-2": exact_02
+        }
+        most_likely_score = max(exact_scorelines_dict, key=exact_scorelines_dict.get)
+        
+        # Calculate expected total goals
+        expected_total_goals = home_exp_goals + away_exp_goals
+
         # Build result
         simulation_results = {
-            "home_win_probability": round(home_win_prob, 4),
-            "draw_probability": round(draw_prob, 4),
-            "away_win_probability": round(away_win_prob, 4),
+            "home_win_prob": round(home_win_prob, 4),
+            "draw_prob": round(draw_prob, 4),
+            "away_win_prob": round(away_win_prob, 4),
             "over_2_5_prob": round(over_2_5_prob, 4),
             "under_2_5_prob": round(under_2_5_prob, 4),
+            "most_likely_score": most_likely_score,
+            "expected_total_goals": round(expected_total_goals, 2),
             "exact_scorelines": {
                 "0-0": round(exact_00, 4),
                 "1-1": round(exact_11, 4),

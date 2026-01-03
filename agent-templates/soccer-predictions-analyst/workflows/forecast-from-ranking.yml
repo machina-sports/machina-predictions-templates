@@ -101,9 +101,9 @@ workflow:
         forecast_output: $
         sim_params: |
           {
-            'home_expected_goals': $.get('forecast_output', {}).get('home_expected_goals', 1.5),
-            'away_expected_goals': $.get('forecast_output', {}).get('away_expected_goals', 1.5),
-            'variance_multiplier': $.get('forecast_output', {}).get('variance_multiplier', 1.0)
+            'home_expected_goals': $.get('home_expected_goals', 1.5),
+            'away_expected_goals': $.get('away_expected_goals', 1.5),
+            'variance_multiplier': $.get('variance_multiplier', 1.0)
           }
 
     - type: connector
@@ -143,20 +143,12 @@ workflow:
         action: update
         force-update: true
       filters:
-        name: soccer-prediction
+        name: "'soccer-prediction'"
         metadata.eventCode: $.get('eventCode')
       documents:
         soccer-prediction: $.get('prediction_document')
       metadata:
-        eventCode: $.get('prediction_metadata').get('eventCode')
-        home_team: $.get('prediction_metadata').get('home_team')
-        away_team: $.get('prediction_metadata').get('away_team')
-        league: $.get('prediction_metadata').get('league')
-        season: $.get('prediction_metadata').get('season')
-        match_date: $.get('prediction_metadata').get('match_date')
-        confidence: $.get('prediction_metadata').get('confidence')
-        abstain: $.get('prediction_metadata').get('abstain')
-        document_type: $.get('prediction_metadata').get('document_type')
-        phase: $.get('prediction_metadata').get('phase')
+        eventCode: $.get('eventCode')
+        match_date: $.get('match_date')
       outputs:
         prediction_document_id: $.get('documents')[0].get('_id')
