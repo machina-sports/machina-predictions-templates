@@ -279,6 +279,7 @@ Tasks:
      - inputs: simulation_parameters (pre-evaluated numerical dict)
   8. prepare-prediction-document: Python connector → final document + metadata
   9. store-prediction: Save soccer-prediction with expanded metadata (upsert pattern)
+  10. mark-event-forecasted: Update sport:Event with version_control.forecasted = true
 ```
 
 **Critical patterns:**
