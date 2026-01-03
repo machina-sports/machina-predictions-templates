@@ -100,6 +100,7 @@ workflow:
         home_expected_goals: $.get('home_expected_goals')
         away_expected_goals: $.get('away_expected_goals')
         variance_multiplier: $.get('variance_multiplier')
+        correlation_rho: $.get('correlation_rho', -0.12)
         confidence: $.get('confidence')
         abstain: $.get('abstain')
         tactical_factors: $.get('tactical_factors')
@@ -141,7 +142,8 @@ workflow:
           {
             'home_expected_goals': $.get('home_expected_goals'),
             'away_expected_goals': $.get('away_expected_goals'),
-            'variance_multiplier': $.get('variance_multiplier')
+            'variance_multiplier': $.get('variance_multiplier'),
+            'correlation_rho': $.get('correlation_rho', -0.12)
           }
         num_simulations: 10000
       outputs:

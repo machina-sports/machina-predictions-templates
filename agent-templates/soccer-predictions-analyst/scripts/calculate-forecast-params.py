@@ -46,21 +46,26 @@ def calculate_forecast_params(request_data):
             }
 
         # PHASE 1: Calculate baseline xG (INLINED)
-        # Home baseline
+        # Extract team metrics
         home_power_score = home_ranking.get("power_score", 0.5)
         home_goals_per_game = home_ranking.get("metrics", {}).get("goals_per_game", 1.0)
         home_attack_score = home_ranking.get("breakdown", {}).get("attack_score", 0.5)
-        home_baseline = (
-            home_power_score * 3.0 + home_goals_per_game * 0.8
-        ) * home_attack_score
-
-        # Away baseline
+        home_defense_score = home_ranking.get("breakdown", {}).get("defense_score", 0.5)
+        
         away_power_score = away_ranking.get("power_score", 0.5)
         away_goals_per_game = away_ranking.get("metrics", {}).get("goals_per_game", 1.0)
         away_attack_score = away_ranking.get("breakdown", {}).get("attack_score", 0.5)
+        away_defense_score = away_ranking.get("breakdown", {}).get("defense_score", 0.5)
+        
+        # Home baseline (attack vs away defense)
+        home_baseline = (
+            home_power_score * 2.5 + home_goals_per_game * 0.7
+        ) * home_attack_score * (1.0 - away_defense_score * 0.4)
+
+        # Away baseline (attack vs home defense)
         away_baseline = (
-            away_power_score * 3.0 + away_goals_per_game * 0.8
-        ) * away_attack_score
+            away_power_score * 2.5 + away_goals_per_game * 0.7
+        ) * away_attack_score * (1.0 - home_defense_score * 0.4)
 
         # PHASE 2: Apply tactical adjustments
 
@@ -173,6 +178,7 @@ def calculate_forecast_params(request_data):
             "home_expected_goals": round(home_xg, 2),
             "away_expected_goals": round(away_xg, 2),
             "variance_multiplier": round(variance, 2),
+            "correlation_rho": -0.12,  # Dixon-Coles correlation for soccer
             "confidence": round(confidence, 2),
             "abstain": abstain,
             "tactical_factors": {
