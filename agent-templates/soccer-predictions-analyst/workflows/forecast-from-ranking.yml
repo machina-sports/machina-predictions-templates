@@ -188,3 +188,25 @@ workflow:
         match_date: $.get('match_date')
       outputs:
         prediction_document_id: $.get('documents')[0].get('_id')
+
+    - type: document
+      name: mark-event-forecasted
+      condition: $.get('prediction_document_id') is not None
+      config:
+        action: update
+        embed-vector: false
+        force-update: true
+      filters:
+        document_id: $.get('event_document').get('_id')
+      documents:
+        sport:Event: |
+          {
+            **$.get('event_document').get('value', {}),
+            'version_control': {
+              **$.get('event_document').get('value', {}).get('version_control', {}),
+              'forecasted': True,
+              'forecast_timestamp': datetime.utcnow().isoformat()
+            }
+          }
+      outputs:
+        event_updated: True
