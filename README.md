@@ -434,6 +434,144 @@ mcp_machina-client-dev_execute_agent(
 
 ---
 
+## Monitoring Progress
+
+### Check Agent Execution Status
+
+```python
+# View recent agent executions
+mcp_machina-client-dev_search_agent_executions(
+    filters={"agent_id": "YOUR_AGENT_ID"},
+    page=1,
+    page_size=5
+)
+```
+
+### Verify Data Population
+
+```python
+# Check fixtures count
+fixtures = mcp_machina-client-dev_search_documents(
+    filters={
+        "name": "sport:Event",
+        "value.sport:competition.@id": "urn:apifootball:league:71",
+        "value.sport:competition.sport:season.sport:year": "2025"
+    },
+    page=1,
+    page_size=1
+)
+print(f"Total fixtures (Brasileirão 2025): {fixtures['data']['total_documents']}")
+# Expected: ~380 fixtures for full season
+
+# Check power rankings count
+rankings = mcp_machina-client-dev_search_documents(
+    filters={"name": "power-rankings-progressive"},
+    page=1,
+    page_size=1
+)
+print(f"Total power rankings: {rankings['data']['total_documents']}")
+# Expected: 38 documents (one per week) for simulator
+
+# Check predictions count
+predictions = mcp_machina-client-dev_search_documents(
+    filters={"name": "soccer-prediction"},
+    page=1,
+    page_size=1
+)
+print(f"Total predictions: {predictions['data']['total_documents']}")
+# Expected: ~380 predictions for full season
+```
+
+---
+
+## Common Issues
+
+### Issue: "Agent not found"
+
+**Problem:** `api-football-populate` agent doesn't exist
+
+**Solution:** Install the API Football repository first (external dependency)
+
+```python
+# Verify installation
+agent = mcp_machina-client-dev_get_agent_by_name(name="api-football-populate")
+```
+
+### Issue: "No fixtures synced"
+
+**Problem:** Fixtures count is 0 after running populate
+
+**Possible causes:**
+1. **No leagues configured:** Run setup agent first
+2. **Invalid API key:** Check `API_FOOTBALL_KEY` environment variable
+3. **Wrong season:** API Football only has data for certain seasons
+
+**Solution:**
+
+```python
+# 1. Check league configuration
+config = mcp_machina-client-dev_search_documents(
+    filters={"name": "api-football-leagues-config"},
+    page=1,
+    page_size=1
+)
+print(config['data']['data'][0]['value'])
+
+# 2. Verify leagues are enabled
+# Should show: {"enabled": true, "league_id": "71", "season": "2025"}
+
+# 3. Check workflow execution logs
+executions = mcp_machina-client-dev_search_workflow_executions(
+    filters={"name": "api-football-sync-fixtures"},
+    page=1,
+    page_size=5
+)
+```
+
+### Issue: "Power ranking simulator taking too long"
+
+**Expected behavior:** The simulator processes **760 combinations** (20 teams × 38 weeks) for a full season. This can take **5-15 minutes** depending on system load.
+
+**Monitor progress:**
+
+```python
+# Check how many team metrics have been created
+metrics = mcp_machina-client-dev_search_documents(
+    filters={"name": "team-progressive-metrics"},
+    page=1,
+    page_size=1
+)
+print(f"Progress: {metrics['data']['total_documents']} / 760 combinations")
+```
+
+### Issue: "Predictions without power rankings"
+
+**Problem:** Predictions fail because no rankings exist for match date
+
+**Solution:** Ensure power rankings are calculated BEFORE generating predictions
+
+**Correct order:**
+1. ✅ Populate fixtures (`api-football-populate`)
+2. ✅ Calculate rankings (`soccer-power-ranking-simulator`)
+3. ✅ Generate predictions (`soccer-predictions-simulator`)
+
+```python
+# Verify rankings exist for your date range
+rankings = mcp_machina-client-dev_search_documents(
+    filters={
+        "name": "power-rankings-progressive",
+        "metadata.league_id": "71",
+        "metadata.season": "2025"
+    },
+    page=1,
+    page_size=5,
+    sorters=["metadata.date", -1]
+)
+print(f"Latest ranking date: {rankings['data']['data'][0]['metadata']['date']}")
+```
+
+---
+
 ## Standards
 
 - **Files:** kebab-case for ALL (workflows, configs, Python scripts)
