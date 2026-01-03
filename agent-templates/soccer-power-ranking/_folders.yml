@@ -23,12 +23,6 @@ workflow:
         setup-playground: |
           [
             {
-              "title": "Sync Fixtures",
-              "name": "soccer-power-ranking-sync-fixtures",
-              "type": "agent",
-              "description": "Sync all fixtures from API Football to local database"
-            },
-            {
               "title": "Power Rankings",
               "name": "soccer-power-ranking-progressive",
               "type": "agent",

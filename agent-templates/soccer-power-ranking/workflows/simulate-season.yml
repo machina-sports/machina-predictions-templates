@@ -23,8 +23,8 @@ workflow:
         search-vector: false
       filters:
         name: "'sport:Event'"
-        metadata.league_id: $.get('league_id')
-        metadata.season: $.get('season')
+        value.sport:competition.@id: "f\"urn:apifootball:league:{$.get('league_id')}\""
+        value.sport:competition.sport:season.sport:year: $.get('season')
       outputs:
         fixtures: $.get('documents', [])
         total_fixtures: "len($.get('documents', []))"

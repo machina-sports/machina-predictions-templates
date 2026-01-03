@@ -6,8 +6,6 @@ Used by the soccer-power-ranking-simulator agent to create progressive rankings
 for each week of the competition.
 """
 
-from datetime import datetime, timedelta
-
 
 def generate_weekly_dates(request_data):
     """
@@ -20,6 +18,8 @@ def generate_weekly_dates(request_data):
         Dict with status, data (week_dates list), and message
     """
     try:
+        from datetime import datetime, timedelta
+        
         params = request_data.get("params", request_data)
         documents = params.get("documents", [])
 

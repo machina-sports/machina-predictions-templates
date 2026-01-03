@@ -116,39 +116,6 @@ mcp_machina-client-dev_execute_agent(
 - Configures leagues for dev/prd environments
 - Status: "inactive" (manual execution only)
 
-## Sync Agent
-
-Syncs fixtures from API Football to `sport:Event` documents (IPTC schema).
-
-### Usage
-
-```python
-# Get sync agent
-agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-sync-fixtures")
-sync_agent_id = agent["data"]["data"]["_id"]
-
-# Sync Brasileirão 2025
-mcp_machina-client-dev_execute_agent(
-    agent_id=sync_agent_id,
-    context={"league_id": "71", "season": "2025"},
-    messages=[{"role": "user", "content": "Sync fixtures"}]
-)
-
-# Sync Premier League 2024/2025
-mcp_machina-client-dev_execute_agent(
-    agent_id=sync_agent_id,
-    context={"league_id": "39", "season": "2024"},
-    messages=[{"role": "user", "content": "Sync fixtures"}]
-)
-```
-
-### Parameters
-
-| Parameter | Required | Description |
-|-----------|----------|-------------|
-| `league_id` | Yes | API Football league ID (e.g., "71" for Brasileirão) |
-| `season` | Yes | Season year (e.g., "2025") |
-
 ## Progressive Agent
 
 Calculates power rankings using local fixture data (no API calls after sync).
@@ -415,19 +382,15 @@ Output document with calculated power rankings:
 setup_agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-setup")
 print(f"Setup Agent ID: {setup_agent['data']['data']['_id']}")
 
-# 2. Verify sync agent
-sync_agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-sync-fixtures")
-print(f"Sync Agent ID: {sync_agent['data']['data']['_id']}")
-
-# 3. Verify progressive agent
+# 2. Verify progressive agent
 ranking_agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-progressive")
 print(f"Ranking Agent ID: {ranking_agent['data']['data']['_id']}")
 
-# 4. Verify simulator agent
+# 3. Verify simulator agent
 simulator_agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-simulator")
 print(f"Simulator Agent ID: {simulator_agent['data']['data']['_id']}")
 
-# 5. Check for fixtures
+# 4. Check for fixtures
 fixtures = mcp_machina-client-dev_search_documents(
     filters={"name": "sport:Event", "metadata.league_id": "71"},
     page=1,
@@ -435,7 +398,7 @@ fixtures = mcp_machina-client-dev_search_documents(
 )
 print(f"Total fixtures: {fixtures.get('data', {}).get('total', 0)}")
 
-# 6. Check for rankings
+# 5. Check for rankings
 rankings = mcp_machina-client-dev_search_documents(
     filters={"name": "power-rankings-progressive"},
     page=1,

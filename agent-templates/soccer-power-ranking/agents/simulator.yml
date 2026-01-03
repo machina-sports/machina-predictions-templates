@@ -6,8 +6,6 @@ agent:
     Generates progressive power rankings for every Monday throughout the season.
     Uses foreach loop at agent level to process 38+ weeks efficiently.
     
-    Requires: Sync fixtures first using soccer-power-ranking-sync-fixtures agent.
-    
     Parameters:
     - league_id: League ID (required, default: 71)
     - season: Season year (required, default: 2025)

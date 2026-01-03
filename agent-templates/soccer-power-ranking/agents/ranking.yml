@@ -4,8 +4,6 @@ agent:
   description: |
     Agent that calculates progressive power rankings for soccer teams.
     
-    Requires: Sync fixtures first using soccer-power-ranking-sync-fixtures agent.
-    
     Orchestrates:
     1. Get teams from the league
     2. Calculate metrics for each team (foreach on local fixtures)
