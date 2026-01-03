@@ -1,7 +1,11 @@
 workflow:
   name: soccer-predictions-post-match-auditor
   title: Soccer Predictions - Post-Match Auditor
-  description: Compares predictions to actual match results for validation and Brier score tracking.
+  description: |
+    Compares predictions to actual match results for validation and Brier score tracking.
+    Supports two modes:
+    1. Direct mode: Pass prediction_document_id for faster lookup
+    2. Search mode: Pass only fixture_id, will search for prediction automatically
   context-variables:
     debugger:
       enabled: true
@@ -34,9 +38,10 @@ workflow:
             'match_status': $.get('documents')[0].get('value', {}).get('sport:status', 'NS') if $.get('documents') else 'NS'
           }
 
-    # 2. Load the prediction document
+    # 2a. Load prediction by document ID (if prediction_document_id provided)
     - type: document
-      name: load-prediction
+      name: load-prediction-by-id
+      condition: $.get('prediction_document_id') is not None
       config:
         action: search
         search-limit: 1
@@ -45,13 +50,30 @@ workflow:
       inputs:
         name: "'soccer-prediction'"
       outputs:
+        prediction_found: len($.get('documents', [])) > 0
         prediction: "$.get('documents')[0].get('value') if len($.get('documents', [])) > 0 else {}"
-        fixture_id: "$.get('documents')[0].get('value', {}).get('fixture_id') if len($.get('documents', [])) > 0 else $.get('fixture_id')"
+        loaded_prediction_id: "$.get('documents')[0].get('_id') if len($.get('documents', [])) > 0 else None"
+    
+    # 2b. Load prediction by fixture_id (fallback if document ID not provided or not found)
+    - type: document
+      name: load-prediction-by-fixture
+      condition: $.get('prediction_found') is not True
+      config:
+        action: search
+        search-limit: 1
+      filters:
+        value.fixture_id: str($.get('fixture_id'))
+      inputs:
+        name: "'soccer-prediction'"
+      outputs:
+        prediction_found: len($.get('documents', [])) > 0
+        prediction: "$.get('documents')[0].get('value') if len($.get('documents', [])) > 0 else {}"
+        loaded_prediction_id: "$.get('documents')[0].get('_id') if len($.get('documents', [])) > 0 else None"
 
     # 3. Calculate audit metrics
     - type: connector
       name: calculate-audit
-      condition: "$.get('actual_result', {}).get('match_status') in ['FT', 'AET', 'PEN', 'PLAYED', 'CLOSED', 'FINISHED']"
+      condition: "$.get('prediction_found') is True and $.get('actual_result', {}).get('match_status') in ['FT', 'AET', 'PEN', 'PLAYED', 'CLOSED', 'FINISHED']"
       connector:
         name: soccer-predictions-audit-calculator
         command: calculate_audit_metrics
@@ -72,7 +94,7 @@ workflow:
       metadata:
         fixture_id: "$.get('fixture_id')"
         document_type: "'audit'"
-        prediction_document_id: "$.get('prediction_document_id')"
+        prediction_document_id: "$.get('loaded_prediction_id')"
       outputs:
         audit_document_id: "$.get('documents')[0].get('_id') if $.get('documents') else None"
 

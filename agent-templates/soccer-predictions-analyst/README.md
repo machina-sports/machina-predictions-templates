@@ -102,6 +102,8 @@ mcp_machina-client-dev_execute_agent(
 
 Processes an entire league/season in a single agent call using `foreach` loops. Recommended for batch predictions (e.g., backtesting entire season).
 
+**Key Feature**: **Automatic Backtesting** - When used with historical data, the simulator automatically generates audits for finished matches, enabling instant validation of prediction accuracy.
+
 ### Usage
 
 ```python
@@ -140,6 +142,56 @@ mcp_machina-client-dev_execute_agent(
 - **Automatic Batching**: Uses `foreach` to iterate over all events
 - **Cost Optimized**: Default `generate_rationale: False` for efficiency
 - **Progress Tracking**: Returns `total_events` and `processed_events`
+- **Automatic Backtesting**: Generates audits for finished matches instantly
+
+### Backtesting Mode
+
+The simulator automatically detects finished matches and generates audit documents:
+
+**Workflow:**
+1. **Generate Predictions**: Processes all matches in league/season
+2. **Auto-Audit Finished Matches**: For each match with status `FT`, `AET`, `PEN`:
+   - Searches for the generated prediction
+   - Compares prediction vs actual result
+   - Calculates Brier score and accuracy metrics
+   - Saves audit document
+
+**Use Cases:**
+- **Historical Analysis**: Run simulator on past seasons to validate model performance
+- **Model Comparison**: Test different ranking methodologies against historical data
+- **Calibration Tuning**: Analyze prediction probabilities vs actual outcomes
+- **Performance Metrics**: Instant Brier scores and accuracy stats
+
+**Example - Backtesting Brasileirão 2024:**
+
+```python
+# 1. Ensure power rankings exist for 2024 season
+# 2. Run simulator on past season
+mcp_machina-client-dev_execute_agent(
+    agent_id=agent_id,
+    context={
+        "season_name": "Brazil Serie A 2024",
+        "generate_rationale": False
+    },
+    messages=[{"role": "user", "content": "Backtest 2024 season"}]
+)
+
+# 3. Query audit results
+audits = mcp_machina-client-dev_search_documents(
+    filters={
+        "name": "soccer-prediction-audit",
+        "metadata.season": "2024"
+    },
+    page_size=150
+)
+
+# Analyze Brier scores, calibration, accuracy
+```
+
+**Performance:**
+- Predictions: ~380 documents (one per match)
+- Audits: ~380 documents (one per finished match)
+- Total execution: Single agent call (no manual audit triggering needed)
 
 ## Audit Agent
 
@@ -258,13 +310,19 @@ Tasks:
 ```yaml
 Tasks:
   1. load-event: Get actual match result from sport:Event
-  2. load-prediction: Get prediction document
-  3. calculate-audit: Calculate Brier score and calibration metrics
+  2a. load-prediction-by-id: Get prediction by document ID (if provided)
+  2b. load-prediction-by-fixture: Get prediction by fixture_id (fallback/backtesting)
+  3. calculate-audit: Calculate Brier score and calibration metrics (only if match finished)
   4. store-audit: Save audit result as soccer-prediction-audit document
+  5. mark-event-audited: Update sport:Event with audit status
 ```
+- **Dual Mode Support**:
+  - Direct mode: Uses `prediction_document_id` for fast lookup (manual auditing)
+  - Search mode: Uses only `fixture_id` to find prediction (automatic backtesting)
 - Compares predictions to actual results
 - Calculates Brier score (accuracy metric for probabilistic forecasts)
 - Tracks calibration (predicted probability vs actual success rate)
+- Only processes finished matches (status: FT, AET, PEN)
 - Stores audit results in `soccer-prediction-audit` documents
 
 ### Python Scripts

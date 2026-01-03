@@ -5,6 +5,7 @@ agent:
     Batch simulation agent for entire league/season.
     Executes predictions for all matches in a competition using a single agent call.
     Uses foreach loop at agent level to process 380+ matches efficiently.
+    Automatically generates audits for matches that have already finished (backtesting mode).
   context:
     config-frequency: 10
     status: "inactive"
@@ -29,5 +30,12 @@ agent:
       inputs:
         eventCode: $.get('event_code')
         generate_rationale: $.get('generate_rationale')
-      outputs:
-        prediction_id: $.get('prediction_document_id')
+    
+    - name: soccer-predictions-post-match-auditor
+      description: Generate audit for finished matches (backtesting)
+      foreach:
+        name: event_code
+        expr: $
+        value: $.get('event_codes')
+      inputs:
+        fixture_id: $.get('event_code')
