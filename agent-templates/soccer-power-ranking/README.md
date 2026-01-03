@@ -41,103 +41,138 @@ Uses the **unified `sport:Event` schema (IPTC)** for all fixture data, ensuring 
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## Quick Start
+**Components:**
+- 3 agents (setup, sync-fixtures, progressive)
+- 3 workflows (setup-leagues, sync-league-fixtures, calculate-rankings)
+- 2 Python scripts (calculate-team-metrics, aggregate-rankings)
+- 3 document types (sport:Event, team-progressive-metrics, power-rankings-progressive)
 
-### 1. Install Template
+**Standards:**
+- **Files:** kebab-case for ALL (workflows, configs, Python scripts)
+- **Functions:** snake_case in Python
+- **YAML:** Clean syntax, minimal comments, no unnecessary quotes
+
+## Requirements
+
+**Integrations:**
+- API Football connector (fixture sync)
+- `machina-ai` platform (document storage, workflows)
+
+**Environment Variables:**
+- `API_FOOTBALL_KEY` (for fixture sync)
+
+## Installation
 
 ```python
+# Local container path
 mcp_machina-client-dev_get_local_template(
     template="agent-templates/soccer-power-ranking",
-    project_path="/app/machina-templates/agent-templates/soccer-power-ranking"
+    project_path="/app/machina-predictions-templates/agent-templates/soccer-power-ranking"
+)
+
+# Or via Git
+mcp_machina-client-dev_import_templates_from_git(
+    repositories=[{"repo_url": "your-repo", "template": "agent-templates/soccer-power-ranking"}]
 )
 ```
 
-### 2. Setup System (run once after installation)
+## Setup Agent
+
+The **setup agent** configures the system on first installation, creating document folders and league configurations. **This is required before using any other agents.**
+
+### Usage
 
 ```python
-# Use setup agent to configure folders and leagues
+# Get setup agent
 agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-setup")
+agent_id = agent['data']['data']['_id']
+
+# Execute setup
 mcp_machina-client-dev_execute_agent(
-    agent_id=agent['data']['data']['_id'],
+    agent_id=agent_id,
     context={"environment": "dev"},  # or "prd" for production
     messages=[{"role": "user", "content": "Setup system"}]
 )
-
-# This executes 3 workflows:
-# 1. soccer-power-ranking-setup-leagues (creates leagues config)
-# 2. soccer-power-ranking-folders (creates power ranking folders)
-# 3. soccer-predictions-analyst-folders (creates predictions folders if template installed)
 ```
 
-### 3. Sync Fixtures (once per season)
+### What It Does
+
+1. **setup-leagues**: Creates `api-football-leagues-config` document with league mappings
+2. **setup-folders**: Configures document folders in UI for power rankings
+3. **setup-predictions-folders**: Configures prediction folders (if predictions-analyst template is installed)
+
+### Document Folders Created
+
+**Soccer Analytics:**
+- 📅 **League Fixtures** → `sport:Event` documents
+- 🏆 **Power Rankings** → `power-rankings-progressive` documents
+- 🎯 **Match Predictions** → `soccer-prediction` documents (if predictions-analyst installed)
+- 📊 **Prediction Audits** → `soccer-prediction-audit` documents (if predictions-analyst installed)
+
+### Configuration
+
+- Run once after template installation
+- Creates folder structure in Machina UI
+- Configures leagues for dev/prd environments
+- Status: "inactive" (manual execution only)
+
+## Sync Agent
+
+Syncs fixtures from API Football to `sport:Event` documents (IPTC schema).
+
+### Usage
 
 ```python
-# Get sync agent ID
+# Get sync agent
 agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-sync-fixtures")
 sync_agent_id = agent["data"]["data"]["_id"]
 
 # Sync Brasileirão 2025
 mcp_machina-client-dev_execute_agent(
     agent_id=sync_agent_id,
-    messages=[],
-    context={"league_id": "71", "season": "2025"}
+    context={"league_id": "71", "season": "2025"},
+    messages=[{"role": "user", "content": "Sync fixtures"}]
 )
-```
 
-### 4. Calculate Rankings (unlimited simulations)
-
-```python
-# Get progressive agent ID
-agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-progressive")
-ranking_agent_id = agent["data"]["data"]["_id"]
-
-# Calculate rankings for a specific date
+# Sync Premier League 2024/2025
 mcp_machina-client-dev_execute_agent(
-    agent_id=ranking_agent_id,
-    messages=[],
-    context={
-        "league_id": "71",
-        "date": "2025-04-15",
-        "last_matches": 10
-    }
+    agent_id=sync_agent_id,
+    context={"league_id": "39", "season": "2024"},
+    messages=[{"role": "user", "content": "Sync fixtures"}]
 )
 ```
 
-## Agents
-
-| Agent | Purpose |
-|-------|---------|
-| `soccer-power-ranking-setup` | One-time setup for folders and leagues configuration |
-| `soccer-power-ranking-sync-fixtures` | Sync fixtures to sport:Event documents (IPTC schema) |
-| `soccer-power-ranking-progressive` | Calculate power rankings using local fixture data |
-
-## Workflows
-
-| Workflow | Purpose |
-|----------|---------|
-| `sync-league-fixtures` | Delegates to api-football-sync-fixtures for IPTC sport:Event storage |
-| `get-league-teams` | Get all teams from a league |
-| `calculate-team-metrics` | Calculate metrics for a single team from sport:Event documents |
-| `aggregate-rankings` | Normalize and rank all teams |
-
-## Document Types
-
-| Document | Schema | Purpose |
-|----------|--------|---------|
-| `sport:Event` | IPTC | Individual match data (unified across systems) |
-| `team-progressive-metrics` | Custom | Per-team metrics snapshot with considered fixtures |
-| `power-rankings-progressive` | Custom | Final aggregated rankings |
-
-## Parameters
-
-### Sync Agent
+### Parameters
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `league_id` | Yes | API Football league ID (e.g., "71" for Brasileirão) |
 | `season` | Yes | Season year (e.g., "2025") |
 
-### Ranking Agent
+## Progressive Agent
+
+Calculates power rankings using local fixture data (no API calls after sync).
+
+### Usage
+
+```python
+# Get progressive agent
+agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-progressive")
+ranking_agent_id = agent["data"]["data"]["_id"]
+
+# Calculate rankings for a specific date
+mcp_machina-client-dev_execute_agent(
+    agent_id=ranking_agent_id,
+    context={
+        "league_id": "71",
+        "date": "2025-04-15",
+        "last_matches": 10
+    },
+    messages=[{"role": "user", "content": "Calculate rankings"}]
+)
+```
+
+### Parameters
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
@@ -146,17 +181,86 @@ mcp_machina-client-dev_execute_agent(
 | `date` | No | Reference date "YYYY-MM-DD" for point-in-time rankings |
 | `last_matches` | No | Number of recent matches to consider (default: 10) |
 
-## Power Ranking Methodology
+## Technical Details
 
-### Scoring Formula (Progressive Mode)
+### Workflows
 
+**1. setup-leagues.yml**
+- Creates `api-football-leagues-config` document with league mappings
+- Configures dev/prd environment-specific league IDs
+- One-time execution via setup agent
+
+**2. sync-league-fixtures.yml**
+- Delegates to `api-football-sync-fixtures` workflow
+- Fetches fixtures from API Football
+- Maps to IPTC sport:Event schema
+- Stores 380+ documents per season
+
+**3. calculate-rankings.yml**
+```yaml
+Tasks:
+  1. get-league-teams: Get all unique teams from sport:Event documents
+  2. calculate-team-metrics: Python connector (foreach team)
+     - Filter sport:Event by team URN
+     - Calculate attack, defense, outcome metrics
+     - Save team-progressive-metrics document
+  3. aggregate-rankings: Python connector
+     - Load all team-progressive-metrics
+     - Normalize metrics (min-max)
+     - Calculate power scores
+     - Save power-rankings-progressive document
+```
+
+### Python Scripts
+
+**1. calculate-team-metrics.py**
+```python
+def calculate_team_metrics(request_data):
+    # Filter sport:Event documents by team URN
+    # Calculate metrics from match results
+    # Context-aware: separate home/away performance
+    return {
+        "status": True,
+        "data": {
+            "team_id": "...",
+            "metrics": {
+                "games": 10,
+                "wins": 6,
+                "goals_for": 18,
+                "goals_against": 8,
+                "win_rate": 0.60,
+                "attack_strength": 1.8,
+                "defense_strength": 0.8
+            }
+        }
+    }
+```
+
+**2. aggregate-rankings.py**
+```python
+def aggregate_rankings(request_data):
+    # Load all team-progressive-metrics
+    # Normalize metrics (min-max)
+    # Calculate power scores (weighted formula)
+    # Rank teams by power score
+    return {
+        "status": True,
+        "data": {
+            "rankings_home": [...],  # Home performance rankings
+            "rankings_away": [...],  # Away performance rankings
+            "rankings_total": [...]  # Overall rankings
+        }
+    }
+```
+
+### Power Ranking Methodology
+
+**Scoring Formula:**
 ```
 Power Score = 45% × Outcome + 30% × Attack + 25% × Defense
 ```
 
-**Note**: Discipline score is not available in progressive mode (fixture data doesn't include cards).
-
-### Pillars
+**Pillars:**
 
 | Pillar | Weight | Components |
 |--------|--------|------------|
@@ -164,19 +268,18 @@ Power Score = 45% × Outcome + 30% × Attack + 25% × Defense
 | **Attack** | 30% | Goals per game (70%) + Scoring rate (30%) |
 | **Defense** | 25% | Concede rate inverted (60%) + Clean sheet rate (40%) |
 
-### Normalization
+**Normalization:**
+- Min-Max normalization across all teams: `(value - min) / (max - min)`
+- Ensures fair comparison regardless of league characteristics
+- Separate rankings for home/away/total performance
 
-All metrics are normalized using **Min-Max normalization** across all teams:
+**Note:** Discipline score is not available in progressive mode (fixture data doesn't include cards).
 
-```python
-normalized = (value - min) / (max - min)
-```
+## Output Schema
 
-This ensures fair comparison regardless of league characteristics.
+### sport:Event Document (IPTC)
 
-## sport:Event Schema (IPTC)
-
-The template uses the unified IPTC sport:Event schema:
+Input document schema used for all fixture data:
 
 ```json
 {
@@ -207,11 +310,17 @@ The template uses the unified IPTC sport:Event schema:
 }
 ```
 
-## Example Output
+### power-rankings-progressive Document
+
+Output document with calculated power rankings:
 
 ```json
 {
-  "rankings": [
+  "league_id": "71",
+  "league_name": "Brasileirão Serie A",
+  "date": "2025-04-15",
+  "last_matches": 10,
+  "rankings_home": [
     {
       "rank": 1,
       "team_id": "127",
@@ -220,21 +329,20 @@ The template uses the unified IPTC sport:Event schema:
       "breakdown": {
         "outcome_score": 0.7111,
         "attack_score": 1.0,
-        "defense_score": 0.6133,
-        "discipline_score": null
+        "defense_score": 0.6133
       },
       "metrics": {
-        "games": 3,
-        "wins": 2,
+        "games": 5,
+        "wins": 4,
         "draws": 1,
         "losses": 0,
-        "goals_for": 5,
-        "goals_against": 2,
-        "win_rate": 0.6667,
-        "points_per_game": 2.33
+        "goals_for": 12,
+        "goals_against": 3
       }
     }
   ],
+  "rankings_away": [...],
+  "rankings_total": [...],
   "league_stats": {
     "total_teams": 20,
     "avg_power_score": 0.4549
@@ -242,13 +350,45 @@ The template uses the unified IPTC sport:Event schema:
 }
 ```
 
-## Benefits
+**Document Types:**
+- `rankings_home`: Performance when playing at home
+- `rankings_away`: Performance when playing away
+- `rankings_total`: Overall performance (all matches)
 
-1. **Unified Schema**: Uses sport:Event (IPTC) for cross-system compatibility
-2. **Cost Efficient**: Sync once, simulate unlimited times (0 API calls)
-3. **Fast**: No network latency during ranking calculations
-4. **Flexible**: Filter by any date without API restrictions
-5. **Accurate**: Individual team processing prevents cross-contamination
+## Verification
+
+**Check installed components:**
+
+```python
+# 1. Verify setup agent
+setup_agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-setup")
+print(f"Setup Agent ID: {setup_agent['data']['data']['_id']}")
+
+# 2. Verify sync agent
+sync_agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-sync-fixtures")
+print(f"Sync Agent ID: {sync_agent['data']['data']['_id']}")
+
+# 3. Verify progressive agent
+ranking_agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-progressive")
+print(f"Ranking Agent ID: {ranking_agent['data']['data']['_id']}")
+
+# 4. Check for fixtures
+fixtures = mcp_machina-client-dev_search_documents(
+    filters={"name": "sport:Event", "metadata.league_id": "71"},
+    page=1,
+    page_size=5
+)
+print(f"Total fixtures: {fixtures.get('data', {}).get('total', 0)}")
+
+# 5. Check for rankings
+rankings = mcp_machina-client-dev_search_documents(
+    filters={"name": "power-rankings-progressive"},
+    page=1,
+    page_size=5,
+    sorters=["metadata.date", -1]
+)
+print(f"Total rankings: {rankings.get('data', {}).get('total', 0)}")
+```
 
 ## Supported Leagues
 
@@ -262,3 +402,11 @@ Any league supported by API Football. Common examples:
 | Serie A (Italy) | 135 |
 | Bundesliga (Germany) | 78 |
 | Ligue 1 (France) | 61 |
+
+## Benefits
+
+1. **Unified Schema**: Uses sport:Event (IPTC) for cross-system compatibility
+2. **Cost Efficient**: Sync once, simulate unlimited times (0 API calls)
+3. **Fast**: No network latency during ranking calculations
+4. **Flexible**: Filter by any date without API restrictions
+5. **Context-Aware**: Separate home/away/total rankings for better prediction accuracy
