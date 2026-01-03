@@ -11,10 +11,11 @@ from typing import Dict, Any
 
 def prepare_prediction_document(request_data: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Prepare complete prediction document from forecast and simulation results.
+    Prepare complete prediction document from forecast params, rationale, and simulation results.
     
     Args:
-        request_data: Contains forecast_output, simulation_results, and event metadata
+        request_data: Contains forecast_params (from Python), rationale (from LLM), 
+                     simulation_results, and event metadata
         
     Returns:
         Dictionary with status, data (document + metadata), and message
@@ -23,21 +24,26 @@ def prepare_prediction_document(request_data: Dict[str, Any]) -> Dict[str, Any]:
         params = request_data.get('params', request_data)
         
         # Extract inputs
-        forecast_output = params.get('forecast_output', {})
+        forecast_params = params.get('forecast_params', {})
+        rationale = params.get('rationale', '')
+        rationale_compact = params.get('rationale_compact', [])
         simulation_results = params.get('simulation_results', {})
         event_code = params.get('eventCode', '')
+        home_team_id = params.get('home_team_id', '')
+        away_team_id = params.get('away_team_id', '')
         home_team_name = params.get('home_team_name', '')
         away_team_name = params.get('away_team_name', '')
         league_name = params.get('league_name', '')
         league_id = params.get('league_id', '')
         match_date = params.get('match_date', '')
+        venue_name = params.get('venue_name', '')
         
         # Validate required fields
         if not all([event_code, home_team_name, away_team_name, match_date]):
             raise ValueError("Missing required event metadata")
         
-        if not forecast_output or not simulation_results:
-            raise ValueError("Missing forecast_output or simulation_results")
+        if not forecast_params or not simulation_results:
+            raise ValueError("Missing forecast_params or simulation_results")
         
         # Extract year from match_date
         match_year = datetime.fromisoformat(match_date[:10]).year
@@ -51,8 +57,12 @@ def prepare_prediction_document(request_data: Dict[str, Any]) -> Dict[str, Any]:
             'fixture_id': str(event_code),
             'matchup': matchup,
             'home_team': home_team_name,
+            'home_team_id': home_team_id,
             'away_team': away_team_name,
+            'away_team_id': away_team_id,
             'league': league_name,
+            'league_id': league_id,
+            'venue': venue_name,
             'season': str(match_year),
             'match_date': match_date,
             'prediction': {
@@ -63,33 +73,34 @@ def prepare_prediction_document(request_data: Dict[str, Any]) -> Dict[str, Any]:
                 'expected_total_goals': simulation_results.get('expected_total_goals', 0),
                 'over_2_5_probability': simulation_results.get('over_2_5_prob', 0),
                 'under_2_5_probability': simulation_results.get('under_2_5_prob', 0),
-                'confidence': forecast_output.get('confidence', 0.5),
-                'rationale_compact': forecast_output.get('rationale_compact', [])
+                'confidence': forecast_params.get('confidence', 0.5),
+                'rationale_compact': rationale_compact
             },
             'analysis_components': {
                 'statistical_baseline': {
                     'home_win_prob': simulation_results.get('home_win_prob', 0),
                     'away_win_prob': simulation_results.get('away_win_prob', 0),
                     'draw_prob': simulation_results.get('draw_prob', 0),
-                    'home_xg_baseline': forecast_output.get('home_expected_goals', 0),
-                    'away_xg_baseline': forecast_output.get('away_expected_goals', 0),
-                    'data_quality_score': forecast_output.get('confidence', 0.5),
-                    'rationale': forecast_output.get('rationale', '')
+                    'home_xg_baseline': forecast_params.get('home_expected_goals', 0),
+                    'away_xg_baseline': forecast_params.get('away_expected_goals', 0),
+                    'data_quality_score': forecast_params.get('confidence', 0.5),
+                    'rationale': rationale
                 },
-                'ranking_adjustment': forecast_output.get('tactical_factors', {}),
+                'ranking_adjustment': forecast_params.get('tactical_factors', {}),
                 'simulation_params': {
-                    'home_expected_goals': forecast_output.get('home_expected_goals'),
-                    'away_expected_goals': forecast_output.get('away_expected_goals'),
-                    'variance_multiplier': forecast_output.get('variance_multiplier', 1.0)
+                    'home_expected_goals': forecast_params.get('home_expected_goals'),
+                    'away_expected_goals': forecast_params.get('away_expected_goals'),
+                    'variance_multiplier': forecast_params.get('variance_multiplier', 1.0)
                 },
                 'simulation_results_summary': {
                     'simulations_run': 10000,
                     'method': 'dixon_coles_poisson'
                 }
             },
-            'power_ranking_context': forecast_output.get('power_ranking_context', {}),
-            'confidence': forecast_output.get('confidence', 0.5),
-            'abstain_recommended': forecast_output.get('abstain', False),
+            'power_ranking_context': forecast_params.get('power_ranking_context', {}),
+            'confidence': forecast_params.get('confidence', 0.5),
+            'abstain_recommended': forecast_params.get('abstain', False),
+            'flags': forecast_params.get('flags', []),
             'timestamp': datetime.utcnow().isoformat()
         }
         
@@ -115,3 +126,7 @@ def prepare_prediction_document(request_data: Dict[str, Any]) -> Dict[str, Any]:
             "message": f"Error preparing prediction document: {str(e)}"
         }
 
+
+# Machina pyscript entry point
+def main(request_data):
+    return prepare_prediction_document(request_data)

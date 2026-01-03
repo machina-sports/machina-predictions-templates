@@ -1,0 +1,29 @@
+workflow:
+  name: soccer-predictions-list-league-events
+  title: Soccer Predictions - List League Events
+  description: List all event codes for a given league/season. Returns only the eventCodes for batch processing.
+  context-variables:
+    debugger:
+      enabled: true
+  inputs:
+    season_name: $.get('season_name', 'Brazil Serie A 2025')
+  outputs:
+    workflow-status: $.get('events_found') is True and 'executed' or 'skipped'
+    event_codes: $.get('event_codes', [])
+    total_events: $.get('total_events', 0)
+  tasks:
+    - type: document
+      name: load-league-events
+      config:
+        action: search
+        search-limit: 500
+        search-vector: false
+      filters:
+        value.sport:competition.sport:season.name: $.get('season_name')
+      inputs:
+        name: "'sport:Event'"
+      outputs:
+        events_found: len($.get('documents', [])) > 0
+        event_codes: "[doc.get('metadata', {}).get('event_code') for doc in $.get('documents', []) if doc.get('metadata', {}).get('event_code')]"
+        total_events: len($.get('documents', []))
+

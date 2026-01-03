@@ -9,6 +9,7 @@ agent:
     status: "inactive"
   context-agent:
     eventCode: "$.get('eventCode')"
+    generate_rationale: "$.get('generate_rationale', True)"
   workflows:
   
     # 1. Consumer - Find fixtures needing predictions
@@ -26,6 +27,7 @@ agent:
       condition: $.get('fixture_exists') is True
       inputs:
         eventCode: $.get('analysis_fixture_id')
+        generate_rationale: $.get('generate_rationale', True)
       outputs:
         prediction_document_id: $.get('prediction_document_id')
         forecast_complete: $.get('workflow-status', 'skipped') == 'executed'

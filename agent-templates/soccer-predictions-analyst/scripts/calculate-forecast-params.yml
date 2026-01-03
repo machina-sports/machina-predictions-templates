@@ -1,0 +1,9 @@
+connector:
+  name: soccer-calculate-forecast-params
+  description: Calculates xG, confidence, and tactical adjustments from power rankings (pure mathematical calculation)
+  filename: calculate-forecast-params.py
+  filetype: pyscript
+  commands:
+    - name: calculate_forecast_params
+      value: main
+

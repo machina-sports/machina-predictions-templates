@@ -3,7 +3,7 @@ workflow:
   title: Soccer Predictions - Forecast from Ranking
   description: |
     Complete prediction pipeline in 1 workflow using power ranking data.
-    Load event → Search rankings → LLM forecast → Monte Carlo → Store prediction.
+    Load event → Search rankings → Python xG calculation → LLM rationale → Monte Carlo → Store prediction.
   context-variables:
     debugger:
       enabled: true
@@ -13,6 +13,7 @@ workflow:
       api_key: "$TEMP_CONTEXT_VARIABLE_GOOGLE_GENERATIVE_AI_API_KEY"
   inputs:
     eventCode: $.get('eventCode')
+    generate_rationale: $.get('generate_rationale', True)
   outputs:
     workflow-status: $.get('workflow_executed_status', 'executed')
     prediction_document_id: $.get('prediction_document_id')
@@ -81,9 +82,33 @@ workflow:
         away_ranking: $.get('away_ranking')
         used_average: $.get('used_average')
 
-    - type: prompt
-      name: forecast-from-ranking-analyst
+    - type: connector
+      name: calculate-forecast-params
       condition: $.get('home_ranking') is not None and $.get('away_ranking') is not None
+      connector:
+        name: soccer-calculate-forecast-params
+        command: calculate_forecast_params
+      inputs:
+        home_ranking: $.get('home_ranking')
+        away_ranking: $.get('away_ranking')
+        home_team_name: $.get('home_team_name')
+        away_team_name: $.get('away_team_name')
+        venue_name: $.get('venue_name')
+        match_date: $.get('match_date')
+      outputs:
+        forecast_params: $
+        home_expected_goals: $.get('home_expected_goals')
+        away_expected_goals: $.get('away_expected_goals')
+        variance_multiplier: $.get('variance_multiplier')
+        confidence: $.get('confidence')
+        abstain: $.get('abstain')
+        tactical_factors: $.get('tactical_factors')
+        power_ranking_context: $.get('power_ranking_context')
+        flags: $.get('flags')
+
+    - type: prompt
+      name: generate-rationale
+      condition: $.get('forecast_params') is not None and $.get('generate_rationale', True) is True
       connector:
         name: google-genai
         command: invoke_prompt
@@ -91,29 +116,33 @@ workflow:
         location: global
         provider: vertex_ai
       inputs:
-        matchup: $.get('home_team_name') + ' vs ' + $.get('away_team_name')
-        match_date: $.get('match_date')
-        league: $.get('league_name')
-        venue: $.get('venue_name')
-        home_power_ranking: $.get('home_ranking')
-        away_power_ranking: $.get('away_ranking')
+        home_team_name: $.get('home_team_name')
+        away_team_name: $.get('away_team_name')
+        home_expected_goals: $.get('home_expected_goals')
+        away_expected_goals: $.get('away_expected_goals')
+        confidence: $.get('confidence')
+        abstain: $.get('abstain')
+        tactical_factors: $.get('tactical_factors')
+        power_ranking_context: $.get('power_ranking_context')
+        home_ranking: $.get('home_ranking')
+        away_ranking: $.get('away_ranking')
       outputs:
-        forecast_output: $
-        sim_params: |
-          {
-            'home_expected_goals': $.get('home_expected_goals', 1.5),
-            'away_expected_goals': $.get('away_expected_goals', 1.5),
-            'variance_multiplier': $.get('variance_multiplier', 1.0)
-          }
+        rationale: $.get('rationale')
+        rationale_compact: $.get('rationale_compact')
 
     - type: connector
       name: monte-carlo-simulation
-      condition: $.get('forecast_output') is not None
+      condition: $.get('forecast_params') is not None
       connector:
         name: soccer-monte-carlo
         command: run_monte_carlo_simulation
       inputs:
-        simulation_parameters: $.get('sim_params')
+        simulation_parameters: |
+          {
+            'home_expected_goals': $.get('home_expected_goals'),
+            'away_expected_goals': $.get('away_expected_goals'),
+            'variance_multiplier': $.get('variance_multiplier')
+          }
         num_simulations: 10000
       outputs:
         simulation_results: $.get('simulation_results')
@@ -124,14 +153,19 @@ workflow:
         name: soccer-prepare-prediction-document
         command: prepare_prediction_document
       inputs:
-        forecast_output: $.get('forecast_output')
+        forecast_params: $.get('forecast_params')
+        rationale: $.get('rationale', '')
+        rationale_compact: $.get('rationale_compact', [])
         simulation_results: $.get('simulation_results')
         eventCode: $.get('eventCode')
+        home_team_id: $.get('home_team_id')
+        away_team_id: $.get('away_team_id')
         home_team_name: $.get('home_team_name')
         away_team_name: $.get('away_team_name')
         league_name: $.get('league_name')
         league_id: $.get('league_id')
         match_date: $.get('match_date')
+        venue_name: $.get('venue_name')
       outputs:
         prediction_document: $.get('document')
         prediction_metadata: $.get('metadata')

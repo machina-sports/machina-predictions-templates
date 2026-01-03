@@ -2,7 +2,7 @@ setup:
   title: Soccer Predictions Analyst
   description: |
     Ultra-simplified soccer prediction system using power ranking data.
-    Generates match forecasts with 1 LLM call, no API Football dependency.
+    Python xG calculator + LLM rationale generation. Zero LLM cost for calculations.
   category:
     - sports
     - analytics
@@ -11,9 +11,10 @@ setup:
   estimatedTime: 2 minutes
   features:
     - Power ranking-based predictions (no external APIs)
-    - Single LLM prompt for complete analysis
+    - Python xG calculator (deterministic, zero LLM cost)
+    - LLM rationale generation only
     - Monte Carlo simulation (10,000 iterations)
-    - Tactical adjustments inline (home advantage, form, venue)
+    - Tactical adjustments (home advantage, form, ranking differential)
     - Confidence scoring and abstention logic
     - Frontend-compatible output (analyst UI)
   integrations:
@@ -37,12 +38,18 @@ datasets:
   - type: prompt
     path: prompts/forecast-from-ranking.yml
 
+  - type: prompt
+    path: prompts/generate-rationale.yml
+
   # Scripts
   - type: connector
     path: scripts/extract-event-data.yml
 
   - type: connector
     path: scripts/extract-team-rankings.yml
+
+  - type: connector
+    path: scripts/calculate-forecast-params.yml
 
   - type: connector
     path: scripts/monte-carlo.yml
@@ -60,3 +67,6 @@ datasets:
 
   - type: workflow
     path: workflows/forecast-from-ranking.yml
+
+  - type: workflow
+    path: workflows/list-league-events.yml

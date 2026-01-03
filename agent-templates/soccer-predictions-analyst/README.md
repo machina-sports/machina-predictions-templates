@@ -87,7 +87,8 @@ agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-predictions-analys
 # Single event prediction
 mcp_machina-client-dev_execute_agent(
     agent_id="6957f12b1427006732d0505e",  # Use actual agent_id from get_agent_by_name
-    context={"eventCode": "urn:apifootball:sport_event:1234567"},
+    # generate_rationale defaults to True; set False to skip the LLM rationale generation (saves cost for large batches)
+    context={"eventCode": "urn:apifootball:sport_event:1234567", "generate_rationale": False},
     messages=[{"role": "user", "content": "Generate prediction"}]
 )
 
@@ -96,7 +97,7 @@ events = ["urn:apifootball:sport_event:123", "urn:apifootball:sport_event:456"]
 for event_code in events:
     mcp_machina-client-dev_execute_agent(
         agent_id="6957f12b1427006732d0505e",
-        context={"eventCode": event_code},
+        context={"eventCode": event_code, "generate_rationale": False},
         messages=[{"role": "user", "content": f"Generate prediction for {event_code}"}]
     )
 ```

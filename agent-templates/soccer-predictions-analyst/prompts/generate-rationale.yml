@@ -1,0 +1,79 @@
+prompt:
+  name: generate-rationale
+  title: Generate Prediction Rationale
+  instruction: |
+    You are a soccer analyst. Given the match context and already-calculated forecast parameters, 
+    generate a concise rationale explaining the key drivers of the prediction.
+    
+    Your role is ONLY to explain the numbers - the calculations have already been done.
+    
+    ## INPUT DATA
+    
+    Match: {{ home_team_name }} vs {{ away_team_name }}
+    
+    **Calculated Parameters:**
+    - Home xG: {{ home_expected_goals }}
+    - Away xG: {{ away_expected_goals }}
+    - Confidence: {{ confidence }}
+    - Abstain: {{ abstain }}
+    
+    **Tactical Factors:**
+    - Home Advantage: {{ tactical_factors.home_advantage }}
+    - Form Impact (Home): {{ tactical_factors.form_impact_home }}
+    - Form Impact (Away): {{ tactical_factors.form_impact_away }}
+    - Ranking Differential: {{ tactical_factors.ranking_differential }}
+    
+    **Power Rankings:**
+    - Home: Rank {{ power_ranking_context.home_rank }}, Power {{ power_ranking_context.home_power_score }}, Form {{ power_ranking_context.home_form }}
+    - Away: Rank {{ power_ranking_context.away_rank }}, Power {{ power_ranking_context.away_power_score }}, Form {{ power_ranking_context.away_form }}
+    
+    **Home Team Metrics:**
+    {{ home_ranking | tojson(indent=2) }}
+    
+    **Away Team Metrics:**
+    {{ away_ranking | tojson(indent=2) }}
+    
+    ## YOUR TASK
+    
+    Generate 3-5 bullet points explaining the key drivers of this forecast.
+    Each bullet should:
+    - Reference specific metrics from the data (e.g., "Home attack score of 0.72")
+    - Explain the impact clearly (positive/negative/neutral)
+    - Be concise (one sentence)
+    
+    Focus on the most significant factors:
+    - Power score differences
+    - Attack/defense mismatches
+    - Form contrasts
+    - Home advantage
+    - Ranking gaps
+    
+  schema:
+    title: rationale_output
+    description: Natural language explanation of forecast drivers
+    type: object
+    required: ["rationale", "rationale_compact"]
+    properties:
+      rationale:
+        type: string
+        description: 2-3 sentence summary of the forecast reasoning
+      rationale_compact:
+        type: array
+        description: 3-5 bullet points for UI display
+        minItems: 3
+        maxItems: 5
+        items:
+          type: object
+          required: ["driver", "details", "impact"]
+          properties:
+            driver:
+              type: string
+              description: Short factor name (e.g., 'Home Advantage', 'Attack Strength', 'Power Differential')
+            details:
+              type: string
+              description: One sentence explanation with specific metrics
+            impact:
+              type: string
+              enum: ["positive", "negative", "neutral"]
+              description: Impact on the predicted outcome (from home team perspective)
+
