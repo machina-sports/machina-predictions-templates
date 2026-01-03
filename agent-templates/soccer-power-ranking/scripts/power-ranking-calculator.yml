@@ -1,7 +1,7 @@
 connector:
   name: "soccer-power-ranking-calculator"
   description: "Calculate power rankings for soccer teams based on performance metrics"
-  filename: "power_ranking_calculator.py"
+  filename: "power-ranking-calculator.py"
   filetype: "pyscript"
   commands:
     - name: "Calculate Power Rankings"

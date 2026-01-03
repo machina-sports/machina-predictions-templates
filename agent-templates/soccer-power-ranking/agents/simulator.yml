@@ -1,0 +1,86 @@
+agent:
+  name: soccer-power-ranking-simulator
+  title: Soccer Power Ranking Simulator
+  description: |
+    Batch simulation agent for entire season power rankings.
+    Generates progressive power rankings for every Monday throughout the season.
+    Uses foreach loop at agent level to process 38+ weeks efficiently.
+    
+    Requires: Sync fixtures first using soccer-power-ranking-sync-fixtures agent.
+    
+    Parameters:
+    - league_id: League ID (required, default: 71)
+    - season: Season year (required, default: 2025)
+    - last_matches: Number of last matches to consider (default: 10)
+  context:
+    status: "inactive"
+  context-agent:
+    league_id: $.get('league_id', '71')
+    season: $.get('season', '2025')
+    last_matches: $.get('last_matches', 10)
+  workflows:
+
+    # 1) List all fixtures and generate weekly dates (Mondays)
+    - name: soccer-power-ranking-simulate-season
+      description: List all events for the league/season and generate weekly dates
+      inputs:
+        league_id: $.get('league_id')
+        season: $.get('season')
+      outputs:
+        week_dates: $.get('week_dates', [])
+        total_weeks: $.get('total_weeks', 0)
+        first_date: $.get('first_date')
+        last_date: $.get('last_date')
+
+    # 2) Get all teams from the league (for each week)
+    - name: soccer-power-ranking-get-league-teams
+      description: Fetch all teams from the specified league
+      foreach:
+        name: week_date
+        expr: $
+        value: $.get('week_dates', [])
+      inputs:
+        league: $.get('league_id')
+        season: $.get('season')
+      outputs:
+        team_ids: $.get('team_ids', [])
+        teams: $.get('teams', [])
+        teams_info: |
+          [
+            {
+              'team_id': str(team.get('team', {}).get('id')),
+              'team_name': team.get('team', {}).get('name'),
+              'team_logo': team.get('team', {}).get('logo')
+            }
+            for team in $.get('teams', [])
+            if team.get('team', {}).get('id')
+          ]
+
+    # 3) Calculate metrics for each team (uses local fixtures up to week_date)
+    - name: soccer-power-ranking-calculate-team-metrics
+      description: Calculate raw metrics for each team based on local fixtures
+      foreach:
+        name: team_info
+        expr: $
+        value: $.get('teams_info', [])
+      inputs:
+        team_id: "$.get('team_info', {}).get('team_id')"
+        team_name: "$.get('team_info', {}).get('team_name')"
+        team_logo: "$.get('team_info', {}).get('team_logo')"
+        league_id: $.get('league_id')
+        season: $.get('season')
+        date: $.get('week_date')
+        last_matches: $.get('last_matches')
+
+    # 4) Aggregate and normalize rankings for this week
+    - name: soccer-power-ranking-aggregate-rankings
+      description: Load all team metrics and calculate normalized power rankings
+      inputs:
+        league_id: $.get('league_id')
+        season: $.get('season')
+        date: $.get('week_date')
+        last_matches: $.get('last_matches')
+      outputs:
+        rankings: $.get('rankings', [])
+        league_stats: $.get('league_stats', {})
+

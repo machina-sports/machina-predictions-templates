@@ -1,0 +1,47 @@
+workflow:
+  name: soccer-power-ranking-simulate-season
+  title: Soccer Power Ranking - Simulate Season
+  description: |
+    Lists all fixtures for a given league/season and generates weekly dates (Mondays).
+    Returns week dates to be processed by agent foreach loop for progressive rankings.
+  inputs:
+    league_id: $.get('league_id', '71')
+    season: $.get('season', '2025')
+  outputs:
+    week_dates: $.get('week_dates', [])
+    total_weeks: $.get('total_weeks', 0)
+    first_date: $.get('first_date')
+    last_date: $.get('last_date')
+    workflow-status: $.get('fixtures_found') is True and 'executed' or 'skipped'
+  tasks:
+    - type: document
+      name: load-league-fixtures
+      description: Search all sport:Event documents for the league/season
+      config:
+        action: search
+        search-limit: 500
+        search-vector: false
+      filters:
+        name: "'sport:Event'"
+        metadata.league_id: $.get('league_id')
+        metadata.season: $.get('season')
+      outputs:
+        fixtures: $.get('documents', [])
+        total_fixtures: "len($.get('documents', []))"
+        fixtures_found: "len($.get('documents', [])) > 0"
+    
+    - type: connector
+      name: generate-weekly-dates
+      description: Generate list of Monday dates covering the season
+      condition: $.get('fixtures_found') is True
+      connector:
+        name: soccer-power-ranking-generate-weekly-dates
+        command: generate_weekly_dates
+      inputs:
+        documents: $.get('fixtures', [])
+      outputs:
+        week_dates: $.get('week_dates', [])
+        total_weeks: $.get('total_weeks', 0)
+        first_date: $.get('first_date')
+        last_date: $.get('last_date')
+

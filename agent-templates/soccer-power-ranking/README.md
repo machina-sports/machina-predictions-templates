@@ -42,9 +42,9 @@ Uses the **unified `sport:Event` schema (IPTC)** for all fixture data, ensuring 
 ```
 
 **Components:**
-- 3 agents (setup, sync-fixtures, progressive)
-- 3 workflows (setup-leagues, sync-league-fixtures, calculate-rankings)
-- 2 Python scripts (calculate-team-metrics, aggregate-rankings)
+- 4 agents (setup, sync-fixtures, progressive, simulator)
+- 4 workflows (setup-leagues, sync-league-fixtures, calculate-rankings, simulate-season)
+- 3 Python scripts (calculate-team-metrics, aggregate-rankings, generate-weekly-dates)
 - 3 document types (sport:Event, team-progressive-metrics, power-rankings-progressive)
 
 **Standards:**
@@ -181,6 +181,61 @@ mcp_machina-client-dev_execute_agent(
 | `date` | No | Reference date "YYYY-MM-DD" for point-in-time rankings |
 | `last_matches` | No | Number of recent matches to consider (default: 10) |
 
+## Simulator Agent
+
+Processes an entire season in a single agent call using `foreach` loops. Generates progressive power rankings for every Monday throughout the season. Recommended for backtesting and historical analysis.
+
+### Usage
+
+```python
+# Get simulator agent
+agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-simulator")
+simulator_agent_id = agent["data"]["data"]["_id"]
+
+# Generate rankings for entire season (38+ weeks in one call)
+mcp_machina-client-dev_execute_agent(
+    agent_id=simulator_agent_id,
+    context={
+        "league_id": "71",
+        "season": "2025",
+        "last_matches": 10
+    },
+    messages=[{"role": "user", "content": "Simulate season"}]
+)
+
+# Other leagues
+mcp_machina-client-dev_execute_agent(
+    agent_id=simulator_agent_id,
+    context={"league_id": "39", "season": "2024"},
+    messages=[{"role": "user", "content": "Simulate season"}]
+)
+```
+
+### Parameters
+
+| Parameter | Required | Default | Description |
+|-----------|----------|---------|-------------|
+| `league_id` | Yes | 71 | API Football league ID |
+| `season` | Yes | 2025 | Season year |
+| `last_matches` | No | 10 | Number of recent matches to consider |
+
+### How It Works
+
+1. **List Fixtures**: Searches for all `sport:Event` documents for league/season
+2. **Generate Weeks**: Creates list of Mondays covering entire season span
+3. **Foreach Loop**: Iterates over each Monday date
+4. **Calculate Rankings**: Executes full ranking pipeline for each week
+   - Get league teams
+   - Calculate metrics for each team (up to that week's date)
+   - Aggregate and normalize rankings
+
+### Benefits
+
+- **Single Agent Call**: Process 38+ weeks with one execution
+- **Automatic Scheduling**: Generates Mondays automatically from fixture dates
+- **Progressive History**: Creates time-series of rankings throughout season
+- **Backtesting Ready**: Perfect for analyzing ranking evolution over time
+
 ## Technical Details
 
 ### Workflows
@@ -211,47 +266,43 @@ Tasks:
      - Save power-rankings-progressive document
 ```
 
+**4. simulate-season.yml** (Simulator Agent)
+```yaml
+Tasks:
+  1. load-league-fixtures: Search all sport:Event documents by league/season
+     - filters: name = 'sport:Event', metadata.league_id, metadata.season
+     - search-limit: 500 (covers full seasons)
+     - outputs: fixtures array
+  2. generate-weekly-dates: Python connector
+     - Extract match dates from fixtures
+     - Find first and last match dates
+     - Generate Mondays covering the entire span
+     - outputs: week_dates array, total_weeks, first_date, last_date
+```
+- Returns list of Monday dates for foreach loop in simulator agent
+- Automatically adapts to season length
+- Example output: `["2025-04-07", "2025-04-14", "2025-04-21", ...]`
+
 ### Python Scripts
 
-**1. calculate-team-metrics.py**
-```python
-def calculate_team_metrics(request_data):
-    # Filter sport:Event documents by team URN
-    # Calculate metrics from match results
-    # Context-aware: separate home/away performance
-    return {
-        "status": True,
-        "data": {
-            "team_id": "...",
-            "metrics": {
-                "games": 10,
-                "wins": 6,
-                "goals_for": 18,
-                "goals_against": 8,
-                "win_rate": 0.60,
-                "attack_strength": 1.8,
-                "defense_strength": 0.8
-            }
-        }
-    }
-```
+**1. generate_weekly_dates.py**
+- Extracts match dates from `sport:Event` documents
+- Identifies season start/end dates
+- Generates all Mondays (isoweekday == 1) in that range
+- Returns list in "YYYY-MM-DD" format
 
-**2. aggregate-rankings.py**
-```python
-def aggregate_rankings(request_data):
-    # Load all team-progressive-metrics
-    # Normalize metrics (min-max)
-    # Calculate power scores (weighted formula)
-    # Rank teams by power score
-    return {
-        "status": True,
-        "data": {
-            "rankings_home": [...],  # Home performance rankings
-            "rankings_away": [...],  # Away performance rankings
-            "rankings_total": [...]  # Overall rankings
-        }
-    }
-```
+**2. calculate-team-metrics.py**
+- Filter sport:Event documents by team URN
+- Calculate metrics from match results
+- Context-aware: separate home/away performance
+- Returns: team_id, metrics (games, wins, goals, rates, strength scores)
+
+**3. aggregate-rankings.py**
+- Load all team-progressive-metrics
+- Normalize metrics (min-max)
+- Calculate power scores (weighted formula)
+- Rank teams by power score
+- Returns: rankings_home, rankings_away, rankings_total
 
 ### Power Ranking Methodology
 
@@ -372,7 +423,11 @@ print(f"Sync Agent ID: {sync_agent['data']['data']['_id']}")
 ranking_agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-progressive")
 print(f"Ranking Agent ID: {ranking_agent['data']['data']['_id']}")
 
-# 4. Check for fixtures
+# 4. Verify simulator agent
+simulator_agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-simulator")
+print(f"Simulator Agent ID: {simulator_agent['data']['data']['_id']}")
+
+# 5. Check for fixtures
 fixtures = mcp_machina-client-dev_search_documents(
     filters={"name": "sport:Event", "metadata.league_id": "71"},
     page=1,
@@ -380,7 +435,7 @@ fixtures = mcp_machina-client-dev_search_documents(
 )
 print(f"Total fixtures: {fixtures.get('data', {}).get('total', 0)}")
 
-# 5. Check for rankings
+# 6. Check for rankings
 rankings = mcp_machina-client-dev_search_documents(
     filters={"name": "power-rankings-progressive"},
     page=1,

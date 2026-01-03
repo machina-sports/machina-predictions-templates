@@ -1,0 +1,20 @@
+connector:
+  name: soccer-power-ranking-generate-weekly-dates
+  description: |
+    Generates a list of Monday dates covering the entire span of a season.
+    Used to create progressive power rankings for each week of the competition.
+    
+    Inputs:
+    - documents: List of sport:Event documents
+    
+    Outputs:
+    - week_dates: Array of Monday dates in YYYY-MM-DD format
+    - total_weeks: Number of weeks generated
+    - first_date: First match date found
+    - last_date: Last match date found
+  filename: generate-weekly-dates.py
+  filetype: pyscript
+  commands:
+    - name: Generate Weekly Dates
+      value: generate_weekly_dates
+
