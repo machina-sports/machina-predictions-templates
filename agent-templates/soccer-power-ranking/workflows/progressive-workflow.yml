@@ -1,0 +1,78 @@
+workflow:
+  name: soccer-power-ranking-progressive-workflow
+  title: Soccer Power Ranking Progressive Workflow
+  description: |
+    Complete progressive ranking workflow for a specific date.
+    Orchestrates: get teams, calculate metrics for each team, aggregate rankings.
+    Used by simulator agent to process multiple weeks efficiently.
+  context-variables:
+    debugger:
+      enabled: true
+  inputs:
+    league_id: "$.get('league_id', '71')"
+    season: "$.get('season')"
+    date: "$.get('date')"
+    last_matches: "$.get('last_matches', 10)"
+  outputs:
+    rankings: $.get('rankings', [])
+    league_stats: $.get('league_stats', {})
+    workflow-status: "'executed'"
+  tasks:
+
+    # 1) Get all teams from the league using existing workflow
+    - type: workflow
+      name: get-league-teams
+      description: Fetch teams from API Football using the get-league-teams workflow
+      workflow:
+        name: soccer-power-ranking-get-league-teams
+      inputs:
+        league: "$.get('league_id')"
+        season: "$.get('season') if $.get('season') else ($.get('date', '2025')[:4] if $.get('date') else '2025')"
+      outputs:
+        teams: "$.get('teams', [])"
+        teams_info: |
+          [
+            {
+              'team_id': str(team.get('team', {}).get('id')),
+              'team_name': team.get('team', {}).get('name'),
+              'team_logo': team.get('team', {}).get('logo')
+            }
+            for team in $.get('teams', [])
+            if team.get('team', {}).get('id')
+          ]
+
+    # 2) Calculate metrics for each team
+    - type: workflow
+      name: calculate-team-metrics-foreach
+      description: Calculate metrics for each team up to the specified date
+      foreach:
+        name: team_info
+        expr: $
+        value: $.get('teams_info', [])
+      workflow:
+        name: soccer-power-ranking-calculate-team-metrics
+      inputs:
+        team_id: "$.get('team_info', {}).get('team_id')"
+        team_name: "$.get('team_info', {}).get('team_name')"
+        team_logo: "$.get('team_info', {}).get('team_logo')"
+        league_id: "$.get('league_id')"
+        season: "$.get('season')"
+        date: "$.get('date')"
+        last_matches: "$.get('last_matches')"
+
+    # 3) Aggregate and normalize rankings
+    - type: workflow
+      name: aggregate-rankings
+      description: Load all team metrics and calculate normalized rankings
+      workflow:
+        name: soccer-power-ranking-aggregate-rankings
+      inputs:
+        league_id: "$.get('league_id')"
+        season: "$.get('season')"
+        date: "$.get('date')"
+        last_matches: "$.get('last_matches')"
+      outputs:
+        rankings: "$.get('rankings', [])"
+        league_stats: "$.get('league_stats', {})"
+
+

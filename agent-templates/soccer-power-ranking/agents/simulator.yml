@@ -18,7 +18,7 @@ agent:
     last_matches: $.get('last_matches', 10)
   workflows:
 
-    # 1) List all fixtures and generate weekly dates (Mondays)
+    # 1) Generate weekly dates (Mondays) covering the entire season
     - name: soccer-power-ranking-simulate-season
       description: List all events for the league/season and generate weekly dates
       inputs:
@@ -30,18 +30,13 @@ agent:
         first_date: $.get('first_date')
         last_date: $.get('last_date')
 
-    # 2) Get all teams from the league (for each week)
+    # 2) Get all teams from the league (once)
     - name: soccer-power-ranking-get-league-teams
       description: Fetch all teams from the specified league
-      foreach:
-        name: week_date
-        expr: $
-        value: $.get('week_dates', [])
       inputs:
         league: $.get('league_id')
         season: $.get('season')
       outputs:
-        team_ids: $.get('team_ids', [])
         teams: $.get('teams', [])
         teams_info: |
           [
@@ -54,31 +49,42 @@ agent:
             if team.get('team', {}).get('id')
           ]
 
-    # 3) Calculate metrics for each team (uses local fixtures up to week_date)
-    - name: soccer-power-ranking-calculate-team-metrics
-      description: Calculate raw metrics for each team based on local fixtures
-      foreach:
-        name: team_info
-        expr: $
-        value: $.get('teams_info', [])
+    # 3) Consolidate week_dates × teams_info into flat list
+    - name: soccer-power-ranking-consolidate-week-teams
+      description: Generate cartesian product of weeks and teams
       inputs:
-        team_id: "$.get('team_info', {}).get('team_id')"
-        team_name: "$.get('team_info', {}).get('team_name')"
-        team_logo: "$.get('team_info', {}).get('team_logo')"
+        week_dates: $.get('week_dates')
+        teams_info: $.get('teams_info')
+      outputs:
+        combinations: $.get('combinations', [])
+        total_combinations: $.get('total_combinations', 0)
+
+    # 4) For each combination: Calculate team metrics
+    - name: soccer-power-ranking-calculate-team-metrics
+      description: Calculate raw metrics for each team-week combination
+      foreach:
+        name: combo
+        expr: $
+        value: $.get('combinations', [])
+      inputs:
+        team_id: "$.get('combo', {}).get('team_id')"
+        team_name: "$.get('combo', {}).get('team_name')"
+        team_logo: "$.get('combo', {}).get('team_logo')"
         league_id: $.get('league_id')
         season: $.get('season')
-        date: $.get('week_date')
+        date: "$.get('combo', {}).get('week_date')"
         last_matches: $.get('last_matches')
 
-    # 4) Aggregate and normalize rankings for this week
+    # 5) For each week: Aggregate and normalize rankings
     - name: soccer-power-ranking-aggregate-rankings
       description: Load all team metrics and calculate normalized power rankings
+      foreach:
+        name: week_date
+        expr: $
+        value: $.get('week_dates', [])
       inputs:
         league_id: $.get('league_id')
         season: $.get('season')
         date: $.get('week_date')
         last_matches: $.get('last_matches')
-      outputs:
-        rankings: $.get('rankings', [])
-        league_stats: $.get('league_stats', {})
 

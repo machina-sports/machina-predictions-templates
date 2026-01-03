@@ -1,0 +1,21 @@
+connector:
+  name: consolidate-week-teams
+  description: |
+    Generates cartesian product of week_dates and teams_info for batch processing.
+    Used by simulator agent to process all week-team combinations efficiently.
+    
+    Inputs:
+    - week_dates: List of date strings (YYYY-MM-DD)
+    - teams_info: List of team info dictionaries
+    
+    Outputs:
+    - combinations: Flat list of week-team combinations
+    - total_weeks: Number of weeks processed
+    - total_teams: Number of teams processed
+    - total_combinations: Total combinations generated
+  filename: consolidate-week-teams.py
+  filetype: pyscript
+  commands:
+    - name: Consolidate Week Teams
+      value: consolidate_week_teams
+

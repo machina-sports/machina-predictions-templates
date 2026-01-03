@@ -1,0 +1,35 @@
+workflow:
+  name: soccer-power-ranking-consolidate-week-teams
+  title: Consolidate Week-Team Combinations
+  description: |
+    Generates cartesian product of week_dates × teams_info.
+    Returns flat list of combinations for batch processing.
+    Used by simulator agent to avoid nested foreach loops.
+  context-variables:
+    debugger:
+      enabled: true
+  inputs:
+    week_dates: "$.get('week_dates', [])"
+    teams_info: "$.get('teams_info', [])"
+  outputs:
+    combinations: $.get('combinations', [])
+    total_weeks: $.get('total_weeks', 0)
+    total_teams: $.get('total_teams', 0)
+    total_combinations: $.get('total_combinations', 0)
+    workflow-status: "'executed'"
+  tasks:
+    - type: connector
+      name: consolidate-combinations
+      description: Generate cartesian product of weeks and teams
+      connector:
+        name: consolidate-week-teams
+        command: consolidate_week_teams
+      inputs:
+        week_dates: "$.get('week_dates')"
+        teams_info: "$.get('teams_info')"
+      outputs:
+        combinations: $.get('combinations', [])
+        total_weeks: $.get('total_weeks', 0)
+        total_teams: $.get('total_teams', 0)
+        total_combinations: $.get('total_combinations', 0)
+

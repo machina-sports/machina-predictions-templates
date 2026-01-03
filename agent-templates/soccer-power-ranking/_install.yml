@@ -40,6 +40,9 @@ datasets:
   # Connectors
 
   - type: connector
+    path: scripts/consolidate-week-teams.yml
+
+  - type: connector
     path: scripts/generate-weekly-dates.yml
 
   - type: connector
@@ -54,7 +57,13 @@ datasets:
     path: workflows/calculate-team-metrics.yml
 
   - type: workflow
+    path: workflows/consolidate-week-teams.yml
+
+  - type: workflow
     path: workflows/get-league-teams.yml
+
+  - type: workflow
+    path: workflows/progressive-workflow.yml
 
   - type: workflow
     path: workflows/simulate-season.yml

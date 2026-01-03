@@ -42,9 +42,9 @@ Uses the **unified `sport:Event` schema (IPTC)** for all fixture data, ensuring 
 ```
 
 **Components:**
-- 4 agents (setup, sync-fixtures, progressive, simulator)
-- 4 workflows (setup-leagues, sync-league-fixtures, calculate-rankings, simulate-season)
-- 3 Python scripts (calculate-team-metrics, aggregate-rankings, generate-weekly-dates)
+- 3 agents (setup, progressive, simulator)
+- 6 workflows (setup-leagues, calculate-rankings, simulate-season, get-league-teams, consolidate-week-teams, calculate-team-metrics)
+- 4 Python scripts (calculate-team-metrics, aggregate-rankings, generate-weekly-dates, consolidate-week-teams)
 - 3 document types (sport:Event, team-progressive-metrics, power-rankings-progressive)
 
 **Standards:**
@@ -190,11 +190,10 @@ mcp_machina-client-dev_execute_agent(
 
 1. **List Fixtures**: Searches for all `sport:Event` documents for league/season
 2. **Generate Weeks**: Creates list of Mondays covering entire season span
-3. **Foreach Loop**: Iterates over each Monday date
-4. **Calculate Rankings**: Executes full ranking pipeline for each week
-   - Get league teams
-   - Calculate metrics for each team (up to that week's date)
-   - Aggregate and normalize rankings
+3. **Get Teams**: Fetches all teams participating in the league/season
+4. **Consolidate Combinations**: Creates cartesian product of weeks × teams (e.g., 38 weeks × 20 teams = 760 combinations)
+5. **Calculate Metrics (Foreach)**: Iterates over all combinations, calculating team metrics for each week
+6. **Aggregate Rankings (Foreach)**: For each week, normalizes metrics and generates final rankings
 
 ### Benefits
 
@@ -202,6 +201,9 @@ mcp_machina-client-dev_execute_agent(
 - **Automatic Scheduling**: Generates Mondays automatically from fixture dates
 - **Progressive History**: Creates time-series of rankings throughout season
 - **Backtesting Ready**: Perfect for analyzing ranking evolution over time
+- **Efficient Processing**: Uses cartesian product workflow to avoid nested foreach loops
+  - Example: 38 weeks × 20 teams = 760 metrics calculated in single batch
+  - Agent-level orchestration (no workflow-within-workflow nesting)
 
 ## Technical Details
 
@@ -250,6 +252,29 @@ Tasks:
 - Automatically adapts to season length
 - Example output: `["2025-04-07", "2025-04-14", "2025-04-21", ...]`
 
+**5. get-league-teams.yml**
+```yaml
+Tasks:
+  1. search-sport-events: Search all sport:Event documents by league/season
+     - Extracts unique teams from sport:competitors
+     - Returns array of team objects with id, name, and logo
+  2. Output: teams array with complete team information
+```
+- Used by simulator agent to get all teams before calculating metrics
+- Avoids redundant API calls by using cached fixture data
+
+**6. consolidate-week-teams.yml**
+```yaml
+Tasks:
+  1. consolidate-combinations: Python connector
+     - Generates cartesian product of week_dates × teams_info
+     - Creates flat list of all week-team combinations
+     - outputs: combinations array, total_weeks, total_teams, total_combinations
+```
+- Enables single foreach loop in simulator agent
+- Avoids nested foreach loops (not supported by platform)
+- Example: 38 weeks × 20 teams = 760 combinations processed efficiently
+
 ### Python Scripts
 
 **1. generate_weekly_dates.py**
@@ -270,6 +295,13 @@ Tasks:
 - Calculate power scores (weighted formula)
 - Rank teams by power score
 - Returns: rankings_home, rankings_away, rankings_total
+
+**4. consolidate-week-teams.py**
+- Takes week_dates list and teams_info list as input
+- Generates cartesian product (all combinations)
+- Returns flat list of dictionaries with week_date, team_id, team_name, team_logo
+- Used by simulator agent to process all week-team pairs efficiently
+- Example output: `[{"week_date": "2025-04-07", "team_id": "127", "team_name": "Flamengo", ...}, ...]`
 
 ### Power Ranking Methodology
 
@@ -428,3 +460,36 @@ Any league supported by API Football. Common examples:
 3. **Fast**: No network latency during ranking calculations
 4. **Flexible**: Filter by any date without API restrictions
 5. **Context-Aware**: Separate home/away/total rankings for better prediction accuracy
+
+## Architecture Notes
+
+### Why Cartesian Product Approach?
+
+The simulator agent processes an entire season (38+ weeks × 20 teams = 760+ calculations) using a **cartesian product workflow** (`consolidate-week-teams`). This design choice addresses platform constraints:
+
+**Problem**: Nested foreach loops are not supported in the platform
+```yaml
+# ❌ This doesn't work:
+foreach week in weeks:
+  foreach team in teams:
+    calculate_metrics(week, team)
+```
+
+**Solution**: Generate all combinations upfront, then use single foreach loop
+```yaml
+# ✅ This works:
+combinations = cartesian_product(weeks, teams)  # 38 × 20 = 760
+foreach combo in combinations:
+  calculate_metrics(combo.week, combo.team)
+```
+
+**Benefits**:
+- ✅ Flat iteration structure (single foreach)
+- ✅ Agent-level orchestration (no workflow nesting)
+- ✅ All combinations processed in one execution
+- ✅ Predictable performance (N × M operations)
+
+**Trade-offs**:
+- Requires additional workflow (`consolidate-week-teams`)
+- All combinations loaded in memory (acceptable for league sizes)
+- Sequential processing (parallelization not yet available)
