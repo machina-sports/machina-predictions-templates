@@ -22,29 +22,35 @@ setup:
 datasets:
 
   # Agents
+  
   - type: agent
-    path: agents/soccer-power-ranking-progressive.yml
+    path: agents/setup.yml
 
   - type: agent
-    path: agents/sync-league-fixtures.yml
+    path: agents/populate.yml
+
+  # Connector
+
+  - type: connector
+    path: scripts/power_ranking_calculator.yml
 
   # Workflows
-  - type: workflow
-    path: workflows/get-league-teams.yml
-
-  - type: workflow
-    path: workflows/calculate-team-metrics.yml
 
   - type: workflow
     path: workflows/aggregate-rankings.yml
 
   - type: workflow
-    path: workflows/sync-league-fixtures.yml
+    path: workflows/calculate-team-metrics.yml
+
+  - type: workflow
+    path: workflows/get-league-teams.yml
+
+  # Configs
+
+  - type: workflow
+    path: configs/setup-leagues.yml
 
   # Folders
+  
   - type: workflow
     path: _folders.yml
-
-  # Python Connector
-  - type: connector
-    path: scripts/power_ranking_calculator.yml

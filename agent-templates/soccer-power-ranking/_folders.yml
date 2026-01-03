@@ -74,6 +74,17 @@ workflow:
                   },
                   "sorters": ['_id', -1],
                   "view": "list"
+                },
+                {
+                  "name": "configuration",
+                  "title": "Configuration",
+                  "description": "System configuration documents",
+                  "category": "Soccer Rankings",
+                  "metadata": {
+                    "name": ["doc-structure", "setup-playground", "api-football-leagues-config"]
+                  },
+                  "sorters": ['_id', -1],
+                  "view": "list"
                 }
               ]
             }

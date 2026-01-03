@@ -12,19 +12,22 @@ Event Consumer → Forecast Pipeline → Event Update
     │  2. Extract Event Data (Python)    │
     │  3. Search Power Rankings (< date) │
     │  4. Extract Team Rankings (Python) │
-    │  5. LLM Forecast (xG + rationale)  │
-    │  6. Monte Carlo Simulation (10k)   │
-    │  7. Prepare Document (Python)      │
-    │  8. Store Prediction (MongoDB)     │
+    │  5. Calculate Forecast Params      │
+    │  6. Generate Rationale (LLM)       │
+    │  7. Monte Carlo Simulation (50k)   │
+    │  8. Prepare Document (Python)      │
+    │  9. Store Prediction (MongoDB)     │
     └────────────────────────────────────┘
 ```
 
 **Components:**
-- 6 workflows (event-consumer, forecast-from-ranking, event-update, list-league-events, audit-consumer, audit-post-match)
-- 2 agents (soccer-predictions-analyst, soccer-predictions-audit)
-- 1 LLM prompt (forecast-from-ranking-analyst)
-- 5 Python scripts (extract-event-data, extract-team-rankings, monte-carlo, prepare-prediction-document, audit-calculator)
+- 7 workflows (event-consumer, forecast-from-ranking, event-update, list-league-events, simulate-league, audit-consumer, audit-post-match)
+- 3 agents (soccer-predictions-analyst, soccer-predictions-simulator, soccer-predictions-audit)
+- 2 LLM prompts (forecast-from-ranking, generate-rationale)
+- 6 Python scripts (extract-event-data, extract-team-rankings, calculate-forecast-params, monte-carlo, prepare-prediction-document, audit-calculator)
 - 0 intermediate documents (single-pass pipeline)
+
+**Note:** Setup agent (`soccer-power-ranking-setup`) is part of the power-ranking template and must be installed first.
 
 **Standards:**
 - **Files:** kebab-case for ALL (workflows, prompts, Python scripts, connectors)
@@ -62,9 +65,26 @@ mcp_machina-client-dev_import_templates_from_git(
 )
 ```
 
-**Setup folders (run after installation):**
+**Setup system (run after installation):**
 ```python
-# Execute folder configuration workflow to create UI document structure
+# Option 1: Use setup agent from power-ranking template (recommended)
+agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-setup")
+mcp_machina-client-dev_execute_agent(
+    agent_id=agent['data']['data']['_id'],
+    context={"environment": "dev"},  # or "prd" for production
+    messages=[{"role": "user", "content": "Setup system"}]
+)
+
+# This executes 3 workflows:
+# 1. soccer-power-ranking-setup-leagues (creates leagues config)
+# 2. soccer-power-ranking-folders (creates power ranking folders)
+# 3. soccer-predictions-analyst-folders (creates predictions folders)
+
+# Option 2: Execute workflows individually
+mcp_machina-client-dev_executor_workflow_name(
+    name="soccer-power-ranking-setup-leagues",
+    context={"environment": "dev"}
+)
 mcp_machina-client-dev_executor_workflow_name(
     name="soccer-predictions-analyst-folders",
     context={}
@@ -104,30 +124,121 @@ for event_code in events:
     )
 ```
 
-**Batch execution for entire league/season:**
+**Batch execution for entire league/season (RECOMMENDED):**
 ```python
-# Step 1: Get all event codes for a league/season
+# Option 1: Use simulator agent (foreach loop - single agent call)
+agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-predictions-simulator")
+agent_id = agent['data']['data']['_id']
+
+mcp_machina-client-dev_execute_agent(
+    agent_id=agent_id,
+    context={
+        "season_name": "Brazil Serie A 2025",
+        "generate_rationale": False  # Cost optimization
+    },
+    messages=[{"role": "user", "content": "Simulate league"}]
+)
+# Single call processes all 380 matches using foreach loop
+
+# Option 2: Manual loop (legacy - requires 380 individual agent calls)
 result = mcp_machina-client-dev_executor_workflow_name(
     name="soccer-predictions-list-league-events",
     context={"season_name": "Brazil Serie A 2025"}
 )
 event_codes = result.get('data', {}).get('event_codes', [])
-total_events = result.get('data', {}).get('total_events', 0)
-print(f"Found {total_events} events to process")
 
-# Step 2: Get agent ID
 agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-predictions-analyst")
 agent_id = agent['data']['data']['_id']
 
-# Step 3: Batch execute all predictions (disable rationale for cost savings)
 for event_code in event_codes:
     mcp_machina-client-dev_execute_agent(
         agent_id=agent_id,
         context={"eventCode": event_code, "generate_rationale": False},
         messages=[{"role": "user", "content": "Generate prediction"}]
     )
-# All 380 predictions enqueued for async processing
 ```
+
+## Setup Agent
+
+The **setup agent** configures the system on first installation, creating document folders and league configurations.
+
+### Usage
+
+```python
+# Get setup agent
+agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-predictions-setup")
+agent_id = agent['data']['data']['_id']
+
+# Execute setup
+mcp_machina-client-dev_execute_agent(
+    agent_id=agent_id,
+    context={"environment": "dev"},  # or "prd" for production
+    messages=[{"role": "user", "content": "Setup system"}]
+)
+```
+
+### What It Does
+
+1. **soccer-power-ranking-setup-leagues**: Creates `api-football-leagues-config` document
+2. **soccer-power-ranking-folders**: Configures power ranking folders in UI
+3. **soccer-predictions-analyst-folders**: Configures predictions + audit folders in UI
+
+### Configuration
+
+- Run once after template installation
+- Creates folder structure in Machina UI
+- Configures leagues for dev/prd environments
+- Status: "inactive" (manual execution only)
+
+## Simulator Agent (Batch Processing)
+
+The **simulator agent** processes an entire league/season in a single agent call using `foreach` loops.
+
+### Benefits
+
+- **Single Agent Call**: Process 380+ matches with one execution
+- **Automatic Batching**: Uses `foreach` to iterate over all events
+- **Cost Optimized**: Default `generate_rationale: False` for efficiency
+- **Progress Tracking**: Returns `total_events` and `processed_events`
+
+### Usage
+
+```python
+# Get simulator agent
+agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-predictions-simulator")
+agent_id = agent['data']['data']['_id']
+
+# Execute for entire league (380 matches)
+mcp_machina-client-dev_execute_agent(
+    agent_id=agent_id,
+    context={
+        "season_name": "Brazil Serie A 2025",
+        "generate_rationale": False  # Cost optimization
+    },
+    messages=[{"role": "user", "content": "Simulate league"}]
+)
+
+# Other leagues
+mcp_machina-client-dev_execute_agent(
+    agent_id=agent_id,
+    context={"season_name": "England Premier League 2024/2025"},
+    messages=[{"role": "user", "content": "Simulate league"}]
+)
+```
+
+### How It Works
+
+1. **List Events**: Searches for all `sport:Event` documents matching the season
+2. **Foreach Loop**: Iterates over each `eventCode` from the list
+3. **Execute Forecast**: Calls `forecast-from-ranking` workflow for each event
+4. **Return Summary**: Returns total and processed event counts
+
+### Configuration
+
+- `season_name`: League season filter (default: "Brazil Serie A 2025")
+- `generate_rationale`: Enable/disable LLM rationale (default: False)
+- `config-frequency`: 0 (manual execution only)
+- `status`: "inactive" (execute on-demand)
 
 ## Audit System
 
@@ -319,18 +430,24 @@ Tasks:
   2. extract-event-data: Python connector → teams, league, date, venue
   3. search-power-rankings: Query power-rankings-progressive (date < match_date)
   4. extract-team-rankings: Python connector → filter home/away from rankings array
-  5. forecast-from-ranking-analyst: LLM prompt → xG + confidence + rationale
-     - outputs: forecast_output + sim_params (evaluated dict for Monte Carlo)
-  6. monte-carlo-simulation: Python connector → probabilities (10k iterations)
-     - inputs: sim_params (pre-evaluated numerical values)
-  7. prepare-prediction-document: Python connector → final document + metadata
-  8. store-prediction: Save soccer-prediction with expanded metadata
+  5. calculate-forecast-params: Python connector → xG calculation with opponent defense
+  6. generate-rationale: LLM prompt → rationale (optional, controlled by generate_rationale flag)
+  7. monte-carlo-simulation: Python connector → probabilities (50k iterations, Dixon-Coles rho=-0.12)
+     - inputs: simulation_parameters (pre-evaluated numerical dict)
+  8. prepare-prediction-document: Python connector → final document + metadata
+  9. store-prediction: Save soccer-prediction with expanded metadata (upsert pattern)
 ```
 
 **Critical patterns:**
 - **sim_params preparation**: LLM task outputs an intermediate dict with evaluated numerical values to avoid string-to-float errors in Monte Carlo
 - **Metadata expansion**: Document save task requires inline YAML dict, not $.get() reference
 - **Date filtering**: Use multiline `|` for dynamic MongoDB filters
+
+**Model Configuration:**
+- **Dixon-Coles correlation**: `rho = -0.12` (adjusts for low-scoring game correlations)
+- **Monte Carlo iterations**: 50,000 (high precision for probability estimation)
+- **xG calculation**: Factors opponent defense strength: `attack_score × (1.0 - opponent_defense_score × 0.4)`
+- **Brier score target**: < 0.23 (probabilistic forecast accuracy)
 
 **3. event-update.yml**
 - Updates `sport:Event` with `forecasted: true` flag
@@ -467,7 +584,7 @@ def extract_team_rankings(request_data):
 def run_monte_carlo_simulation(request_data):
     params = request_data.get('params', request_data)
     sim_params = params.get('simulation_parameters')
-    # Dixon-Coles Poisson simulation (10k iterations)
+    # Dixon-Coles Poisson simulation (50k iterations, rho=-0.12)
     # Requires pre-evaluated numerical dict (not $.get() strings)
     
     # Calculates exact scoreline probabilities (0-0, 1-1, 1-0, etc.)
@@ -847,93 +964,6 @@ print(f"Total audits: {audits.get('data', {}).get('total', 0)}")
 - **"could not convert string to float"**: Nested dict passed as string to Python connector (use intermediate output)
 - **"invalid syntax"**: Inline Python logic in YAML (use Python connector instead)
 - **Empty power rankings**: Date filter not evaluated (use multiline `|` for dynamic expressions)
-
-## Production Test Results
-
-**Test Set:** 10 matches from March 2025 (Serie A)
-
-### Key Features Validated
-
-✅ **Home/Away Ranking Context**
-- Successfully uses `rankings_home` for home teams
-- Successfully uses `rankings_away` for away teams  
-- Example: Vasco DA Gama (home power: 0.52) vs Santos (away power: 0.43)
-
-✅ **Correct Score Prediction**
-- Monte Carlo now calculates `most_likely_score` from `exact_scorelines`
-- All predictions include `expected_total_goals`
-- Example scores: "1-1" (most common), "2-1", "1-0"
-
-✅ **Average Fallback Strategy**
-- Successfully handles missing teams (Sport Recife, Santos, Mirassol, Ceará)
-- Uses average of numerical ranking fields from `rankings_total`
-- Flags predictions with `is_average: true` for transparency
-
-✅ **Upsert Pattern (No Duplicates)**
-- `action: update` with `filters` on `metadata.eventCode`
-- Re-running predictions overwrites existing documents
-- `created` timestamp preserved, `updated` timestamp refreshed
-
-### Sample Predictions
-
-**1. Fortaleza EC vs Fluminense** (Home Rank 1, Away Rank 7)
-- `most_likely_score`: "1-1"
-- `home_win_probability`: 0.3733
-- `expected_total_goals`: 3.0
-- Used home advantage (0.799 power score at home)
-
-**2. Palmeiras vs Botafogo** (Rank 4 vs Rank 1)
-- `most_likely_score`: "1-1"  
-- `away_win_probability`: 0.3806 (higher)
-- Botafogo's superior away ranking (0.7567) reflected in forecast
-
-**3. Bahia vs Corinthians** (Rank 12 vs Rank 3)
-- `most_likely_score`: "1-1"
-- `away_win_probability`: 0.376
-- Corinthians' elite attack score (0.78) drove high away xG (2.29)
-
-### Execution Summary
-
-- **Total Matches:** 10
-- **Successful Predictions:** 10/10
-- **Average Confidence:** 0.90
-- **Predictions with Fallback:** 4 (Sport Recife, Santos x2, Mirassol, Ceará)
-- **No Duplicates:** Upsert pattern working correctly
-
-### Production Batch Processing
-
-**Brazil Serie A 2025 - Full Season (380 matches)**
-- Used `list-league-events` workflow to retrieve all event codes
-- Executed all 380 predictions with `generate_rationale: False` for cost optimization
-- All predictions enqueued successfully for async processing
-- Demonstrates scalability: agent can handle full league seasons in batch mode
-
-**Cost Optimization:**
-- LLM rationale generation: ~$0.02/prediction (Gemini 3.0 Pro)
-- Without rationale: ~$0.00/prediction (only Monte Carlo simulation)
-- Full season savings: ~$7.60 (380 matches × $0.02)
-- Use `generate_rationale: True` only for high-stakes matches or when analysis is needed
-
-## Model Improvements (v2.0)
-
-**Enhanced xG Calculation:**
-- **Defense consideration**: Baseline xG now factors opponent defense strength
-  - Formula: `attack_score × (1.0 - opponent_defense_score × 0.4)`
-  - Addresses over/under-estimation from ignoring defensive quality
-- **Calibrated multipliers**: Reduced power_score multiplier from 3.0 → 2.5
-- **Result**: More realistic xG values, better calibrated probabilities
-
-**Dixon-Coles Correlation (activated):**
-- **Correlation parameter**: `rho = -0.12` (standard for soccer)
-- **Impact**: Adjusts probabilities for low-scoring games (0-0, 0-1, 1-0, 1-1)
-- **Addresses**: Unrealistic draw probabilities in tight matches
-- **Mathematical**: Captures negative correlation between home/away goals in low-scoring scenarios
-
-**Expected Impact:**
-- Improved 1x2 accuracy: 46% → 54-58%
-- Better Over/Under 2.5: 48% → 55-62%
-- Enhanced exact score prediction: 12% → 15-18%
-- More realistic draw probabilities in defensive matches
 
 ## License
 

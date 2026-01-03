@@ -1,0 +1,33 @@
+agent:
+  name: soccer-predictions-simulator
+  title: Soccer Predictions Simulator
+  description: |
+    Batch simulation agent for entire league/season.
+    Executes predictions for all matches in a competition using a single agent call.
+    Uses foreach loop at agent level to process 380+ matches efficiently.
+  context:
+    config-frequency: 10
+    status: "inactive"
+  context-agent:
+    season_name: "$.get('season_name', 'Brazil Serie A 2025')"
+    generate_rationale: "$.get('generate_rationale', False)"
+  workflows:
+    - name: soccer-predictions-simulate-league
+      description: List all events for the league/season
+      inputs:
+        season_name: $.get('season_name')
+      outputs:
+        event_codes: $.get('event_codes')
+        total_events: $.get('total_events')
+    
+    - name: soccer-predictions-forecast-from-ranking
+      description: Execute prediction for each event
+      foreach:
+        name: event_code
+        expr: $
+        value: $.get('event_codes')
+      inputs:
+        eventCode: $.get('event_code')
+        generate_rationale: $.get('generate_rationale')
+      outputs:
+        prediction_id: $.get('prediction_document_id')

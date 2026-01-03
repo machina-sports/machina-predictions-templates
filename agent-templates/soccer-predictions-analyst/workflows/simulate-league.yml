@@ -1,0 +1,27 @@
+workflow:
+  name: soccer-predictions-simulate-league
+  title: Soccer Predictions - Simulate League
+  description: |
+    Lists all events for a given league/season.
+    Returns event codes to be processed by agent foreach loop.
+  inputs:
+    season_name: $.get('season_name', 'Brazil Serie A 2025')
+  outputs:
+    event_codes: $.get('event_codes', [])
+    total_events: $.get('total_events', 0)
+    workflow-status: $.get('events_found') is True and 'executed' or 'skipped'
+  tasks:
+    - type: document
+      name: load-league-events
+      config:
+        action: search
+        search-limit: 500
+        search-vector: false
+      filters:
+        name: "'sport:Event'"
+        value.sport:competition.sport:season.name: $.get('season_name')
+      outputs:
+        event_codes: "[doc.get('metadata', {}).get('event_code') for doc in $.get('documents', []) if doc.get('metadata', {}).get('event_code')]"
+        total_events: "len($.get('documents', []))"
+        events_found: "len($.get('documents', [])) > 0"
+

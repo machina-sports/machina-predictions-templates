@@ -1,6 +1,6 @@
 agent:
   name: soccer-power-ranking-progressive
-  title: Soccer Power Ranking Progressive Calculator
+  title: Soccer Power Ranking Progressive
   description: |
     Agent that calculates progressive power rankings for soccer teams.
     

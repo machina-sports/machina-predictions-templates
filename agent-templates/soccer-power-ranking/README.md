@@ -52,7 +52,24 @@ mcp_machina-client-dev_get_local_template(
 )
 ```
 
-### 2. Sync Fixtures (once per season)
+### 2. Setup System (run once after installation)
+
+```python
+# Use setup agent to configure folders and leagues
+agent = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-setup")
+mcp_machina-client-dev_execute_agent(
+    agent_id=agent['data']['data']['_id'],
+    context={"environment": "dev"},  # or "prd" for production
+    messages=[{"role": "user", "content": "Setup system"}]
+)
+
+# This executes 3 workflows:
+# 1. soccer-power-ranking-setup-leagues (creates leagues config)
+# 2. soccer-power-ranking-folders (creates power ranking folders)
+# 3. soccer-predictions-analyst-folders (creates predictions folders if template installed)
+```
+
+### 3. Sync Fixtures (once per season)
 
 ```python
 # Get sync agent ID
@@ -67,7 +84,7 @@ mcp_machina-client-dev_execute_agent(
 )
 ```
 
-### 3. Calculate Rankings (unlimited simulations)
+### 4. Calculate Rankings (unlimited simulations)
 
 ```python
 # Get progressive agent ID
@@ -90,6 +107,7 @@ mcp_machina-client-dev_execute_agent(
 
 | Agent | Purpose |
 |-------|---------|
+| `soccer-power-ranking-setup` | One-time setup for folders and leagues configuration |
 | `soccer-power-ranking-sync-fixtures` | Sync fixtures to sport:Event documents (IPTC schema) |
 | `soccer-power-ranking-progressive` | Calculate power rankings using local fixture data |
 

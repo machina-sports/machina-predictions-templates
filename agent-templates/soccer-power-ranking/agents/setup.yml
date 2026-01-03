@@ -1,0 +1,30 @@
+agent:
+  name: soccer-power-ranking-setup
+  title: Soccer Power Ranking Setup
+  description: |
+    One-time setup agent to configure system for power rankings and predictions.
+    Executes folder configuration and league setup workflows.
+    Run once after template installation.
+  context:
+    config-frequency: 10
+    status: "inactive"
+  context-agent:
+    environment: "$.get('environment', 'dev')"
+  workflows:
+    - name: soccer-power-ranking-setup-leagues
+      description: Setup power ranking leagues configuration
+      inputs:
+        environment: $.get('environment')
+      outputs:
+        leagues_setup: $.get('workflow-status')
+    
+    - name: soccer-power-ranking-folders
+      description: Setup power ranking document folders
+      outputs:
+        power_ranking_folders: $.get('workflow-status')
+    
+    - name: soccer-predictions-analyst-folders
+      description: Setup predictions analyst document folders (if installed)
+      outputs:
+        predictions_folders: $.get('workflow-status')
+

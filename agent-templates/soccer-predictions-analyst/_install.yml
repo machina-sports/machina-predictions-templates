@@ -26,16 +26,15 @@ setup:
 
 datasets:
 
-  # Folders
-  - type: workflow
-    path: _folders.yml
-
   # Agents
   - type: agent
     path: agents/analyst.yml
 
   - type: agent
     path: agents/audit.yml
+
+  - type: agent
+    path: agents/simulator.yml
 
   # Prompts
   - type: prompt
@@ -82,3 +81,6 @@ datasets:
 
   - type: workflow
     path: workflows/audit-post-match.yml
+
+  - type: workflow
+    path: workflows/simulate-league.yml
