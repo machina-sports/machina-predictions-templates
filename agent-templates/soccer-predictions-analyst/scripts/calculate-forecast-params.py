@@ -36,6 +36,7 @@ def calculate_forecast_params(request_data):
         home_ranking = params.get("home_ranking", {})
         away_ranking = params.get("away_ranking", {})
         venue_name = params.get("venue_name", "")
+        model_config = params.get("model_config", {})
 
         # Validate inputs
         if not home_ranking or not away_ranking:
@@ -44,6 +45,31 @@ def calculate_forecast_params(request_data):
                 "data": {},
                 "message": "Missing home_ranking or away_ranking",
             }
+        
+        # Load xG parameters from model config (with fallback defaults)
+        xg_params = model_config.get("xg_params", {})
+        power_score_multiplier = xg_params.get("power_score_multiplier", 2.5)
+        goals_per_game_weight = xg_params.get("goals_per_game_weight", 0.7)
+        defensive_impact_factor = xg_params.get("defensive_impact_factor", 0.4)
+        
+        home_adv_config = xg_params.get("home_advantage", {})
+        home_adv_default = home_adv_config.get("default", 0.3)
+        home_adv_elite = home_adv_config.get("elite_venues", 0.4)
+        
+        form_adj_config = xg_params.get("form_adjustments", {})
+        form_excellent_threshold = form_adj_config.get("excellent_threshold", 0.7)
+        form_excellent_bonus = form_adj_config.get("excellent_bonus", 0.1)
+        form_poor_threshold = form_adj_config.get("poor_threshold", 0.3)
+        form_poor_penalty = form_adj_config.get("poor_penalty", -0.1)
+        
+        rank_diff_config = xg_params.get("ranking_differential", {})
+        large_gap_threshold = rank_diff_config.get("large_gap_threshold", 0.3)
+        large_gap_multiplier = rank_diff_config.get("large_gap_multiplier", 0.9)
+        moderate_gap_threshold = rank_diff_config.get("moderate_gap_threshold", 0.15)
+        moderate_gap_multiplier = rank_diff_config.get("moderate_gap_multiplier", 0.95)
+        
+        dixon_coles_config = model_config.get("dixon_coles", {})
+        correlation_rho = dixon_coles_config.get("rho", -0.12)
 
         # PHASE 1: Calculate baseline xG (INLINED)
         # Extract team metrics
@@ -59,13 +85,13 @@ def calculate_forecast_params(request_data):
         
         # Home baseline (attack vs away defense)
         home_baseline = (
-            home_power_score * 2.5 + home_goals_per_game * 0.7
-        ) * home_attack_score * (1.0 - away_defense_score * 0.4)
+            home_power_score * power_score_multiplier + home_goals_per_game * goals_per_game_weight
+        ) * home_attack_score * (1.0 - away_defense_score * defensive_impact_factor)
 
         # Away baseline (attack vs home defense)
         away_baseline = (
-            away_power_score * 2.5 + away_goals_per_game * 0.7
-        ) * away_attack_score * (1.0 - home_defense_score * 0.4)
+            away_power_score * power_score_multiplier + away_goals_per_game * goals_per_game_weight
+        ) * away_attack_score * (1.0 - home_defense_score * defensive_impact_factor)
 
         # PHASE 2: Apply tactical adjustments
 
@@ -85,7 +111,7 @@ def calculate_forecast_params(request_data):
         ]
         venue_lower = venue_name.lower() if venue_name else ""
         home_advantage = (
-            0.4 if any(elite in venue_lower for elite in elite_venues) else 0.3
+            home_adv_elite if any(elite in venue_lower for elite in elite_venues) else home_adv_default
         )
         home_baseline += home_advantage
 
@@ -94,24 +120,24 @@ def calculate_forecast_params(request_data):
         away_win_rate = away_ranking.get("metrics", {}).get("win_rate", 0.5)
 
         # Home form
-        if home_win_rate >= 0.7:
-            home_form_class, home_form_adj = "excellent", 0.1
+        if home_win_rate >= form_excellent_threshold:
+            home_form_class, home_form_adj = "excellent", form_excellent_bonus
         elif home_win_rate >= 0.5:
             home_form_class, home_form_adj = "good", 0.0
-        elif home_win_rate >= 0.3:
+        elif home_win_rate >= form_poor_threshold:
             home_form_class, home_form_adj = "average", 0.0
         else:
-            home_form_class, home_form_adj = "poor", -0.1
+            home_form_class, home_form_adj = "poor", form_poor_penalty
 
         # Away form
-        if away_win_rate >= 0.7:
-            away_form_class, away_form_adj = "excellent", 0.1
+        if away_win_rate >= form_excellent_threshold:
+            away_form_class, away_form_adj = "excellent", form_excellent_bonus
         elif away_win_rate >= 0.5:
             away_form_class, away_form_adj = "good", 0.0
-        elif away_win_rate >= 0.3:
+        elif away_win_rate >= form_poor_threshold:
             away_form_class, away_form_adj = "average", 0.0
         else:
-            away_form_class, away_form_adj = "poor", -0.1
+            away_form_class, away_form_adj = "poor", form_poor_penalty
 
         home_baseline += home_form_adj
         away_baseline += away_form_adj
@@ -121,18 +147,18 @@ def calculate_forecast_params(request_data):
         away_power = away_ranking.get("power_score", 0.5)
         power_diff = abs(home_power - away_power)
 
-        if power_diff > 0.3:
-            # Large gap: multiply underdog by 0.9
+        if power_diff > large_gap_threshold:
+            # Large gap: multiply underdog by configured multiplier
             if home_power < away_power:
-                home_baseline *= 0.9
+                home_baseline *= large_gap_multiplier
             else:
-                away_baseline *= 0.9
-        elif power_diff > 0.15:
-            # Moderate gap: multiply underdog by 0.95
+                away_baseline *= large_gap_multiplier
+        elif power_diff > moderate_gap_threshold:
+            # Moderate gap: multiply underdog by configured multiplier
             if home_power < away_power:
-                home_baseline *= 0.95
+                home_baseline *= moderate_gap_multiplier
             else:
-                away_baseline *= 0.95
+                away_baseline *= moderate_gap_multiplier
 
         # PHASE 3: Calculate variance and confidence (INLINED)
         # Variance
@@ -178,7 +204,7 @@ def calculate_forecast_params(request_data):
             "home_expected_goals": round(home_xg, 2),
             "away_expected_goals": round(away_xg, 2),
             "variance_multiplier": round(variance, 2),
-            "correlation_rho": -0.12,  # Dixon-Coles correlation for soccer
+            "correlation_rho": correlation_rho,  # Dixon-Coles correlation from model config
             "confidence": round(confidence, 2),
             "abstain": abstain,
             "tactical_factors": {

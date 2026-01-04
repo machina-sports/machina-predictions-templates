@@ -23,9 +23,9 @@ workflow:
             "league_id": "71",
             "league_name": "Brasileirão",
             "ranking_weights": {
-              "outcome": 0.45,
-              "attack": 0.30,
-              "defense": 0.25,
+              "outcome": 0.40,
+              "attack": 0.32,
+              "defense": 0.28,
               "outcome_breakdown": {
                 "win_rate": 0.60,
                 "points_per_game": 0.40
@@ -40,24 +40,24 @@ workflow:
               }
             },
             "xg_params": {
-              "power_score_multiplier": 2.5,
-              "goals_per_game_weight": 0.7,
-              "defensive_impact_factor": 0.4,
+              "power_score_multiplier": 2.2,
+              "goals_per_game_weight": 0.75,
+              "defensive_impact_factor": 0.5,
               "home_advantage": {
-                "default": 0.3,
-                "elite_venues": 0.4
+                "default": 0.35,
+                "elite_venues": 0.45
               },
               "form_adjustments": {
                 "excellent_threshold": 0.7,
-                "excellent_bonus": 0.1,
+                "excellent_bonus": 0.15,
                 "poor_threshold": 0.3,
-                "poor_penalty": -0.1
+                "poor_penalty": -0.15
               },
               "ranking_differential": {
                 "large_gap_threshold": 0.3,
-                "large_gap_multiplier": 0.9,
+                "large_gap_multiplier": 0.85,
                 "moderate_gap_threshold": 0.15,
-                "moderate_gap_multiplier": 0.95
+                "moderate_gap_multiplier": 0.92
               },
               "variance": {
                 "base": 1.0,
@@ -73,7 +73,7 @@ workflow:
               }
             },
             "dixon_coles": {
-              "rho": -0.12,
+              "rho": -0.15,
               "num_simulations": 50000
             },
             "data_window": {
