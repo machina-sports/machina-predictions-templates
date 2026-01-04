@@ -1,0 +1,24 @@
+{
+  "totals": {
+    "audited_total": 371,
+    "score_hit_total": 33,
+    "correct_1x2": 178,
+    "wrong_1x2": 193,
+    "correct_ou25": 199,
+    "wrong_ou25": 172
+  },
+  "rates": {
+    "correct_1x2": 0.4797843665768194,
+    "correct_ou25": 0.5363881401617251
+  },
+  "meta": {
+    "events_searched": 380,
+    "fixture_count": 380,
+    "audited_count": 371,
+    "missing_audits": 9,
+    "audit_docs_found": 371,
+    "season": "2025",
+    "league": "71"
+  }
+}
+

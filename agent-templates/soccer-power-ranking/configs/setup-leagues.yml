@@ -33,7 +33,14 @@ workflow:
               {
                 "league_id": "71",
                 "league_name": "Brasileirão",
-                "title": "Brazilian Brasileirão",
+                "title": "Brazilian Brasileirão 2024",
+                "season": "2024",
+                "enabled": True
+              },
+              {
+                "league_id": "71",
+                "league_name": "Brasileirão",
+                "title": "Brazilian Brasileirão 2025",
                 "season": "2025",
                 "enabled": True
               }

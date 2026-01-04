@@ -65,6 +65,19 @@ workflow:
         power_rankings_doc: $.get('documents')[0] if len($.get('documents', [])) > 0 else None
         power_rankings_found: len($.get('documents', [])) > 0
 
+    - type: document
+      name: load-model-config
+      description: Load model configuration with xG parameters
+      config:
+        action: search
+        search-limit: 1
+        search-vector: false
+      filters:
+        name: "'soccer-predictions-model-config'"
+        metadata.league_id: $.get('league_id')
+      outputs:
+        model_config: "$.get('documents', [])[0]['value'] if $.get('documents', []) else {}"
+
     - type: connector
       name: extract-team-rankings
       condition: $.get('power_rankings_found') is True
@@ -95,6 +108,7 @@ workflow:
         away_team_name: $.get('away_team_name')
         venue_name: $.get('venue_name')
         match_date: $.get('match_date')
+        model_config: $.get('model_config', {})
       outputs:
         forecast_params: $
         home_expected_goals: $.get('home_expected_goals')
