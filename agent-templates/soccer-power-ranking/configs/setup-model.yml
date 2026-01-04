@@ -23,9 +23,9 @@ workflow:
             "league_id": "71",
             "league_name": "Brasileirão",
             "ranking_weights": {
-              "outcome": 0.40,
-              "attack": 0.32,
-              "defense": 0.28,
+              "outcome": 0.50,
+              "attack": 0.28,
+              "defense": 0.22,
               "outcome_breakdown": {
                 "win_rate": 0.60,
                 "points_per_game": 0.40
@@ -44,8 +44,8 @@ workflow:
               "goals_per_game_weight": 0.75,
               "defensive_impact_factor": 0.5,
               "home_advantage": {
-                "default": 0.35,
-                "elite_venues": 0.45
+                "default": 0.40,
+                "elite_venues": 0.50
               },
               "form_adjustments": {
                 "excellent_threshold": 0.7,
@@ -54,27 +54,27 @@ workflow:
                 "poor_penalty": -0.15
               },
               "ranking_differential": {
-                "large_gap_threshold": 0.3,
-                "large_gap_multiplier": 0.85,
+                "large_gap_threshold": 0.35,
+                "large_gap_multiplier": 0.88,
                 "moderate_gap_threshold": 0.15,
-                "moderate_gap_multiplier": 0.92
+                "moderate_gap_multiplier": 0.94
               },
               "variance": {
-                "base": 1.0,
+                "base": 0.95,
                 "high_gd_threshold": 10,
                 "high_gd_multiplier": 1.1,
                 "close_match_threshold": 0.05,
-                "close_match_multiplier": 1.15,
-                "max_variance": 2.0
+                "close_match_multiplier": 1.10,
+                "max_variance": 1.8
               },
               "xg_bounds": {
-                "min": 0.3,
-                "max": 4.0
+                "min": 0.4,
+                "max": 3.5
               }
             },
             "dixon_coles": {
-              "rho": -0.15,
-              "num_simulations": 10000
+              "rho": -0.18,
+              "num_simulations": 50000
             },
             "confidence": {
               "base_games_threshold": 10,
