@@ -717,11 +717,11 @@ def aggregate_and_normalize(request_data):
         # Load model configuration
         model_config = params.get('model_config', {})
         
-        # Extract ranking weights (with fallback defaults)
+        # Extract ranking weights (with fallback defaults matching setup-model.yml)
         ranking_weights = model_config.get('ranking_weights', {})
-        w_outcome = ranking_weights.get('outcome', 0.45)
-        w_attack = ranking_weights.get('attack', 0.30)
-        w_defense = ranking_weights.get('defense', 0.25)
+        w_outcome = ranking_weights.get('outcome', 0.40)
+        w_attack = ranking_weights.get('attack', 0.32)
+        w_defense = ranking_weights.get('defense', 0.28)
         
         # Extract sub-weights
         outcome_breakdown = ranking_weights.get('outcome_breakdown', {})

@@ -74,11 +74,7 @@ workflow:
             },
             "dixon_coles": {
               "rho": -0.15,
-              "num_simulations": 50000
-            },
-            "data_window": {
-              "last_matches": 10,
-              "min_matches_required": 5
+              "num_simulations": 10000
             },
             "confidence": {
               "base_games_threshold": 10,

@@ -70,6 +70,29 @@ def calculate_forecast_params(request_data):
         
         dixon_coles_config = model_config.get("dixon_coles", {})
         correlation_rho = dixon_coles_config.get("rho", -0.12)
+        
+        variance_config = xg_params.get("variance", {})
+        variance_base = variance_config.get("base", 1.0)
+        variance_high_gd_threshold = variance_config.get("high_gd_threshold", 10)
+        variance_high_gd_multiplier = variance_config.get("high_gd_multiplier", 1.1)
+        variance_close_threshold = variance_config.get("close_match_threshold", 0.05)
+        variance_close_multiplier = variance_config.get("close_match_multiplier", 1.15)
+        variance_max = variance_config.get("max_variance", 2.0)
+        
+        xg_bounds_config = xg_params.get("xg_bounds", {})
+        xg_min = xg_bounds_config.get("min", 0.3)
+        xg_max = xg_bounds_config.get("max", 4.0)
+        
+        confidence_config = model_config.get("confidence", {})
+        confidence_base_threshold = confidence_config.get("base_games_threshold", 10)
+        confidence_mismatch_penalty = confidence_config.get("extreme_mismatch_penalty", 0.9)
+        confidence_mismatch_threshold = confidence_config.get("extreme_mismatch_threshold", 0.4)
+        confidence_min = confidence_config.get("min_confidence", 0.3)
+        confidence_max = confidence_config.get("max_confidence", 0.95)
+        
+        abstention_config = model_config.get("abstention", {})
+        abstention_min_games = abstention_config.get("min_games", 5)
+        abstention_power_diff = abstention_config.get("extreme_power_diff", 0.5)
 
         # PHASE 1: Calculate baseline xG (INLINED)
         # Extract team metrics
@@ -160,44 +183,44 @@ def calculate_forecast_params(request_data):
             else:
                 away_baseline *= moderate_gap_multiplier
 
-        # PHASE 3: Calculate variance and confidence (INLINED)
+        # PHASE 3: Calculate variance and confidence (using model config)
         # Variance
-        variance = 1.0
+        variance = variance_base
         home_gd = abs(home_ranking.get("metrics", {}).get("goal_difference", 0))
         away_gd = abs(away_ranking.get("metrics", {}).get("goal_difference", 0))
-        if home_gd > 10 or away_gd > 10:
-            variance *= 1.1
-        if power_diff < 0.05:
-            variance *= 1.15
-        variance = min(variance, 2.0)
+        if home_gd > variance_high_gd_threshold or away_gd > variance_high_gd_threshold:
+            variance *= variance_high_gd_multiplier
+        if power_diff < variance_close_threshold:
+            variance *= variance_close_multiplier
+        variance = min(variance, variance_max)
 
         # Confidence
         home_games = home_ranking.get("metrics", {}).get("games", 10)
         away_games = away_ranking.get("metrics", {}).get("games", 10)
-        base_confidence = min(home_games, away_games) / 10.0
-        if power_diff > 0.4:
-            base_confidence *= 0.9
-        confidence = max(0.3, min(base_confidence, 0.95))
+        base_confidence = min(home_games, away_games) / confidence_base_threshold
+        if power_diff > confidence_mismatch_threshold:
+            base_confidence *= confidence_mismatch_penalty
+        confidence = max(confidence_min, min(base_confidence, confidence_max))
 
-        # PHASE 4: Determine abstention (INLINED)
+        # PHASE 4: Determine abstention (using model config)
         abstain = False
-        if home_games < 5 or away_games < 5:
+        if home_games < abstention_min_games or away_games < abstention_min_games:
             abstain = True
-        elif power_diff > 0.5:
+        elif power_diff > abstention_power_diff:
             abstain = True
         elif not home_ranking.get("power_score") or not away_ranking.get("power_score"):
             abstain = True
 
-        # Generate flags (INLINED)
+        # Generate flags (using model config)
         flags = []
-        if min(home_games, away_games) < 10:
+        if min(home_games, away_games) < confidence_base_threshold:
             flags.append("low_sample_size")
-        if power_diff > 0.4:
+        if power_diff > confidence_mismatch_threshold:
             flags.append("extreme_mismatch")
 
-        # Clamp xG to realistic bounds (0.3 to 4.0)
-        home_xg = max(0.3, min(home_baseline, 4.0))
-        away_xg = max(0.3, min(away_baseline, 4.0))
+        # Clamp xG to realistic bounds (from model config)
+        home_xg = max(xg_min, min(home_baseline, xg_max))
+        away_xg = max(xg_min, min(away_baseline, xg_max))
 
         # Build output
         result = {

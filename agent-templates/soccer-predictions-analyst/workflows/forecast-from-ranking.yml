@@ -159,7 +159,7 @@ workflow:
             'variance_multiplier': $.get('variance_multiplier'),
             'correlation_rho': $.get('correlation_rho', -0.12)
           }
-        num_simulations: 10000
+        num_simulations: "$.get('model_config', {}).get('dixon_coles', {}).get('num_simulations', 50000)"
       outputs:
         simulation_results: $.get('simulation_results')
 
