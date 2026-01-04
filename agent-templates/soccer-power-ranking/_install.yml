@@ -36,6 +36,9 @@ datasets:
 
   - type: workflow
     path: configs/setup-leagues.yml
+
+  - type: workflow
+    path: configs/setup-model.yml
     
   # Connectors
 

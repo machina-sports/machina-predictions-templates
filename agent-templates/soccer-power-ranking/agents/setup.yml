@@ -18,13 +18,13 @@ agent:
       outputs:
         leagues_setup: $.get('workflow-status')
     
-    - name: soccer-power-ranking-folders
-      description: Setup power ranking document folders
+    - name: soccer-predictions-setup-model
+      description: Setup model configuration (power ranking + xG parameters)
       outputs:
-        power_ranking_folders: $.get('workflow-status')
+        model_config_setup: $.get('workflow-status')
     
-    - name: soccer-predictions-analyst-folders
-      description: Setup predictions analyst document folders (if installed)
+    - name: soccer-power-ranking-folders
+      description: Setup document folders structure
       outputs:
-        predictions_folders: $.get('workflow-status')
+        folders_setup: $.get('workflow-status')
 

@@ -1,0 +1,98 @@
+workflow:
+  name: soccer-predictions-setup-model
+  title: Soccer Predictions Setup - Model Configuration
+  description: Setup model configuration for Soccer Predictions per league.
+  inputs: {}
+  outputs:
+    workflow-status: "'executed'"
+  tasks:
+
+    # Brasileirão (league 71)
+    - type: document
+      name: soccer-predictions-setup-model-config-71
+      description: "Persist model configuration for Brasileirão"
+      config:
+        action: update
+        embed-vector: false
+        force-update: true
+      documents:
+        soccer-predictions-model-config: |
+          {
+            "title": "Soccer Predictions Model Config - Brasileirão",
+            "model_version": "1.0.0",
+            "league_id": "71",
+            "league_name": "Brasileirão",
+            "ranking_weights": {
+              "outcome": 0.45,
+              "attack": 0.30,
+              "defense": 0.25,
+              "outcome_breakdown": {
+                "win_rate": 0.60,
+                "points_per_game": 0.40
+              },
+              "attack_breakdown": {
+                "goals_per_game_norm": 0.70,
+                "scoring_rate": 0.30
+              },
+              "defense_breakdown": {
+                "concede_rate_inverted": 0.60,
+                "clean_sheet_rate": 0.40
+              }
+            },
+            "xg_params": {
+              "power_score_multiplier": 2.5,
+              "goals_per_game_weight": 0.7,
+              "defensive_impact_factor": 0.4,
+              "home_advantage": {
+                "default": 0.3,
+                "elite_venues": 0.4
+              },
+              "form_adjustments": {
+                "excellent_threshold": 0.7,
+                "excellent_bonus": 0.1,
+                "poor_threshold": 0.3,
+                "poor_penalty": -0.1
+              },
+              "ranking_differential": {
+                "large_gap_threshold": 0.3,
+                "large_gap_multiplier": 0.9,
+                "moderate_gap_threshold": 0.15,
+                "moderate_gap_multiplier": 0.95
+              },
+              "variance": {
+                "base": 1.0,
+                "high_gd_threshold": 10,
+                "high_gd_multiplier": 1.1,
+                "close_match_threshold": 0.05,
+                "close_match_multiplier": 1.15,
+                "max_variance": 2.0
+              },
+              "xg_bounds": {
+                "min": 0.3,
+                "max": 4.0
+              }
+            },
+            "dixon_coles": {
+              "rho": -0.12,
+              "num_simulations": 50000
+            },
+            "data_window": {
+              "last_matches": 10,
+              "min_matches_required": 5
+            },
+            "confidence": {
+              "base_games_threshold": 10,
+              "extreme_mismatch_penalty": 0.9,
+              "extreme_mismatch_threshold": 0.4,
+              "min_confidence": 0.3,
+              "max_confidence": 0.95
+            },
+            "abstention": {
+              "min_games": 5,
+              "extreme_power_diff": 0.5
+            },
+            "metadata": {
+              "league_id": "71"
+            }
+          }
+

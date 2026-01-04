@@ -39,8 +39,8 @@ workflow:
                 {
                   "name": "fixtures",
                   "title": "League Fixtures",
-                  "description": "Synced fixtures from API Football (IPTC sport:Event schema)",
-                  "category": "Soccer Rankings",
+                  "description": "Match fixtures from API Football (IPTC sport:Event schema)",
+                  "category": "Soccer Analytics",
                   "metadata": {
                     "name": ["sport:Event"]
                   },
@@ -75,7 +75,7 @@ workflow:
                   "description": "System configuration documents",
                   "category": "Soccer Rankings",
                   "metadata": {
-                    "name": ["doc-structure", "setup-playground", "api-football-leagues-config"]
+                    "name": ["doc-structure", "setup-playground", "api-football-leagues-config", "soccer-predictions-model-config"]
                   },
                   "sorters": ['_id', -1],
                   "view": "list"
