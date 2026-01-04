@@ -70,6 +70,28 @@ workflow:
                   "view": "list"
                 },
                 {
+                  "name": "predictions",
+                  "title": "Match Predictions",
+                  "description": "AI-powered match predictions with probabilities and xG",
+                  "category": "Soccer Analytics",
+                  "metadata": {
+                    "name": ["soccer-prediction"]
+                  },
+                  "sorters": ['metadata.match_date', -1],
+                  "view": "list"
+                },
+                {
+                  "name": "audits",
+                  "title": "Prediction Audits",
+                  "description": "Post-match audit reports vs actual results",
+                  "category": "Soccer Analytics",
+                  "metadata": {
+                    "name": ["soccer-prediction-audit"]
+                  },
+                  "sorters": ['metadata.match_date', -1],
+                  "view": "list"
+                },
+                {
                   "name": "configuration",
                   "title": "Configuration",
                   "description": "System configuration documents",
