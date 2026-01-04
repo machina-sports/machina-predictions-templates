@@ -50,6 +50,61 @@ except:
 
 ---
 
+## Configuração de Leagues
+
+O sistema suporta múltiplas leagues e temporadas. A configuração é gerenciada pelo agente `soccer-power-ranking-setup`.
+
+### Leagues Configuradas (Dev)
+
+Após executar o setup inicial, as seguintes leagues estarão disponíveis:
+
+| League ID | Nome | Temporada | Status |
+|-----------|------|-----------|--------|
+| 39 | EPL | 2025 | ✅ Ativo |
+| 71 | Brasileirão | 2024 | ✅ Ativo |
+| 71 | Brasileirão | 2025 | ✅ Ativo |
+
+### Adicionar Nova League/Temporada
+
+**Passo 1:** Edite a configuração:
+
+```bash
+# Edit: agent-templates/soccer-power-ranking/configs/setup-leagues.yml
+# Add new league entry in the leagues array
+```
+
+**Passo 2:** Reimporte o template:
+
+```python
+mcp_machina-client-dev_get_local_template(
+    template="agent-templates/soccer-power-ranking",
+    project_path="/app/machina-predictions-templates/agent-templates/soccer-power-ranking"
+)
+```
+
+**Passo 3:** Reexecute o setup:
+
+```python
+setup = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-setup")
+mcp_machina-client-dev_execute_agent(
+    agent_id=setup['data']['data']['_id'],
+    context={"environment": "dev"},
+    messages=[{"role": "user", "content": "Update configuration"}]
+)
+```
+
+**Verificar configuração:**
+
+```python
+config = mcp_machina-client-dev_search_documents(
+    filters={"name": "api-football-leagues-config"},
+    page_size=1
+)
+print(config['data']['data'][0]['value']['leagues'])
+```
+
+---
+
 ## Complete Pipeline Flow
 
 ```
@@ -63,14 +118,12 @@ except:
 │ 2. POPULATE (api-football-populate) [External Agent]           │
 │    └─> Syncs 380 fixtures from API Football                     │
 │        Output: 380 × sport:Event documents                       │
-│        Time: ~2-5 minutes                                        │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────┐
 │ 3. POWER RANKINGS (soccer-power-ranking-simulator)             │
 │    └─> Calculates progressive rankings for all weeks            │
 │        Output: 760 × power-rankings-progressive (38 wks × 20)   │
-│        Time: ~5-15 minutes                                       │
 │        Method: 45% Result + 30% Attack + 25% Defense            │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
@@ -78,7 +131,6 @@ except:
 │ 4. PREDICTIONS (soccer-predictions-simulator)                  │
 │    └─> Generates predictions for all 380 matches                │
 │        Output: 380 × soccer-prediction                           │
-│        Time: ~10-20 minutes                                      │
 │        Method: Dixon-Coles Poisson (10k Monte Carlo)            │
 └─────────────────────────────────────────────────────────────────┘
                               ↓
@@ -94,12 +146,11 @@ except:
 │ 6. CONSOLIDATE (API: /api/analyst/audit/totals)                │
 │    └─> Aggregates all audit results                             │
 │        Output: JSON with performance metrics                     │
-│        Time: ~2-5 seconds                                        │
 │        Example: 47.89% accuracy (1×2), 52.89% (O/U 2.5)         │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**Total Pipeline Time:** ~20-40 minutes for complete season (380 matches)
+**Total Pipeline Time:** Processo longo - execute e monitore o progresso
 
 ---
 
@@ -282,7 +333,7 @@ mcp_machina-client-dev_execute_agent(
     messages=[{"role": "user", "content": "Setup system"}]
 )
 
-# Step 2: Populate fixtures (380 fixtures, ~2-5 min)
+# Step 2: Populate fixtures
 populate = mcp_machina-client-dev_get_agent_by_name(name="api-football-populate")
 mcp_machina-client-dev_execute_agent(
     agent_id=populate['data']['data']['_id'],
@@ -290,7 +341,7 @@ mcp_machina-client-dev_execute_agent(
     messages=[{"role": "user", "content": "Populate fixtures"}]
 )
 
-# Step 3: Calculate power rankings (760 combinations, ~5-15 min)
+# Step 3: Calculate power rankings
 ranking = mcp_machina-client-dev_get_agent_by_name(name="soccer-power-ranking-simulator")
 mcp_machina-client-dev_execute_agent(
     agent_id=ranking['data']['data']['_id'],
@@ -298,7 +349,8 @@ mcp_machina-client-dev_execute_agent(
     messages=[{"role": "user", "content": "Calculate rankings"}]
 )
 
-# Step 4: Generate predictions + audits (380 matches, ~10-20 min)
+# Step 4: Generate predictions + audits
+# IMPORTANTE: Predictions NÃO rodam automaticamente - Execute manualmente!
 simulator = mcp_machina-client-dev_get_agent_by_name(name="soccer-predictions-simulator")
 mcp_machina-client-dev_execute_agent(
     agent_id=simulator['data']['data']['_id'],
@@ -306,45 +358,160 @@ mcp_machina-client-dev_execute_agent(
     messages=[{"role": "user", "content": "Simulate league"}]
 )
 
-# Step 5: Consolidate results (via API, ~2-5 sec)
+# Step 5: Consolidate results via API
+# Create results directory with timestamp
+RESULT_DIR="agent-templates/soccer-predictions-results/brasileirao-2025/$(date +%Y%m%d%H%M)"
+mkdir -p $RESULT_DIR
+
+# Fetch consolidated audit totals
 curl -X POST http://localhost:3000/api/analyst/audit/totals \
   -H "Content-Type: application/json" \
   -d '{
     "season": "2025",
     "league": "71",
     "filters": {"includePast": true}
-  }' > results.json
+  }' > $RESULT_DIR/audit-totals.json
 
 # View results
-cat results.json
+cat $RESULT_DIR/audit-totals.json
 # Expected output:
 # {
 #   "totals": {
-#     "audited_total": 380,
-#     "correct_1x2": 182,
-#     "correct_ou25": 201,
-#     ...
+#     "audited_total": 371,
+#     "score_hit_total": 33,
+#     "correct_1x2": 178,
+#     "wrong_1x2": 193,
+#     "correct_ou25": 199,
+#     "wrong_ou25": 172
 #   },
 #   "rates": {
-#     "correct_1x2": 0.4789,
-#     "correct_ou25": 0.5289
+#     "correct_1x2": 0.4798,  # ~48% accuracy
+#     "correct_ou25": 0.5364   # ~54% accuracy
+#   },
+#   "meta": {
+#     "events_searched": 380,
+#     "audited_count": 371,
+#     "missing_audits": 9
 #   }
 # }
 ```
 
-**Total Time:** ~20-40 minutes for complete season analysis
+**Total Time:** Varia significativamente (pode levar horas)
 
 **What You Get:**
 - ✅ 380 fixtures synchronized
 - ✅ 760 power rankings (38 weeks × 20 teams)
 - ✅ 380 predictions with probabilities
-- ✅ 380 audits vs actual results
-- ✅ Consolidated performance metrics
+- ✅ 371+ audits vs actual results (some matches may not be finished)
+- ✅ Consolidated performance metrics (JSON + README)
 
 **View Results:**
 - API: `http://localhost:3000/api/analyst/audit/totals`
 - Dashboard: `http://localhost:3000/analyst`
-- Documents: `agent-templates/soccer-predictions-results/`
+- Documents: `agent-templates/soccer-predictions-results/brasileirao-2025/YYYYMMDDHHMM/`
+
+---
+
+## Consolidando Resultados
+
+Após executar o pipeline completo, consolide os resultados em um diretório timestamped para referência futura:
+
+### Via Script (Recomendado)
+
+```bash
+# Define timestamp
+TIMESTAMP=$(date +%Y%m%d%H%M)
+RESULT_DIR="agent-templates/soccer-predictions-results/brasileirao-2025/$TIMESTAMP"
+
+# Create directory
+mkdir -p $RESULT_DIR
+
+# Fetch consolidated totals
+curl -X POST http://localhost:3000/api/analyst/audit/totals \
+  -H "Content-Type: application/json" \
+  -d '{"season": "2025", "league": "71", "filters": {"includePast": true}}' \
+  > $RESULT_DIR/audit-totals.json
+
+# Create README with results
+cat > $RESULT_DIR/README.md << 'EOF'
+# Brasileirão 2025 - Resultados da Simulação
+
+**Data da Execução**: $(date '+%d/%m/%Y %H:%M')  
+**Temporada**: 2025  
+**Liga**: Serie A (ID: 71)
+
+## Métricas de Performance
+
+Ver `audit-totals.json` para resultados completos.
+
+### Comandos para Análise
+
+```bash
+# View totals
+cat audit-totals.json | jq '.totals'
+
+# View rates
+cat audit-totals.json | jq '.rates'
+
+# Check coverage
+cat audit-totals.json | jq '.meta'
+```
+EOF
+
+echo "✅ Results saved to: $RESULT_DIR"
+```
+
+### Via API Direto
+
+```bash
+curl -X POST http://localhost:3000/api/analyst/audit/totals \
+  -H "Content-Type: application/json" \
+  -d '{
+    "season": "2025",
+    "league": "71",
+    "filters": {"includePast": true}
+  }' | jq '.'
+```
+
+### Exemplo de Output
+
+```json
+{
+  "totals": {
+    "audited_total": 371,
+    "score_hit_total": 33,
+    "correct_1x2": 178,
+    "wrong_1x2": 193,
+    "correct_ou25": 199,
+    "wrong_ou25": 172
+  },
+  "rates": {
+    "correct_1x2": 0.4798,
+    "correct_ou25": 0.5364
+  },
+  "meta": {
+    "events_searched": 380,
+    "audited_count": 371,
+    "missing_audits": 9,
+    "season": "2025",
+    "league": "71"
+  }
+}
+```
+
+### Interpretando os Resultados
+
+| Métrica | Valor | Interpretação |
+|---------|-------|---------------|
+| **correct_1x2** | 47.98% | Acerto em vencedor/empate (baseline: 33%) |
+| **correct_ou25** | 53.64% | Acerto em over/under 2.5 gols (baseline: 50%) |
+| **score_hit_total** | 8.89% | Placares exatos (baseline: ~1-2%) |
+| **missing_audits** | 9 | Partidas ainda não finalizadas |
+
+**✅ Bom Desempenho:**
+- 1×2 accuracy > 45%
+- O/U 2.5 accuracy > 52%
+- Exact scores > 8%
 
 ---
 
