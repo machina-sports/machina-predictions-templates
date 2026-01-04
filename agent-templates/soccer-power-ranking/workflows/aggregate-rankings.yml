@@ -20,7 +20,22 @@ workflow:
     workflow-status: "'executed'"
   tasks:
 
-    # 1. Load all team metrics documents for this league/season/date
+    # 1. Load model configuration
+    - type: document
+      name: load-model-config
+      description: Load model configuration with ranking weights
+      config:
+        action: search
+        search-limit: 1
+        search-vector: false
+      filters:
+        name: "'soccer-predictions-model-config'"
+        metadata.league_id: "str($.get('league_id'))"
+      outputs:
+        model_config_docs: "$.get('documents', [])"
+        model_config: "$.get('documents', [])[0]['value'] if $.get('documents', []) else None"
+
+    # 2. Load all team metrics documents for this league/season/date
     - type: document
       name: load-team-metrics
       description: Load all team metrics documents for aggregation
@@ -38,7 +53,7 @@ workflow:
         team_metrics_docs: "$.get('documents', [])"
         teams_count: "len($.get('documents', []))"
 
-    # 2. Aggregate and normalize rankings using connector
+    # 3. Aggregate and normalize rankings using connector
     - type: connector
       name: aggregate-rankings
       description: Apply Min-Max normalization and calculate power scores
@@ -52,6 +67,7 @@ workflow:
         season: "$.get('season')"
         date: "$.get('date')"
         last_matches: "$.get('last_matches')"
+        model_config: "$.get('model_config')"
       outputs:
         rankings: "$.get('rankings', [])"
         rankings_total: "$.get('rankings_total', [])"
@@ -59,7 +75,7 @@ workflow:
         rankings_away: "$.get('rankings_away', [])"
         league_stats: "$.get('league_stats', {})"
 
-    # 3. Store final power rankings
+    # 4. Store final power rankings
     - type: document
       name: store-power-rankings
       description: Save normalized power rankings

@@ -714,6 +714,28 @@ def aggregate_and_normalize(request_data):
         date = params.get('date')  # Optional date filter
         last_matches = params.get('last_matches', 10)
         
+        # Load model configuration
+        model_config = params.get('model_config', {})
+        
+        # Extract ranking weights (with fallback defaults)
+        ranking_weights = model_config.get('ranking_weights', {})
+        w_outcome = ranking_weights.get('outcome', 0.45)
+        w_attack = ranking_weights.get('attack', 0.30)
+        w_defense = ranking_weights.get('defense', 0.25)
+        
+        # Extract sub-weights
+        outcome_breakdown = ranking_weights.get('outcome_breakdown', {})
+        w_win_rate = outcome_breakdown.get('win_rate', 0.60)
+        w_points = outcome_breakdown.get('points_per_game', 0.40)
+        
+        attack_breakdown = ranking_weights.get('attack_breakdown', {})
+        w_goals_norm = attack_breakdown.get('goals_per_game_norm', 0.70)
+        w_scoring_rate = attack_breakdown.get('scoring_rate', 0.30)
+        
+        defense_breakdown = ranking_weights.get('defense_breakdown', {})
+        w_concede_inv = defense_breakdown.get('concede_rate_inverted', 0.60)
+        w_clean_sheets = defense_breakdown.get('clean_sheet_rate', 0.40)
+        
         if not team_metrics_docs:
             return {
                 "status": False,
@@ -823,24 +845,24 @@ def aggregate_and_normalize(request_data):
             
             rankings = []
             for i, team in enumerate(teams_data):
-                # 1. Outcome Score (45%)
+                # 1. Outcome Score (configurable weight)
                 win_rate = team.get('win_rate', 0)
                 points_per_game = team.get('points_per_game', 0)
-                outcome_score = 0.6 * win_rate + 0.4 * (points_per_game / 3)
+                outcome_score = w_win_rate * win_rate + w_points * (points_per_game / 3)
                 
-                # 2. Attack Score (30%)
+                # 2. Attack Score (configurable weight)
                 scoring_rate = team.get('scoring_rate', 0)
-                attack_score = 0.7 * goals_per_game_norm[i] + 0.3 * scoring_rate
+                attack_score = w_goals_norm * goals_per_game_norm[i] + w_scoring_rate * scoring_rate
                 
-                # 3. Defense Score (25%)
+                # 3. Defense Score (configurable weight)
                 clean_sheet_rate = team.get('clean_sheet_rate', 0)
-                defense_score = 0.6 * (1 - concede_rate_norm[i]) + 0.4 * clean_sheet_rate
+                defense_score = w_concede_inv * (1 - concede_rate_norm[i]) + w_clean_sheets * clean_sheet_rate
                 
-                # Final Power Score (45% + 30% + 25% = 100%)
+                # Final Power Score (using configurable weights)
                 power_score = (
-                    0.45 * outcome_score +
-                    0.30 * attack_score +
-                    0.25 * defense_score
+                    w_outcome * outcome_score +
+                    w_attack * attack_score +
+                    w_defense * defense_score
                 )
                 
                 rankings.append({

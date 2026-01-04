@@ -12,7 +12,7 @@ workflow:
       name: soccer-predictions-setup-model-config-71
       description: "Persist model configuration for Brasileirão"
       config:
-        action: update
+        action: save
         embed-vector: false
         force-update: true
       documents:
@@ -90,9 +90,8 @@ workflow:
             "abstention": {
               "min_games": 5,
               "extreme_power_diff": 0.5
-            },
-            "metadata": {
-              "league_id": "71"
             }
           }
+      metadata:
+        league_id: "'71'"
 
