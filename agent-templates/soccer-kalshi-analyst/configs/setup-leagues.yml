@@ -117,7 +117,21 @@ workflow:
               {
                 "league_id": "71",
                 "league_name": "Brasileirão",
-                "title": "Brazilian Brasileirão",
+                "title": "Brazilian Brasileirão 2025",
+                "season": "2025",
+                "enabled": True
+              },
+              {
+                "league_id": "135",
+                "league_name": "Serie A",
+                "title": "Italian Serie A",
+                "season": "2025",
+                "enabled": True
+              },
+              {
+                "league_id": "78",
+                "league_name": "Bundesliga",
+                "title": "German Bundesliga",
                 "season": "2025",
                 "enabled": True
               }
