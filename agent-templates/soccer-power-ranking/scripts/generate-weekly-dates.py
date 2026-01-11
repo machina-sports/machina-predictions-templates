@@ -34,6 +34,12 @@ def generate_weekly_dates(request_data):
         match_dates = []
         for doc in documents:
             value = doc.get("value", {})
+
+            # FILTER: Only process finished matches
+            status = value.get("sport:status", "")
+            if status != "FT":
+                continue
+
             start_date_str = value.get("schema:startDate")
 
             if start_date_str:
@@ -84,7 +90,7 @@ def generate_weekly_dates(request_data):
                 "first_date": min_date.strftime("%Y-%m-%d"),
                 "last_date": max_date.strftime("%Y-%m-%d"),
             },
-            "message": f"Generated {len(week_dates)} weekly dates from {min_date} to {max_date}",
+            "message": f"Generated {len(week_dates)} weekly dates from {min_date} to {max_date} (finished matches only)",
         }
 
     except Exception as e:
