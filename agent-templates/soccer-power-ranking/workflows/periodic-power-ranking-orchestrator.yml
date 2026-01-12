@@ -1,0 +1,132 @@
+workflow:
+  name: periodic-power-ranking-orchestrator
+  title: Periodic Power Ranking Orchestrator
+  description: |
+    Smart orchestrator that runs every hour, checks if Monday, verifies prior execution,
+    and generates power rankings only when needed. Idempotent and self-healing.
+
+  context-variables:
+    debugger:
+      enabled: true
+
+  inputs: {}
+  outputs:
+    workflow-status: "'executed'"
+    should_execute: "$.context.get('should_execute', False)"
+    execution_date: "$.context.get('execution_date')"
+    leagues_executed: "$.context.get('leagues_executed', [])"
+    leagues_skipped: "$.context.get('leagues_skipped', [])"
+
+  tasks:
+    # Guard: Check if Monday
+    - type: connector
+      name: check-if-monday
+      description: Exit early if not Monday
+      connector:
+        name: periodic-orchestrator-helpers
+        command: check_if_monday
+      outputs:
+        execution_date: $.get('execution_date')
+        is_monday: $.get('is_monday')
+        should_execute: $.get('should_execute')
+
+    # Load leagues config
+    - type: search
+      name: load-leagues-config
+      condition: "$.context.get('should_execute')"
+      config:
+        name: api-football-leagues-config
+        limit: 1
+      outputs:
+        leagues: |
+          $.get('results', [{}])[0]
+            .get('value', {})
+            .get('leagues', [])
+            |> filter(lambda x: x.get('enabled'))
+
+    # Search for existing execution markers for today
+    - type: document
+      name: search-execution-markers
+      condition: "$.context.get('should_execute')"
+      config:
+        action: search
+        search-limit: 50
+        search-vector: false
+      filters:
+        name: "'power-ranking-periodic-execution'"
+        metadata.execution_date: "$.context.get('execution_date')"
+      outputs:
+        execution_documents: "$.get('documents', [])"
+
+    # Check which leagues already executed today
+    - type: connector
+      name: filter-pending-leagues
+      condition: "$.context.get('should_execute')"
+      connector:
+        name: periodic-orchestrator-helpers
+        command: filter_pending_leagues
+      inputs:
+        leagues: "$.context.get('leagues', [])"
+        execution_documents: "$.context.get('execution_documents', [])"
+      outputs:
+        leagues_pending: $.get('leagues_pending', [])
+        leagues_skipped: $.get('leagues_skipped', [])
+
+    # Execute rankings for pending leagues
+    - type: agent-execute
+      name: generate-rankings
+      condition: "len($.context.get('leagues_pending', [])) > 0"
+      foreach: "$.context.get('leagues_pending', [])"
+      config:
+        agent-id: 69593d2f1427006732d054da  # soccer-power-ranking-progressive
+        messages:
+          - role: user
+            content: Generate weekly power ranking
+        context:
+          league_id: "$.item.get('league_id')"
+          season: "$.item.get('season')"
+          date: "$.context.get('execution_date')"
+          last_matches: 10
+      outputs:
+        ranking_result: |
+          {
+            'league_id': $.item.get('league_id'),
+            'league_name': $.item.get('league_name'),
+            'season': $.item.get('season'),
+            'success': $.get('status', False)
+          }
+
+    # Mark as executed
+    - type: document
+      name: mark-executed
+      condition: "len($.context.get('leagues_pending', [])) > 0"
+      foreach: "$.context.get('ranking_results', [])"
+      config:
+        action: save
+        embed-vector: false
+      documents:
+        power-ranking-periodic-execution: |
+          {
+            "league_id": $.item.get('league_id'),
+            "league_name": $.item.get('league_name'),
+            "season": $.item.get('season'),
+            "execution_date": $.context.get('execution_date'),
+            "status": "success" if $.item.get('success') else "failed",
+            "executed_at": datetime.utcnow().isoformat()
+          }
+      metadata:
+        execution_date: "$.context.get('execution_date')"
+        league_id: "$.item.get('league_id')"
+        season: "$.item.get('season')"
+
+    # Aggregate results
+    - type: connector
+      name: aggregate-results
+      condition: "len($.context.get('leagues_pending', [])) > 0"
+      connector:
+        name: periodic-orchestrator-helpers
+        command: aggregate_results
+      inputs:
+        ranking_results: "$.context.get('ranking_results', [])"
+      outputs:
+        leagues_executed: $.get('leagues_executed', [])

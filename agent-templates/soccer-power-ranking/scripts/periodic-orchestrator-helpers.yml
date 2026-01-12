@@ -1,0 +1,12 @@
+connector:
+  name: "periodic-orchestrator-helpers"
+  description: "Helper functions for periodic power ranking orchestration"
+  filename: "periodic-orchestrator-helpers.py"
+  filetype: "pyscript"
+  commands:
+    - name: "Check if Monday"
+      value: "check_if_monday"
+    - name: "Filter Pending Leagues"
+      value: "filter_pending_leagues"
+    - name: "Aggregate Results"
+      value: "aggregate_results"

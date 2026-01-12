@@ -1,0 +1,32 @@
+agent:
+  name: periodic-power-ranking-agent
+  title: Periodic Power Ranking Generator
+  description: |
+    Auto-generates weekly power rankings on Mondays for all enabled leagues.
+
+    Runs every hour via SDK scheduler (config-frequency: 60).
+    Guards ensure execution only on Mondays.
+    Idempotency checks prevent duplicate execution.
+
+    Features:
+    - Hourly checks via SDK scheduler
+    - Monday-only execution guard
+    - Per-league idempotency via execution documents
+    - Self-healing on failures (retries next hour)
+    - Zero manual intervention required
+
+  context:
+    config-frequency: 60  # Runs every 60 minutes
+
+  context-variables:
+    debugger:
+      enabled: true
+
+  workflows:
+    - name: periodic-power-ranking-orchestrator
+      description: Smart orchestrator with guards and idempotency
+      outputs:
+        should_execute: "$.get('should_execute')"
+        execution_date: "$.get('execution_date')"
+        leagues_executed: "$.get('leagues_executed', [])"
+        leagues_skipped: "$.get('leagues_skipped', [])"

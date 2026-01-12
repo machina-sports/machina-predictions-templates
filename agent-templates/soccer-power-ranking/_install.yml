@@ -22,7 +22,7 @@ setup:
 datasets:
 
   # Agents
-  
+
   - type: agent
     path: agents/ranking.yml
 
@@ -31,6 +31,9 @@ datasets:
 
   - type: agent
     path: agents/simulator.yml
+
+  - type: agent
+    path: agents/periodic.yml
 
   # Configs
 
@@ -49,6 +52,9 @@ datasets:
     path: scripts/generate-weekly-dates.yml
 
   - type: connector
+    path: scripts/periodic-orchestrator-helpers.yml
+
+  - type: connector
     path: scripts/power-ranking-calculator.yml
 
   # Workflows
@@ -64,6 +70,9 @@ datasets:
 
   - type: workflow
     path: workflows/get-league-teams.yml
+
+  - type: workflow
+    path: workflows/periodic-power-ranking-orchestrator.yml
 
   - type: workflow
     path: workflows/progressive-workflow.yml
