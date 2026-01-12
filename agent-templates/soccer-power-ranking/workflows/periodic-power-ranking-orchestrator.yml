@@ -12,10 +12,10 @@ workflow:
   inputs: {}
   outputs:
     workflow-status: "'executed'"
-    should_execute: "$.context.get('should_execute', False)"
-    execution_date: "$.context.get('execution_date')"
-    leagues_executed: "$.context.get('leagues_executed', [])"
-    leagues_skipped: "$.context.get('leagues_skipped', [])"
+    should_execute: "$.get('should_execute', False)"
+    execution_date: "$.get('execution_date')"
+    leagues_executed: "$.get('leagues_executed', [])"
+    leagues_skipped: "$.get('leagues_skipped', [])"
 
   tasks:
     # Guard: Check if Monday
@@ -31,43 +31,43 @@ workflow:
         should_execute: $.get('should_execute')
 
     # Load leagues config
-    - type: search
+    - type: document
       name: load-leagues-config
-      condition: "$.context.get('should_execute')"
+      condition: "$.get('should_execute')"
       config:
-        name: api-football-leagues-config
-        limit: 1
+        action: search
+        search-limit: 1
+        search-vector: false
+      filters:
+        name: "'api-football-leagues-config'"
       outputs:
         leagues: |
-          $.get('results', [{}])[0]
-            .get('value', {})
-            .get('leagues', [])
-            |> filter(lambda x: x.get('enabled'))
+          [league for league in $.get('documents', [{}])[0].get('value', {}).get('leagues', []) if league.get('enabled')]
 
     # Search for existing execution markers for today
     - type: document
       name: search-execution-markers
-      condition: "$.context.get('should_execute')"
+      condition: "$.get('should_execute')"
       config:
         action: search
         search-limit: 50
         search-vector: false
       filters:
         name: "'power-ranking-periodic-execution'"
-        metadata.execution_date: "$.context.get('execution_date')"
+        metadata.execution_date: "$.get('execution_date')"
       outputs:
         execution_documents: "$.get('documents', [])"
 
     # Check which leagues already executed today
     - type: connector
       name: filter-pending-leagues
-      condition: "$.context.get('should_execute')"
+      condition: "$.get('should_execute')"
       connector:
         name: periodic-orchestrator-helpers
         command: filter_pending_leagues
       inputs:
-        leagues: "$.context.get('leagues', [])"
-        execution_documents: "$.context.get('execution_documents', [])"
+        leagues: "$.get('leagues', [])"
+        execution_documents: "$.get('execution_documents', [])"
       outputs:
         leagues_pending: $.get('leagues_pending', [])
         leagues_skipped: $.get('leagues_skipped', [])
@@ -75,8 +75,8 @@ workflow:
     # Execute rankings for pending leagues
     - type: agent-execute
       name: generate-rankings
-      condition: "len($.context.get('leagues_pending', [])) > 0"
-      foreach: "$.context.get('leagues_pending', [])"
+      condition: "len($.get('leagues_pending', [])) > 0"
+      foreach: "$.get('leagues_pending', [])"
       config:
         agent-id: 69593d2f1427006732d054da  # soccer-power-ranking-progressive
         messages:
@@ -85,7 +85,7 @@ workflow:
         context:
           league_id: "$.item.get('league_id')"
           season: "$.item.get('season')"
-          date: "$.context.get('execution_date')"
+          date: "$.get('execution_date')"
           last_matches: 10
       outputs:
         ranking_result: |
@@ -99,8 +99,8 @@ workflow:
     # Mark as executed
     - type: document
       name: mark-executed
-      condition: "len($.context.get('leagues_pending', [])) > 0"
-      foreach: "$.context.get('ranking_results', [])"
+      condition: "len($.get('leagues_pending', [])) > 0"
+      foreach: "$.get('ranking_results', [])"
       config:
         action: save
         embed-vector: false
@@ -110,23 +110,23 @@ workflow:
             "league_id": $.item.get('league_id'),
             "league_name": $.item.get('league_name'),
             "season": $.item.get('season'),
-            "execution_date": $.context.get('execution_date'),
+            "execution_date": $.get('execution_date'),
             "status": "success" if $.item.get('success') else "failed",
             "executed_at": datetime.utcnow().isoformat()
           }
       metadata:
-        execution_date: "$.context.get('execution_date')"
+        execution_date: "$.get('execution_date')"
         league_id: "$.item.get('league_id')"
         season: "$.item.get('season')"
 
     # Aggregate results
     - type: connector
       name: aggregate-results
-      condition: "len($.context.get('leagues_pending', [])) > 0"
+      condition: "len($.get('leagues_pending', [])) > 0"
       connector:
         name: periodic-orchestrator-helpers
         command: aggregate_results
       inputs:
-        ranking_results: "$.context.get('ranking_results', [])"
+        ranking_results: "$.get('ranking_results', [])"
       outputs:
         leagues_executed: $.get('leagues_executed', [])
