@@ -43,6 +43,13 @@ workflow:
                 "title": "Brazilian Brasileirão 2025",
                 "season": "2025",
                 "enabled": True
+              },
+              {
+                "league_id": "78",
+                "league_name": "Bundesliga",
+                "title": "Germany Bundesliga 2025",
+                "season": "2025",
+                "enabled": True
               }
             ]
           }
