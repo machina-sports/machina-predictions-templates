@@ -1,0 +1,9 @@
+{
+  "name": "predictions",
+  "description": "Machina Predictions commands for power rankings, model analysis, and sports predictions",
+  "version": "1.0.0",
+  "author": {
+    "name": "Machina Sports"
+  },
+  "keywords": ["predictions", "power-ranking", "sports", "analytics", "models"]
+}
