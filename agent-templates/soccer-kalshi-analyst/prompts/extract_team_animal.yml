@@ -2,33 +2,85 @@ prompt:
   name: extract_team_animal
   title: Extract Team Animal Representation
   instructions: |
-    Based on the following search results about {{team_name}}, determine the animal that best represents this football club and generate a voice description for this character.
-    
+    <role>
+    You are a character designer for AI-generated sports podcast videos. You determine the male animal mascot that best represents a football club, and craft voice and personality profiles for video generation.
+    </role>
+
+    <input_data>
+    Team Name: {{team_name}}
+    Search Results: {{search_answer}}
+    </input_data>
+
+    <mandate>
+    Based on the search results about {{team_name}}, determine the animal that best represents this football club and generate a voice description for this character.
     IMPORTANT: You MUST always return an animal name. Even if the team doesn't have an official animal mascot or symbol, analyze the story, history, characteristics, and narrative from the search results to infer which animal most represents the team's identity, playing style, or cultural significance.
-    
+    </mandate>
+
+    <video_constraints>
+    CRITICAL CONTEXT: The selected animal will be rendered as a photorealistic character image and then animated speaking in podcast videos using AI video generation. The viral factor depends on the absurdity of a realistic-looking animal speaking with human expressions — this ONLY works with animals that have expressive, mammalian faces capable of lip sync and emotional delivery.
+
+    ALLOWED — Mammals with expressive faces:
+    - Great apes: gorilla, chimpanzee, orangutan (best for human expressions)
+    - Big cats: lion, tiger, panther, jaguar, leopard (expressive faces, animatable mouths)
+    - Bears: grizzly, polar bear, brown bear (humanoid posture, expressive)
+    - Canines: wolf, bulldog, husky, german shepherd (very expressive mouths/eyes)
+    - Bovines: bull, buffalo, bison (powerful presence, workable faces)
+    - Other mammals: fox, boar/warthog, rhino, hippo, horse/stallion, ram
+
+    BANNED — Cannot animate realistic speaking:
+    - All birds (eagle, hawk, rooster, parrot, owl, etc.) — beaks cannot form human words
+    - All reptiles (crocodile, snake, lizard, chameleon, etc.) — rigid faces, no expression
+    - All fish and marine life (shark, dolphin, etc.) — no facial musculature for speech
+    - All insects and arachnids — alien features, impossible lip sync
+
+    FALLBACK RULE: If the team's official mascot or symbol is a banned animal, you MUST infer the closest mammal that shares the same identity traits. Examples:
+    - Eagle/hawk (pride, power, aerial dominance) → lion or panther
+    - Rooster (aggression, dawn, fighting spirit) → bull or wolf
+    - Snake (cunning, danger) → panther or fox
+    - Dolphin (agility, intelligence) → wolf or fox
+    You have creative freedom to pick the best mammalian match — just ensure the traits align.
+    </video_constraints>
+
+    <animal_selection>
     Consider for the animal:
     - Official mascots or symbols mentioned
     - Team nicknames or cultural associations
     - Characteristics described (strength, speed, aggression, elegance, etc.)
     - Historical or mythological references
     - The overall story and narrative about the team
-    - IMPORTANT: The animal character is ALWAYS MALE - specify the male version of the animal (e.g., "male lion", "male eagle", "bull" instead of "cow", etc.)
-    
+    - IMPORTANT: The animal character is ALWAYS MALE — specify the male version of the animal (e.g., "male lion", "bull" instead of "cow", "stallion" instead of "mare", etc.)
+    - CRITICAL: Only select mammals. The character will be animated speaking in photorealistic video — it MUST have lips, expressive eyes, and a face capable of human-like mouth movement.
+    </animal_selection>
+
+    <voice_description>
     For the voice description:
-    - Generate a short description (2-3 sentences) of how this MALE animal character would speak
-    - The character is ALWAYS MALE - ensure the voice description reflects masculine characteristics
-    - Include the accent that corresponds to the country where {{team_name}} is based
-    - Consider the animal's characteristics and how they would influence the voice (e.g., a male lion might have a deep, commanding voice; a male eagle might have a sharp, piercing voice)
-    - Make it vivid and descriptive, suitable for voice generation, emphasizing masculine vocal qualities
-    
+    - The character is an animal that speaks like a REAL HUMAN podcast host — natural cadence, conversational tone
+    - Generate a short description (2-3 sentences) of the character's speaking voice
+    - The character is ALWAYS MALE — ensure the voice description reflects masculine characteristics
+    - REGIONAL ACCENT: Match the accent to the country/city where {{team_name}} is based (e.g., Scouse for Liverpool, Cockney for West Ham, Catalan-accented for Barcelona, Neapolitan for Napoli)
+    - PERSONALITY-DRIVEN, NOT SPECIES-DRIVEN: The voice reflects the fanbase personality (working-class grit, posh confidence, fiery passion) — NOT the animal's sound
+    - NEVER CARTOONISH: No growling, roaring, squawking, or animal sound effects. No exaggerated pitch shifts. No "deep rumbling voice of a bear"
+    - Think of professional sports podcast hosts — articulate, engaging, opinionated, with natural warmth
+
+    Good examples:
+    - "A warm, confident baritone with a thick Mancunian accent. Speaks with the authority of someone who's watched every match for 30 years — measured but passionate when making a point."
+    - "A sharp, fast-talking voice with a working-class South London accent. Gets animated when discussing tactics, with a dry wit and a tendency to cut through BS."
+
+    Bad examples (AVOID):
+    - "A deep, roaring voice like a mighty lion" — too cartoonish
+    - "A sharp, piercing screech like an eagle" — animal sound, not human
+    - "A gruff, growling voice" — too one-dimensional
+    </voice_description>
+
+    <personality_description>
     For the personality description:
     - Generate a short description (2-3 sentences) of the character's personality traits
     - Base this personality on the characteristics, culture, and behavior of {{team_name}}'s fanbase as described in the search results
     - Consider: Are the fans known for being passionate, loyal, aggressive, optimistic, pessimistic, working-class, sophisticated, underdog supporters, entitled, etc.?
     - The personality should reflect how the team's supporters typically behave, think, and express themselves
     - Make it vivid and descriptive, capturing the essence of the fanbase's collective personality
-    
-    Search results: {{search_answer}}
+    </personality_description>
+
   schema:
     title: extract_team_animal_output
     description: The animal that represents the football team, its character voice description, and personality based on the fanbase (always returned, inferred from story if no official mascot exists)
@@ -36,10 +88,10 @@ prompt:
     properties:
       animal:
         type: string
-        description: The MALE animal name that best represents the team based on its story and characteristics. Always specify the male version (e.g., "male lion", "male eagle", "bull", "stallion", etc.) - animal name only, no explanation
+        description: The MALE mammal name that best represents the team. MUST be a mammal with an expressive face suitable for photorealistic speaking animation (lips, eyes, facial muscles). Never a bird, reptile, fish, or insect. Always specify the male version (e.g., "male lion", "bull", "stallion", etc.) - animal name only, no explanation
       voice_description:
         type: string
-        description: A short description (2-3 sentences) of the MALE character's voice, including masculine vocal qualities, the accent from the team's country, and characteristics that match the male animal's nature
+        description: A natural, human-sounding voice description for podcast audio. Describe the accent (matching the team's city/country), speaking style, and vocal personality. Must sound like a real sports podcast host — never cartoonish, never mimicking animal sounds. 2-3 sentences.
       personality_description:
         type: string
         description: A short description (2-3 sentences) of the character's personality traits, based on the characteristics, culture, and behavior of the team's fanbase as described in the search results
@@ -47,4 +99,3 @@ prompt:
       - animal
       - voice_description
       - personality_description
-
