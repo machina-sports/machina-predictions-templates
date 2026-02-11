@@ -1,0 +1,8 @@
+connector:
+  name: "video-retry-helpers"
+  description: "Helper utilities for video generation retry logic"
+  filename: "video-retry-helpers.py"
+  filetype: "pyscript"
+  commands:
+    - name: "Merge Video Segments"
+      value: "merge_video_segments"

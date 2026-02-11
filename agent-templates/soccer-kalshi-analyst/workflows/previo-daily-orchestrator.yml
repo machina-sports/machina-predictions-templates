@@ -1,0 +1,306 @@
+workflow:
+  name: previo-daily-orchestrator
+  title: Previo Daily Predictions Orchestrator
+  description: |
+    Daily orchestrator for the Previo app. Selects top 5 most engaging matches across 7 leagues,
+    runs predictions and social media content generation, handles video retry for incomplete videos.
+  inputs:
+    top_n: $.get('top_n', 5)
+    max_per_league: $.get('max_per_league', 2)
+  outputs:
+    workflow-status: $.get('orchestrator_status', 'executed')
+  tasks:
+
+    # 1. Daily guard — check if already ran today
+    - type: document
+      name: check-daily-marker
+      description: Search for today's previo-daily-execution marker
+      config:
+        action: search
+        search-limit: 1
+        sorters: [["_id", -1]]
+      filters:
+        metadata.document_type: "'daily-execution'"
+      inputs:
+        name: "'previo-daily-execution'"
+      outputs:
+        existing_daily_markers: $.get('documents', [])
+
+    - type: connector
+      name: daily-guard
+      description: Check execution window - skip if already ran today
+      connector:
+        name: match-engagement-scorer
+        command: check_execution_window
+      inputs:
+        existing_markers: $.get('existing_daily_markers', [])
+      outputs:
+        should_execute: $.get('should_execute', False)
+        today_date: $.get('today', '')
+
+    # 2. Load API-Football leagues configuration
+    - type: document
+      name: load-leagues-config
+      description: Load API-Football leagues config for fixture searching
+      condition: $.get('should_execute') is True
+      config:
+        action: search
+        search-limit: 1
+        sorters: [["_id", -1]]
+      inputs:
+        name: "'api-football-leagues-config'"
+      outputs:
+        leagues_config: $.get('documents')[0].get('value', {}) if len($.get('documents', [])) > 0 else {}
+        leagues: $.get('documents')[0].get('value', {}).get('leagues', []) if len($.get('documents', [])) > 0 else []
+        leagues_loaded: len($.get('documents', [])) > 0
+
+    # 3. Search fixtures in Now → +24h window
+    - type: document
+      name: search-fixtures
+      description: Find upcoming sport:Event documents within the next 24 hours
+      condition: $.get('should_execute') is True and $.get('leagues_loaded') is True
+      config:
+        action: search
+        search-limit: 50
+        search-sorters: ["value.schema:startDate", 1]
+      filters:
+        value.sport:status: "{'$in': ['NS', 'not_started']}"
+        value.schema:startDate: |
+          {
+            '$gt': datetime.utcnow().isoformat(),
+            '$lt': (datetime.utcnow() + timedelta(hours=24)).isoformat()
+          }
+      inputs:
+        name: "'sport:Event'"
+      outputs:
+        all_fixtures: $.get('documents', [])
+        fixtures_found: len($.get('documents', [])) > 0
+
+    # 4. Score & select top 5 matches by engagement
+    - type: connector
+      name: score-matches
+      description: Score fixtures by engagement potential and select top matches with league diversity
+      condition: $.get('should_execute') is True and $.get('fixtures_found') is True
+      connector:
+        name: match-engagement-scorer
+        command: score_matches
+      inputs:
+        fixtures: $.get('all_fixtures', [])
+        max_per_league: $.get('max_per_league', 2)
+        top_n: $.get('top_n', 5)
+      outputs:
+        selected_matches: $.get('selected_matches', [])
+        selected_count: $.get('selected_count', 0)
+
+    # 5. Filter already-processed matches
+    - type: document
+      name: search-match-markers
+      description: Search for existing previo-match-execution markers
+      condition: $.get('should_execute') is True and $.get('selected_count', 0) > 0
+      config:
+        action: search
+        search-limit: 50
+      filters:
+        metadata.document_type: "'match-execution'"
+        metadata.execution_date: "$.get('today_date')"
+      inputs:
+        name: "'previo-match-execution'"
+      outputs:
+        existing_match_markers: $.get('documents', [])
+
+    - type: connector
+      name: filter-processed
+      description: Remove matches that have already been processed today
+      condition: $.get('should_execute') is True and $.get('selected_count', 0) > 0
+      connector:
+        name: match-engagement-scorer
+        command: filter_already_processed
+      inputs:
+        selected_matches: $.get('selected_matches', [])
+        existing_markers: $.get('existing_match_markers', [])
+      outputs:
+        remaining_matches: $.get('remaining_matches', [])
+        remaining_count: $.get('remaining_count', 0)
+
+    # 6. Run predictions (foreach over remaining matches)
+    - type: agent
+      name: run-predictions
+      description: Run previo-match-analyst for each selected match
+      condition: $.get('should_execute') is True and $.get('remaining_count', 0) > 0
+      continue_on_error: true
+      agent:
+        name: previo-match-analyst
+      foreach:
+        concurrent: false
+        name: prediction_match
+        expr: $
+        value: "$.get('remaining_matches', [])"
+      inputs:
+        eventCode: $.get('prediction_match', {}).get('event_code', '')
+      outputs:
+        prediction_results: |
+          [
+            {
+              'event_code': $.get('prediction_match', {}).get('event_code', ''),
+              'status': $.get('workflow-status', 'unknown')
+            }
+          ]
+
+    # 7. Run social media (foreach over remaining matches)
+    - type: agent
+      name: run-social-media
+      description: Run previo-social-media for each selected match
+      condition: $.get('should_execute') is True and $.get('remaining_count', 0) > 0
+      continue_on_error: true
+      agent:
+        name: previo-social-media
+      foreach:
+        concurrent: false
+        name: social_match
+        expr: $
+        value: "$.get('remaining_matches', [])"
+      inputs:
+        eventCode: $.get('social_match', {}).get('event_code', '')
+      outputs:
+        social_media_results: |
+          [
+            {
+              'event_code': $.get('social_match', {}).get('event_code', ''),
+              'status': $.get('workflow-status', 'unknown')
+            }
+          ]
+
+    # 8. Save match markers (foreach over remaining matches)
+    - type: document
+      name: save-match-markers
+      description: Save previo-match-execution marker for each processed match
+      condition: $.get('should_execute') is True and $.get('remaining_count', 0) > 0
+      config:
+        action: save
+        embed-vector: false
+      foreach:
+        concurrent: false
+        name: marker_match
+        expr: $
+        value: "$.get('remaining_matches', [])"
+      documents:
+        previo-match-execution: |
+          {
+            'event_code': $.get('marker_match', {}).get('event_code', ''),
+            'home_team': $.get('marker_match', {}).get('home_team', ''),
+            'away_team': $.get('marker_match', {}).get('away_team', ''),
+            'league_name': $.get('marker_match', {}).get('league_name', ''),
+            'engagement_score': $.get('marker_match', {}).get('total_score', 0),
+            'execution_date': $.get('today_date', ''),
+            'timestamp': datetime.utcnow().isoformat()
+          }
+      metadata:
+        event_code: $.get('marker_match', {}).get('event_code', '')
+        document_type: "'match-execution'"
+        execution_date: $.get('today_date', '')
+
+    # 9. Retry incomplete videos from previous runs
+    - type: document
+      name: search-incomplete-videos
+      description: Find previo-video-incomplete documents for retry
+      condition: $.get('should_execute') is True
+      config:
+        action: search
+        search-limit: 10
+        sorters: [["_id", 1]]
+      filters:
+        metadata.document_type: "'video-incomplete'"
+      inputs:
+        name: "'previo-video-incomplete'"
+      outputs:
+        incomplete_videos: $.get('documents', [])
+        has_incomplete_videos: len($.get('documents', [])) > 0
+
+    - type: agent
+      name: retry-incomplete-videos
+      description: Re-run previo-social-media for matches with incomplete videos
+      condition: $.get('should_execute') is True and $.get('has_incomplete_videos') is True
+      continue_on_error: true
+      agent:
+        name: previo-social-media
+      foreach:
+        concurrent: false
+        name: incomplete_item
+        expr: $
+        value: "[doc.get('value', {}) for doc in $.get('incomplete_videos', []) if doc.get('value', {}).get('retry_count', 0) < 3]"
+      inputs:
+        eventCode: $.get('incomplete_item', {}).get('eventCode', '')
+      outputs:
+        video_retry_results: |
+          [
+            {
+              'event_code': $.get('incomplete_item', {}).get('eventCode', ''),
+              'status': $.get('workflow-status', 'unknown')
+            }
+          ]
+
+    # 9b. Mark permanently failed videos (retry_count >= 3)
+    - type: document
+      name: mark-permanently-failed
+      description: Update incomplete video docs that have exceeded max retries
+      condition: $.get('should_execute') is True and $.get('has_incomplete_videos') is True
+      config:
+        action: update
+        embed-vector: false
+        force-update: true
+      foreach:
+        concurrent: false
+        name: failed_item
+        expr: $
+        value: "[doc for doc in $.get('incomplete_videos', []) if doc.get('value', {}).get('retry_count', 0) >= 3]"
+      filters:
+        document_id: $.get('failed_item', {}).get('_id')
+      documents:
+        previo-video-incomplete: |
+          {
+            **$.get('failed_item', {}).get('value', {}),
+            'permanently_failed': True,
+            'last_retry': datetime.utcnow().isoformat()
+          }
+      metadata:
+        eventCode: $.get('failed_item', {}).get('value', {}).get('eventCode', '')
+        document_type: "'video-incomplete'"
+        permanently_failed: "'true'"
+
+    # 10. Aggregate results
+    - type: connector
+      name: aggregate-results
+      description: Summarize the daily orchestration results
+      condition: $.get('should_execute') is True
+      connector:
+        name: match-engagement-scorer
+        command: aggregate_orchestrator_results
+      inputs:
+        selected_matches: $.get('remaining_matches', [])
+        prediction_results: $.get('prediction_results', [])
+        social_media_results: $.get('social_media_results', [])
+        video_retry_results: $.get('video_retry_results', [])
+      outputs:
+        orchestrator_summary: "$"
+
+    # 11. Save daily execution marker
+    - type: document
+      name: save-daily-marker
+      description: Save previo-daily-execution marker to prevent duplicate runs today
+      condition: $.get('should_execute') is True
+      config:
+        action: save
+        embed-vector: false
+      documents:
+        previo-daily-execution: |
+          {
+            'execution_date': $.get('today_date', ''),
+            'matches_processed': $.get('remaining_count', 0),
+            'summary': $.get('orchestrator_summary', {}),
+            'timestamp': datetime.utcnow().isoformat()
+          }
+      metadata:
+        document_type: "'daily-execution'"
+        execution_date: $.get('today_date', '')
+      outputs:
+        orchestrator_status: "'executed'"

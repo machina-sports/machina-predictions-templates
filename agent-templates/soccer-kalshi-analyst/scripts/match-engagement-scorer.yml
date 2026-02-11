@@ -1,0 +1,14 @@
+connector:
+  name: "match-engagement-scorer"
+  description: "Score and select soccer matches by engagement potential for Previo daily predictions"
+  filename: "match-engagement-scorer.py"
+  filetype: "pyscript"
+  commands:
+    - name: "Check Execution Window"
+      value: "check_execution_window"
+    - name: "Score Matches"
+      value: "score_matches"
+    - name: "Filter Already Processed"
+      value: "filter_already_processed"
+    - name: "Aggregate Orchestrator Results"
+      value: "aggregate_orchestrator_results"

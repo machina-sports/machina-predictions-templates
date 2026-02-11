@@ -89,6 +89,13 @@ workflow:
                 "league_name": "Liga Portugal",
                 "title": "Portuguese Liga",
                 "enabled": True
+              },
+              {
+                "league_id": "71",
+                "series_ticker": "KXBRASILEIROGAME",
+                "league_name": "Brasileirão",
+                "title": "Brazilian Brasileirão",
+                "enabled": True
               }
             ]
           }
@@ -184,6 +191,20 @@ workflow:
                 "league_id": "94",
                 "league_name": "Liga Portugal",
                 "title": "Portuguese Liga",
+                "season": "2025",
+                "enabled": True
+              },
+              {
+                "league_id": "2",
+                "league_name": "Champions League",
+                "title": "UEFA Champions League",
+                "season": "2025",
+                "enabled": True
+              },
+              {
+                "league_id": "71",
+                "league_name": "Brasileirão",
+                "title": "Brazilian Brasileirão",
                 "season": "2025",
                 "enabled": True
               }

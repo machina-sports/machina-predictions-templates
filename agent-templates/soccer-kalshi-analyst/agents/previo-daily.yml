@@ -1,0 +1,15 @@
+agent:
+  name: previo-daily
+  title: Previo Daily Predictions
+  description: |
+    Periodic agent for the Previo app. Runs hourly with a daily guard to select
+    the top 5 most engaging matches across 7 leagues, generate predictions,
+    and produce social media content (Twitter, podcast dialogue, podcast videos).
+  context:
+    config-frequency: 60
+    status: "inactive"
+  workflows:
+    - name: previo-daily-orchestrator
+      description: Select top matches, run predictions and social media generation
+      outputs:
+        orchestrator_status: $.get('workflow-status', 'skipped')
