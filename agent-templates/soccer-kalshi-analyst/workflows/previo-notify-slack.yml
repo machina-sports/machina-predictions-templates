@@ -74,7 +74,7 @@ workflow:
       inputs:
         channel_id: $.get('slack_channel_id')
         message: |
-          f":clapper: *{$.get('event_home_team', '')} vs {$.get('event_away_team', '')}* — Podcast Video Ready!\n\n:trophy: *League:* {$.get('event_league', 'Unknown')}\n:calendar_spiral: *Kickoff:* {$.get('event_start_date', 'TBD')}\n:movie_camera: *Video:* {$.get('final_video_url', '')}"
+          f":clapper: *{$.get('event_home_team', '')} vs {$.get('event_away_team', '')}* — Podcast Video Ready!\n\n:trophy: *League:* {$.get('event_league', 'Unknown')}\n:calendar: *Kickoff:* {$.get('event_start_date', 'TBD')}\n:movie_camera: *Video:* {$.get('final_video_url', '')}"
         slack_emoji: $.get('slack_emoji', ':soccer:')
         slack_username: $.get('slack_username', 'Previo Bot')
       outputs:
