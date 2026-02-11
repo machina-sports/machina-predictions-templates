@@ -56,15 +56,6 @@ datasets:
   - type: agent
     path: agents/social-media-engagement.yml
 
-  - type: agent
-    path: agents/previo-daily.yml
-
-  - type: agent
-    path: agents/previo-match-analyst.yml
-
-  - type: agent
-    path: agents/previo-social-media.yml
-
   # Configuration
 
   - type: workflow
@@ -153,12 +144,6 @@ datasets:
     path: scripts/video_consolidator.yml
 
   - type: connector
-    path: scripts/video-retry-helpers.yml
-
-  - type: connector
-    path: scripts/match-engagement-scorer.yml
-
-  - type: connector
     path: scripts/send-slack.yml
 
   # Workflows
@@ -213,15 +198,6 @@ datasets:
 
   - type: workflow
     path: workflows/generate-podcast-videos.yml
-
-  - type: workflow
-    path: workflows/previo-daily-orchestrator.yml
-
-  - type: workflow
-    path: workflows/previo-generate-podcast-videos.yml
-
-  - type: workflow
-    path: workflows/previo-notify-slack.yml
 
   # Validation & Backtesting Workflows
   - type: workflow

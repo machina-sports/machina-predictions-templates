@@ -1,0 +1,8 @@
+connector:
+  name: "sdk-slack-sender"
+  description: "Send messages to Slack channels using the Slack SDK"
+  filename: "send-slack.py"
+  filetype: "pyscript"
+  commands:
+    - name: "send_slack_message"
+      value: "send_slack_message"

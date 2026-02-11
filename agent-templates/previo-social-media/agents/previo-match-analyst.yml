@@ -13,7 +13,7 @@ agent:
   workflows:
 
     # 1. Phase 1: Data Collection
-    - name: soccer-collect-match-data
+    - name: previo-collect-match-data
       description: Load event data, fetch team statistics, and gather news intelligence
       inputs:
         eventCode: $.get('eventCode')
@@ -22,7 +22,7 @@ agent:
         data_collected: $.get('workflow-status', 'skipped') == 'executed'
 
     # 2. Phase 2: Feature Engineering
-    - name: soccer-aggregate-match-features
+    - name: previo-aggregate-match-features
       description: Aggregate team statistics and news evidence into structured feature payload
       condition: $.get('data_collected') is True
       inputs:
@@ -33,7 +33,7 @@ agent:
         features_ready: $.get('workflow-status', 'skipped') == 'executed'
 
     # 3. Phase 3A: Statistical Analyst
-    - name: soccer-forecast-stats
+    - name: previo-forecast-stats
       description: Calculate baseline xG from historical team performance
       condition: $.get('features_ready') is True
       inputs:
@@ -45,7 +45,7 @@ agent:
         stats_complete: $.get('workflow-status', 'skipped') == 'executed'
 
     # 4. Phase 3B: Evidence Analyst
-    - name: soccer-forecast-evidence
+    - name: previo-forecast-evidence
       description: Apply news-adjusted xG incorporating injury/tactical evidence
       condition: $.get('stats_complete') is True
       inputs:
@@ -57,7 +57,7 @@ agent:
         evidence_complete: $.get('workflow-status', 'skipped') == 'executed'
 
     # 5. Phase 3C: Matchup Analyst
-    - name: soccer-forecast-matchup
+    - name: previo-forecast-matchup
       description: Tactical matchup analysis and xG multiplier adjustments
       condition: $.get('evidence_complete') is True
       inputs:
@@ -69,7 +69,7 @@ agent:
         matchup_complete: $.get('workflow-status', 'skipped') == 'executed'
 
     # 6. Phase 3D: Risk Officer
-    - name: soccer-forecast-risk
+    - name: previo-forecast-risk
       description: Risk assessment, confidence calibration, and abstention logic
       condition: $.get('matchup_complete') is True
       inputs:
@@ -80,7 +80,7 @@ agent:
         analysts_complete: $.get('workflow-status', 'skipped') == 'executed'
 
     # 7. Phase 3E: Simulation & Pricing
-    - name: soccer-forecast-simulation
+    - name: previo-forecast-simulation
       description: Run Monte Carlo simulation and generate final prediction
       condition: $.get('analysts_complete') is True
       inputs:
@@ -91,7 +91,7 @@ agent:
         forecast_complete: $.get('workflow-status', 'skipped') == 'executed'
 
     # 8. Update: Finalize version control and status (NO Kalshi analysis)
-    - name: soccer-kalshi-analysis-update
+    - name: previo-analysis-update
       description: Finalize analysis status, update document versioning, and mark fixture as analyzed
       inputs:
         eventCode: $.get('eventCode')

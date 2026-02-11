@@ -1,0 +1,148 @@
+setup:
+  title: Previo Social Media
+  description: |
+    Standalone Previo social media agent template. Includes the full soccer prediction
+    pipeline (data collection, feature engineering, multi-analyst forecasting, Monte Carlo
+    simulation) plus social media content generation (Twitter threads, podcast dialogues,
+    AI-generated podcast videos with retry logic, Slack notifications).
+  category:
+    - sports
+    - social-media
+    - soccer
+    - content-generation
+  estimatedTime: 5 minutes
+  features:
+    - Full prediction pipeline (collect, aggregate, forecast, simulate)
+    - Twitter thread generation from match predictions
+    - Podcast dialogue generation with two AI hosts
+    - AI-generated podcast videos with retry logic
+    - Slack notifications with video URLs
+    - Daily orchestrator with top-match engagement scoring
+    - Multi-league support (EPL, Serie A, Bundesliga, La Liga, Liga Portugal)
+  integrations:
+    - api-football
+    - google-genai
+    - google-storage
+    - machina-ai
+    - soccer-video-consolidator
+  status: available
+  value: agent-templates/previo-social-media
+  version: 1.0.0
+
+datasets:
+
+  # Agents
+  - type: agent
+    path: agents/previo-daily.yml
+
+  - type: agent
+    path: agents/previo-match-analyst.yml
+
+  - type: agent
+    path: agents/previo-social-media.yml
+
+  # Configuration
+  - type: workflow
+    path: configs/setup-folders.yml
+
+  - type: workflow
+    path: configs/setup-leagues.yml
+
+  # Prompts — Prediction Pipeline
+  - type: prompt
+    path: prompts/news_query_generator.yml
+
+  - type: prompt
+    path: prompts/news_evidence_extractor.yml
+
+  - type: prompt
+    path: prompts/forecast_stats_analyst.yml
+
+  - type: prompt
+    path: prompts/forecast_evidence_analyst.yml
+
+  - type: prompt
+    path: prompts/forecast_matchup_analyst.yml
+
+  - type: prompt
+    path: prompts/forecast_risk_officer.yml
+
+  - type: prompt
+    path: prompts/simulation_parameterizer.yml
+
+  - type: prompt
+    path: prompts/final_pricing.yml
+
+  # Prompts — Social Media
+  - type: prompt
+    path: prompts/podcast_talking_points.yml
+
+  - type: prompt
+    path: prompts/podcast_dialogue_generator.yml
+
+  - type: prompt
+    path: prompts/twitter_thread_generator.yml
+
+  - type: prompt
+    path: prompts/extract_team_animal.yml
+
+  # Connectors — Prediction Pipeline
+  - type: connector
+    path: scripts/aggregate_features.yml
+
+  - type: connector
+    path: scripts/monte_carlo.yml
+
+  # Connectors — Social Media
+  - type: connector
+    path: scripts/video_consolidator.yml
+
+  - type: connector
+    path: scripts/send-slack.yml
+
+  - type: connector
+    path: scripts/video-retry-helpers.yml
+
+  - type: connector
+    path: scripts/match-engagement-scorer.yml
+
+  # Workflows — Prediction Pipeline
+  - type: workflow
+    path: workflows/collect-match-data.yml
+
+  - type: workflow
+    path: workflows/aggregate-match-features.yml
+
+  - type: workflow
+    path: workflows/forecast-stats.yml
+
+  - type: workflow
+    path: workflows/forecast-evidence.yml
+
+  - type: workflow
+    path: workflows/forecast-matchup.yml
+
+  - type: workflow
+    path: workflows/forecast-risk.yml
+
+  - type: workflow
+    path: workflows/forecast-simulation.yml
+
+  - type: workflow
+    path: workflows/update.yml
+
+  # Workflows — Social Media
+  - type: workflow
+    path: workflows/generate-twitter-thread.yml
+
+  - type: workflow
+    path: workflows/generate-podcast-dialogue.yml
+
+  - type: workflow
+    path: workflows/previo-daily-orchestrator.yml
+
+  - type: workflow
+    path: workflows/previo-generate-podcast-videos.yml
+
+  - type: workflow
+    path: workflows/previo-notify-slack.yml

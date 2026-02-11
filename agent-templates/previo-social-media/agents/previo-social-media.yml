@@ -13,7 +13,7 @@ agent:
   workflows:
 
     # 1. Generate the Twitter thread
-    - name: soccer-generate-twitter-thread
+    - name: previo-generate-twitter-thread
       description: Generate an engaging Twitter thread for the specified match
       inputs:
         eventCode: $.get('eventCode')
@@ -22,7 +22,7 @@ agent:
         thread_ready: $.get('workflow-status', 'skipped') == 'executed'
 
     # 2. Generate a podcast-style two-actor dialogue script
-    - name: soccer-generate-podcast-dialogue
+    - name: previo-generate-podcast-dialogue
       description: Generate a HOME vs AWAY podcast dialogue script for the specified match
       inputs:
         eventCode: $.get('eventCode')
