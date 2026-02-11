@@ -46,7 +46,7 @@ agent:
     # 4. Notify Slack when video is ready
     - name: previo-notify-slack
       description: Send Slack notification with video URL and match details
-      condition: $.get('videos_ready') == True and $.get('final_video_url') not in [None, '']
+      condition: $.get('final_video_url') not in [None, '']
       inputs:
         eventCode: $.get('eventCode')
         final_video_url: $.get('final_video_url')
