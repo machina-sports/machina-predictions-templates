@@ -60,12 +60,8 @@ workflow:
              if c.get('sport:qualifier') == 'away'),
             $.get('away_team', '')
           ) if len($.get('documents', [])) > 0 else $.get('away_team', '')
-        event_league: |
-          $.get('documents')[0].get('value', {}).get('sport:competition', {}).get('name', 'Unknown')
-          if len($.get('documents', [])) > 0 else 'Unknown'
-        event_start_date: |
-          $.get('documents')[0].get('value', {}).get('schema:startDate', '')
-          if len($.get('documents', [])) > 0 else ''
+        event_league: $.get('documents')[0].get('value', {}).get('sport:competition', {}).get('name', 'Unknown') if len($.get('documents', [])) > 0 else 'Unknown'
+        event_start_date: $.get('documents')[0].get('value', {}).get('schema:startDate', '') if len($.get('documents', [])) > 0 else ''
 
     # 3. Send main Slack message with match info + video link
     - type: connector
