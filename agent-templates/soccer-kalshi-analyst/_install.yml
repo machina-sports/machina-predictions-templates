@@ -158,6 +158,9 @@ datasets:
   - type: connector
     path: scripts/match-engagement-scorer.yml
 
+  - type: connector
+    path: scripts/send-slack.yml
+
   # Workflows
 
   - type: workflow
@@ -216,6 +219,9 @@ datasets:
 
   - type: workflow
     path: workflows/previo-generate-podcast-videos.yml
+
+  - type: workflow
+    path: workflows/previo-notify-slack.yml
 
   # Validation & Backtesting Workflows
   - type: workflow

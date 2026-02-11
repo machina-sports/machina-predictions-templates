@@ -246,6 +246,39 @@ workflow:
                   },
                   "sorters": ['_id', -1],
                   "view": "list"
+                },
+                {
+                  "name": "previo-slack-config",
+                  "title": "Previo Slack Config",
+                  "description": "Slack notification settings for Previo podcast videos.",
+                  "category": "Setup Configuration",
+                  "metadata": {
+                    "name": ["previo-slack-config"]
+                  },
+                  "sorters": ['_id', -1],
+                  "view": "list"
+                },
+                {
+                  "name": "previo-daily-execution",
+                  "title": "Previo Daily Executions",
+                  "description": "Daily execution markers for the Previo orchestrator.",
+                  "category": "Setup Configuration",
+                  "metadata": {
+                    "name": ["previo-daily-execution"]
+                  },
+                  "sorters": ['_id', -1],
+                  "view": "list"
+                },
+                {
+                  "name": "previo-match-execution",
+                  "title": "Previo Match Executions",
+                  "description": "Per-match execution markers for Previo predictions.",
+                  "category": "Setup Configuration",
+                  "metadata": {
+                    "name": ["previo-match-execution"]
+                  },
+                  "sorters": ['_id', -1],
+                  "view": "list"
                 }
               ]
             }

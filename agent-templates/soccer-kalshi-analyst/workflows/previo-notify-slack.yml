@@ -1,0 +1,103 @@
+workflow:
+  name: previo-notify-slack
+  title: Previo Notify Slack - Video Ready
+  description: |
+    Send a Slack notification when a Previo podcast video is ready.
+    Posts a main message with match info and video URL, then a thread reply with details.
+  context-variables:
+    sdk-slack-sender:
+      api_key: $TEMP_CONTEXT_VARIABLE_SLACK_BOT_TOKEN
+  inputs:
+    eventCode: $.get('eventCode')
+    final_video_url: $.get('final_video_url')
+    home_team: $.get('home_team', '')
+    away_team: $.get('away_team', '')
+    home_podcast_frame_url: $.get('home_podcast_frame_url', '')
+    away_podcast_frame_url: $.get('away_podcast_frame_url', '')
+  outputs:
+    workflow-status: $.get('slack_status', 'executed')
+  tasks:
+
+    # 1. Load Slack notification config
+    - type: document
+      name: load-slack-config
+      config:
+        action: search
+        search-limit: 1
+        sorters: [["_id", -1]]
+      inputs:
+        name: "'previo-slack-config'"
+      outputs:
+        slack_config: $.get('documents')[0].get('value', {}) if len($.get('documents', [])) > 0 else {}
+        slack_config_loaded: len($.get('documents', [])) > 0
+        slack_channel_id: $.get('documents')[0].get('value', {}).get('channel_id', '') if len($.get('documents', [])) > 0 else ''
+        slack_username: $.get('documents')[0].get('value', {}).get('username', 'Previo Bot') if len($.get('documents', [])) > 0 else 'Previo Bot'
+        slack_emoji: $.get('documents')[0].get('value', {}).get('emoji', ':soccer:') if len($.get('documents', [])) > 0 else ':soccer:'
+        slack_enabled: $.get('documents')[0].get('value', {}).get('enabled', False) if len($.get('documents', [])) > 0 else False
+
+    # 2. Load match event data for enrichment
+    - type: document
+      name: load-event-data
+      condition: $.get('slack_enabled') is True and $.get('slack_channel_id') != ''
+      config:
+        action: search
+        search-limit: 1
+      filters:
+        metadata.event_code: $.get('eventCode')
+      inputs:
+        name: "'sport:Event'"
+      outputs:
+        event_data: $.get('documents')[0].get('value', {}) if len($.get('documents', [])) > 0 else {}
+        event_home_team: |
+          next(
+            (c.get('name', '') for c in $.get('documents')[0].get('value', {}).get('sport:competitors', [])
+             if c.get('sport:qualifier') == 'home'),
+            $.get('home_team', '')
+          ) if len($.get('documents', [])) > 0 else $.get('home_team', '')
+        event_away_team: |
+          next(
+            (c.get('name', '') for c in $.get('documents')[0].get('value', {}).get('sport:competitors', [])
+             if c.get('sport:qualifier') == 'away'),
+            $.get('away_team', '')
+          ) if len($.get('documents', [])) > 0 else $.get('away_team', '')
+        event_league: |
+          $.get('documents')[0].get('value', {}).get('sport:competition', {}).get('name', 'Unknown')
+          if len($.get('documents', [])) > 0 else 'Unknown'
+        event_start_date: |
+          $.get('documents')[0].get('value', {}).get('schema:startDate', '')
+          if len($.get('documents', [])) > 0 else ''
+
+    # 3. Send main Slack message with match info + video link
+    - type: connector
+      name: notify-slack-video-ready
+      connector:
+        name: sdk-slack-sender
+        command: send_slack_message
+      continue_on_error: true
+      condition: $.get('slack_enabled') is True and $.get('slack_channel_id') != '' and $.get('final_video_url') not in [None, '']
+      inputs:
+        channel_id: $.get('slack_channel_id')
+        message: |
+          f":clapper: *{$.get('event_home_team', '')} vs {$.get('event_away_team', '')}* — Podcast Video Ready!\n\n:trophy: *League:* {$.get('event_league', 'Unknown')}\n:calendar_spiral: *Kickoff:* {$.get('event_start_date', 'TBD')}\n:movie_camera: *Video:* {$.get('final_video_url', '')}"
+        slack_emoji: $.get('slack_emoji', ':soccer:')
+        slack_username: $.get('slack_username', 'Previo Bot')
+      outputs:
+        slack_thread_ts: $.get('thread_ts')
+
+    # 4. Reply in thread with frame URLs (if available)
+    - type: connector
+      name: notify-slack-frames
+      connector:
+        name: sdk-slack-sender
+        command: send_slack_message
+      continue_on_error: true
+      condition: $.get('slack_thread_ts') is not None and ($.get('home_podcast_frame_url', '') != '' or $.get('away_podcast_frame_url', '') != '')
+      inputs:
+        channel_id: $.get('slack_channel_id')
+        thread-id: $.get('slack_thread_ts')
+        message: |
+          f":frame_with_picture: *Character Frames*\n:house: Home: {$.get('home_podcast_frame_url', 'N/A')}\n:airplane: Away: {$.get('away_podcast_frame_url', 'N/A')}"
+        slack_emoji: $.get('slack_emoji', ':soccer:')
+        slack_username: $.get('slack_username', 'Previo Bot')
+      outputs:
+        slack_status: "'executed'"
