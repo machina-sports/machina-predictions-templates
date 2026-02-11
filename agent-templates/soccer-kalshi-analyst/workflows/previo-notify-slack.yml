@@ -14,6 +14,7 @@ workflow:
     away_team: $.get('away_team', '')
     home_podcast_frame_url: $.get('home_podcast_frame_url', '')
     away_podcast_frame_url: $.get('away_podcast_frame_url', '')
+    video_caption: $.get('video_caption', '')
   outputs:
     workflow-status: $.get('slack_status', 'executed')
   tasks:
@@ -93,6 +94,22 @@ workflow:
         thread-id: $.get('slack_thread_ts')
         message: |
           f":frame_with_picture: *Character Frames*\n:house: Home: {$.get('home_podcast_frame_url', 'N/A')}\n:airplane: Away: {$.get('away_podcast_frame_url', 'N/A')}"
+        slack_emoji: $.get('slack_emoji', ':soccer:')
+        slack_username: $.get('slack_username', 'Previo Bot')
+
+    # 5. Reply in thread with video caption for social media
+    - type: connector
+      name: notify-slack-caption
+      connector:
+        name: sdk-slack-sender
+        command: send_slack_message
+      continue_on_error: true
+      condition: $.get('slack_thread_ts') is not None and $.get('video_caption', '') != ''
+      inputs:
+        channel_id: $.get('slack_channel_id')
+        thread-id: $.get('slack_thread_ts')
+        message: |
+          f":memo: *Video Caption (copy-paste ready)*\n\n{$.get('video_caption', '')}"
         slack_emoji: $.get('slack_emoji', ':soccer:')
         slack_username: $.get('slack_username', 'Previo Bot')
       outputs:

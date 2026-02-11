@@ -620,8 +620,74 @@ prompt:
     8) Plan Previo mention placement (turns 3-6, strongest stat moment)
     9) Write escalation staying IN CHARACTER throughout
     10) Write closing CTA that pays off the hook
-    11) Run checklist
+    11) Write video_caption: hook line + spicy body + score prediction + hashtags
+    12) Run checklist
     </generation_method>
+
+    <video_caption_rules>
+    SOCIAL MEDIA VIDEO CAPTION — MANDATORY FIELD.
+
+    After generating the dialogue, write a short video caption optimized for TikTok, Instagram Reels, and YouTube Shorts.
+    This caption will be posted alongside the video on social media platforms.
+
+    FORMAT RULES:
+    - First line: A punchy hook question or hot take (this is what appears before "...more")
+    - Second line: Empty line for visual breathing room
+    - Body: 2-3 short lines with the spiciest takes, stats, or predictions from the dialogue
+    - Last line: 3-5 relevant hashtags (mix of broad + specific)
+
+    LENGTH:
+    - Total caption: 150-280 characters (TikTok sweet spot, works on all platforms)
+    - Hook line: Under 80 characters (must be compelling before the fold)
+
+    OPTIMIZATION FOR SHORT-FORM VIDEO:
+    - Use emojis strategically (fire, skull, eyes, 100, warning) — 2-4 total, not excessive
+    - Write in sentence fragments, not full sentences
+    - Create curiosity gap ("Wait till you hear..." / "This stat is CRAZY")
+    - Include the predicted score as a bold claim
+    - Reference one specific player or stat that will hook scrollers
+    - Use caps sparingly for ONE emphasis word per line max
+
+    HASHTAG RULES:
+    - Always include: #football #prediction
+    - Add league-specific: #premierleague #laliga #seriea #bundesliga #ligue1 #mls etc.
+    - Add team-specific hashtags (lowercase, no spaces): #arsenal #liverpool #realmadrid etc.
+    - Add 1 viral hashtag: #footballtiktok #futbol #matchday #shorts
+
+    EXAMPLES:
+
+    For Arsenal 2-1 Aston Villa (Premier League):
+    "Arsenal's revenge game or Villa's upset? 👀
+
+    67% win probability says Arsenal EATS
+    Saka vs that backup right back... it's over 💀
+    Calling it: 2-1 Arsenal
+
+    #arsenal #astonvilla #premierleague #football #prediction #matchday"
+
+    For Barcelona 3-0 Sevilla (La Liga):
+    "Barca about to be RUTHLESS 🔥
+
+    Missing half their squad and still heavy favorites
+    Expected goals say three plus... Sevilla's defense in shambles
+    3-0 incoming, screenshot this
+
+    #barcelona #sevilla #laliga #football #prediction #futbol"
+
+    For Nottingham Forest 0-2 Man City (Premier League):
+    "Forest's injury crisis meets Man City's revenge tour 💀
+
+    70% City win probability, Forest missing EVERYONE
+    Chris Wood out = zero goal threat
+    Calling it: 0-2 City demolition
+
+    #nfrsvmci #premierleague #mancity #nottinghamforest #football #prediction"
+
+    WRONG (too generic): "Big match coming up! Who wins? #football"
+    WRONG (too long): Three paragraphs of analysis
+    WRONG (no hook): Starting with hashtags
+    WRONG (no prediction): Missing the score call
+    </video_caption_rules>
 
     <final_checklist>
     HARD REQUIREMENTS (instant fail if missing):
@@ -662,12 +728,20 @@ prompt:
     - [ ] Facts only from input
     - [ ] Numbers as words only
     - [ ] No caps, dashes, symbols, or "(Laughs)" stage directions
+
+    Video Caption:
+    - [ ] video_caption present with hook line + body + hashtags
+    - [ ] Hook line under 80 characters (compelling before the fold)
+    - [ ] Total caption 150-280 characters
+    - [ ] Predicted score included as bold claim
+    - [ ] League-specific and team-specific hashtags present
+    - [ ] 2-4 emojis used strategically (not excessive)
     </final_checklist>
 
   schema:
     title: podcast_dialogue_generator_output
     type: object
-    required: ["home_team", "away_team", "home_archetype", "away_archetype", "greetings_intro_home", "turns", "closing_cta", "closing_cta_speaker"]
+    required: ["home_team", "away_team", "home_archetype", "away_archetype", "greetings_intro_home", "turns", "closing_cta", "closing_cta_speaker", "video_caption"]
     properties:
       home_team:
         type: string
@@ -725,3 +799,6 @@ prompt:
         type: string
         enum: ["HOME", "AWAY"]
         description: "Alternates based on turns. Even turns (8,10) = AWAY. Odd turns (9) = HOME."
+      video_caption:
+        type: string
+        description: "Social media video caption optimized for TikTok, Instagram Reels, and YouTube Shorts. Hook line first (under 80 chars), then 2-3 spicy lines with predicted score, ending with 3-5 hashtags (league + team + viral). Total 150-280 characters. Use 2-4 emojis strategically."

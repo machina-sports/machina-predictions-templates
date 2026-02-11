@@ -29,6 +29,7 @@ agent:
       outputs:
         podcast_script_document_id: $.get('podcast_script_document_id')
         podcast_script_ready: $.get('workflow-status', 'skipped') == 'executed'
+        video_caption: $.get('video_caption', '')
 
     # 3. Generate podcast videos with retry logic
     - name: previo-generate-podcast-videos
@@ -52,3 +53,4 @@ agent:
         final_video_url: $.get('final_video_url')
         home_podcast_frame_url: $.get('home_podcast_frame_url', '')
         away_podcast_frame_url: $.get('away_podcast_frame_url', '')
+        video_caption: $.get('video_caption', '')
