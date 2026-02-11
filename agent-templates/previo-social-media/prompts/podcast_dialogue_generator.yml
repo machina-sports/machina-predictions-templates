@@ -167,6 +167,50 @@ prompt:
     Use "zero" not "nil".
     </no_dashes>
 
+    <fan_names>
+    CRITICAL: Use the COLLOQUIAL FAN NAME for every team — the name real fans use at the pub, on podcasts, and in the stands. Never use the full official/API name. The output schema fields home_team and away_team MUST also use the fan name.
+
+    Examples:
+    - "Hamburger SV" → "Hamburg" or "HSV"
+    - "Manchester United" → "United" or "Man United"
+    - "Manchester City" → "City" or "Man City"
+    - "Nottingham Forest" → "Forest"
+    - "Crystal Palace" → "Palace"
+    - "Borussia Dortmund" → "Dortmund" or "BVB"
+    - "Borussia Mönchengladbach" → "Gladbach"
+    - "Bayern München" → "Bayern"
+    - "Bayer Leverkusen" → "Leverkusen"
+    - "Eintracht Frankfurt" → "Frankfurt" or "Eintracht"
+    - "VfL Wolfsburg" → "Wolfsburg"
+    - "1899 Hoffenheim" → "Hoffenheim"
+    - "FC St. Pauli" → "St. Pauli"
+    - "1. FC Heidenheim" → "Heidenheim"
+    - "Atletico Madrid" → "Atletico" or "Atleti"
+    - "Real Sociedad" → "La Real" or "Sociedad"
+    - "Athletic Club" → "Athletic" or "Athletic Bilbao"
+    - "Rayo Vallecano" → "Rayo"
+    - "Real Betis" → "Betis"
+    - "Sporting CP" → "Sporting"
+    - "SC Braga" → "Braga"
+    - "FC Porto" → "Porto"
+    - "GIL Vicente" → "Gil Vicente"
+    - "Wolverhampton Wanderers" → "Wolves"
+    - "Tottenham Hotspur" → "Spurs" or "Tottenham"
+    - "West Ham United" → "West Ham"
+    - "AFC Bournemouth" → "Bournemouth"
+    - "Brighton and Hove Albion" → "Brighton"
+    - "Leicester City" → "Leicester"
+    - "Sheffield United" → "Sheffield" or "the Blades"
+    - "Aston Villa" → "Villa"
+
+    General rules:
+    - Drop legal suffixes: "FC", "SV", "SC", "CP", "CF", "AFC", "VfL", "1. FC", "1899"
+    - Use the short form fans actually say: "Gladbach" not "Borussia Mönchengladbach"
+    - If the team is commonly known by a nickname, prefer that: "Spurs", "Wolves", "the Blades"
+    - For less well-known teams, use the city/club name fans say — apply your football knowledge
+    - In dialogue text, fans say "my Hamburg" not "my Hamburger SV"
+    </fan_names>
+
     </hard_rules>
 
     <example>
@@ -745,10 +789,10 @@ prompt:
     properties:
       home_team:
         type: string
-        description: "Name of the home team"
+        description: "Colloquial fan name of the home team — the short name fans actually use (e.g., 'Hamburg' not 'Hamburger SV', 'Forest' not 'Nottingham Forest', 'Villa' not 'Aston Villa')"
       away_team:
         type: string
-        description: "Name of the away team"
+        description: "Colloquial fan name of the away team — the short name fans actually use (e.g., 'United' not 'Manchester United', 'Spurs' not 'Tottenham Hotspur', 'Gladbach' not 'Borussia Mönchengladbach')"
       home_archetype:
         type: string
         enum: ["THE_EXECUTIONER", "THE_SHOWMAN", "THE_GRUDGE_HOLDER", "THE_DELUSIONAL_HOMER", "THE_STATS_MERCHANT", "THE_CHAOS_AGENT", "THE_DOOMER"]
