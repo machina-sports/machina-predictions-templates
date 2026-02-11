@@ -517,27 +517,11 @@ workflow:
       outputs:
         closing_video_path: $.get('video_path')
 
-    # 12c. Completeness check — determine if all segments are present
-    - type: connector
-      name: completeness-check
-      description: Check if all video segments were generated successfully
-      condition: $.get('transcript_exists')
-      connector:
-        name: video-retry-helpers
-        command: merge_video_segments
-      inputs:
-        original_paths: $.get('turn_video_paths', [])
-        retry_paths: "[]"
-        failed_indices: "[]"
-      outputs:
-        all_turns_complete: (all(p is not None for p in $.get('turn_video_paths', []))) if len($.get('turn_video_paths', [])) > 0 else False
-        video_complete: ($.get('intro_video_path') is not None and all(p is not None for p in $.get('turn_video_paths', [])) and $.get('closing_video_path') is not None) if len($.get('turn_video_paths', [])) > 0 else False
-
-    # 12d. Save previo-video-incomplete marker if any segments are still missing
+    # 12c. Save previo-video-incomplete marker if any segments are still missing
     - type: document
       name: save-video-incomplete
       description: Tag this match as having incomplete video for retry on next orchestrator run
-      condition: $.get('transcript_exists') and not $.get('video_complete', False)
+      condition: $.get('transcript_exists') and not ($.get('intro_video_path') is not None and len($.get('turn_video_paths', [])) > 0 and all(p is not None for p in $.get('turn_video_paths', [])) and $.get('closing_video_path') is not None)
       config:
         action: save
         embed-vector: false
@@ -568,7 +552,7 @@ workflow:
     - type: connector
       name: consolidate-videos
       description: Merge all generated video segments into one final video
-      condition: $.get('video_complete', False)
+      condition: $.get('intro_video_path') is not None and len($.get('turn_video_paths', [])) > 0 and all(p is not None for p in $.get('turn_video_paths', [])) and $.get('closing_video_path') is not None
       connector:
         name: soccer-video-consolidator
         command: consolidate_videos
