@@ -159,8 +159,9 @@ def score_matches(request_data):
                     return True
             return False
 
-        # Score all matches
+        # Score all matches (deduplicate by event_code)
         scored = []
+        seen_event_codes = set()
         for fixture in fixtures:
             value = fixture.get('value', fixture) if isinstance(fixture, dict) else {}
             if not isinstance(value, dict):
@@ -168,7 +169,22 @@ def score_matches(request_data):
             metadata = fixture.get('metadata', {}) if isinstance(fixture, dict) else {}
             event_code = metadata.get('event_code', value.get('event_code', ''))
 
+            # Deduplicate
+            if event_code and event_code in seen_event_codes:
+                continue
+            if event_code:
+                seen_event_codes.add(event_code)
+
+            # Extract league_id from metadata.league URN or sport:competition.@id
             league_id = str(value.get('league_id', value.get('sport:league_id', '')))
+            if not league_id:
+                league_urn = metadata.get('league', '')
+                if not league_urn:
+                    comp = value.get('sport:competition', {})
+                    if isinstance(comp, dict):
+                        league_urn = comp.get('@id', '')
+                if isinstance(league_urn, str) and ':league:' in league_urn:
+                    league_id = league_urn.split(':league:')[-1]
             league_name = value.get('league_name', value.get('sport:league_name', league_names.get(league_id, 'Unknown')))
 
             competitors = value.get('sport:competitors', [])
