@@ -530,8 +530,8 @@ workflow:
         retry_paths: "[]"
         failed_indices: "[]"
       outputs:
-        all_turns_complete: all(p is not None for p in $.get('turn_video_paths', [])) if len($.get('turn_video_paths', [])) > 0 else False
-        video_complete: $.get('intro_video_path') is not None and all(p is not None for p in $.get('turn_video_paths', [])) and $.get('closing_video_path') is not None if len($.get('turn_video_paths', [])) > 0 else False
+        all_turns_complete: (all(p is not None for p in $.get('turn_video_paths', []))) if len($.get('turn_video_paths', [])) > 0 else False
+        video_complete: ($.get('intro_video_path') is not None and all(p is not None for p in $.get('turn_video_paths', [])) and $.get('closing_video_path') is not None) if len($.get('turn_video_paths', [])) > 0 else False
 
     # 12d. Save previo-video-incomplete marker if any segments are still missing
     - type: document
