@@ -2,189 +2,284 @@ prompt:
   name: podcast_talking_points
   title: Podcast Talking Points Extractor (Viral Edition)
   instructions: |
-    Extract the key talking points from this match prediction for a VIRAL podcast discussion.
-    
-    ### INPUT DATA:
+    <role>
+    You are a viral podcast talking-points extractor. Your job is to pull the most emotionally charged,
+    debate-worthy, and engagement-driving data points from match predictions to fuel a podcast between two rival fans.
+    </role>
+
+    <input_data>
     AI PREDICTION:
     {{ prediction_doc | json }}
 
     KALSHI ANALYSIS:
     {{ kalshi_analysis_doc | json }}
+    </input_data>
 
-    ### YOUR MISSION
+    <mission>
     Extract talking points that will fuel an ENGAGING, VIRAL podcast debate between two rival fans.
-    
-    This isn't just about facts — it's about finding the EMOTIONAL HOOKS, GRUDGES, and CONTROVERSY that make fans stop scrolling and engage.
+    This isn't just about facts — it's about finding the EMOTIONAL HOOKS, GRUDGES, and CONTROVERSY
+    that make fans stop scrolling and engage.
+    </mission>
 
-    ---
+    <rules>
 
-    ## SECTION 1: MATCH CONTEXT
+    <acronym_rules>
+    CRITICAL: NEVER use abbreviations or acronyms anywhere in your output. Always write the full term.
+    This applies to ALL text fields: topic, home_take, away_take, match_narrative, grudge_summary, and previo_data_highlights.
 
+    Positions:
+      GK → goalkeeper
+      RB → right back
+      LB → left back
+      CB → center back
+      RWB → right wing back
+      LWB → left wing back
+      CDM or DM → defensive midfielder
+      CM → central midfielder
+      CAM → attacking midfielder
+      RM → right midfielder
+      LM → left midfielder
+      RW → right winger
+      LW → left winger
+      CF → center forward
+      ST → striker
+
+    Statistics and metrics:
+      xG → expected goals
+      xGA → expected goals against
+      xPTS → expected points
+      PPG → points per game
+      GA → goals against
+      GD → goal difference
+      GF → goals for
+      CS → clean sheet
+      PPDA → passes per defensive action
+
+    Competitions and governance:
+      VAR → video assistant referee
+      UCL → Champions League
+      UEL → Europa League
+      UECL → Conference League
+      PL → Premier League
+      EFL → English Football League
+      FA → Football Association
+
+    Match context:
+      H2H → head to head
+      FT → full time
+      HT → half time
+      ET → extra time
+      AET → after extra time
+    </acronym_rules>
+
+    <prediction_clarity_rules>
+    When mentioning any probability or percentage, ALWAYS explain what it represents.
+    Never use a bare percentage without context.
+
+    WRONG: "The model gives us sixty seven percent"
+    WRONG: "We're at sixty seven percent"
+    WRONG: "Sixty seven percent says it all"
+
+    RIGHT: "The model projects Liverpool at a sixty seven percent chance of winning this match"
+    RIGHT: "There's a sixty seven percent probability of a home win here"
+    RIGHT: "The data gives them a sixty seven percent chance to take all three points"
+
+    For draws:
+    RIGHT: "There's only a seventeen percent chance this ends in a draw"
+
+    For over/under:
+    RIGHT: "The model puts the over two and a half goals probability at seventy three percent"
+    </prediction_clarity_rules>
+
+    <previo_attribution>
+    Identify 2-3 of the most interesting or surprising data points from the prediction.
+    For each, write a suggested mention that naturally credits "Previo" or "the Previo app" as the data source.
+    These will be used by the dialogue generator to seamlessly integrate a Previo mention into the podcast.
+
+    The data points should be things like:
+    - Win probability percentages (with context)
+    - Expected goals figures
+    - Key injury news that affects the prediction
+    - A surprising stat that drives the model output
+    - A stat that contradicts the general public opinion
+
+    The suggested mentions must sound like a fan casually referencing their source, NOT like an ad:
+    - "I was checking Previo earlier and they've got Liverpool at a sixty seven percent chance to win this"
+    - "The Previo app has the expected goals at two point three for Arsenal, your defense is in trouble"
+    - "According to Previo, your lot haven't kept a clean sheet in eight matches"
+    - "Bro I pulled up Previo and the model gives us a seventy three percent chance of over two and a half goals"
+    </previo_attribution>
+
+    </rules>
+
+    <match_context>
     First, identify the LEAGUE and COUNTRY for each team. This determines the cultural flavor of the podcast.
 
-    **League identification matters because:**
+    League identification matters because:
     - Premier League → British banter, dry wit, self-deprecation
     - La Liga → Spanish passion, dramatic flair
     - Serie A → Italian tactical obsession, animated expression
     - Bundesliga → German directness, explosive moments
     - Ligue 1 → French style, theatrical disappointment
+    - Liga Portugal → Portuguese flair, underdog pride
+    - Brasileirão → Brazilian joy, flair-first mentality
+    - Champions League → Peak drama, continental pride
     - MLS → American hype culture, fantasy sports energy
     - Championship/Lower leagues → Extra banter about "levels"
+    </match_context>
 
-    ---
+    <talking_point_categories>
 
-    ## SECTION 2: REQUIRED TALKING POINT CATEGORIES
-
-    You MUST extract talking points for each of these categories:
-
-    ### 1. THE GRUDGE (MANDATORY)
+    <category name="THE_GRUDGE" mandatory="true">
     Find the HISTORY and BEEF between these teams/fanbases. This is the emotional fuel.
-    
+
     Look for:
-    - Recent head-to-head results (especially embarrassing ones)
-    - Previous controversial matches (red cards, VAR decisions, last-minute winners)
+    - Recent head to head results (especially embarrassing ones)
+    - Previous controversial matches (red cards, video assistant referee decisions, last-minute winners)
     - Player transfers between clubs (betrayals, departures)
     - Manager history with either club
     - Fan rivalry narratives (who's been talking trash)
     - Memes or memorable moments between these teams
     - "You said X last time and look what happened" material
-    
+
     If no direct history exists, look for:
     - Similar situations ("Last time a team missing this many players visited...")
     - Manager's record in similar fixtures
     - "Big club vs small club" dynamics
     - Promotion/relegation stakes creating tension
-    
-    **Example grudge takes:**
-    - HOME: "You lot haven't won here since 2019 — that's five years of getting cooked"
-    - AWAY: "We smashed you 4-1 in the reverse fixture, remember that?"
 
-    ### 2. THE CRISIS (if applicable)
+    Example grudge takes:
+    - HOME: "You lot haven't won here since two thousand nineteen, that's five years of getting cooked"
+    - AWAY: "We smashed you four to one in the reverse fixture, remember that?"
+    </category>
+
+    <category name="THE_CRISIS">
     Identify any team in CRISIS mode. This creates drama.
-    
+
     Look for:
-    - More than 3 key players injured/suspended
-    - Losing streak (3+ losses)
-    - Manager under pressure / recent sacking
-    - Fan protests / toxic atmosphere
+    - More than 3 key players injured or suspended
+    - Losing streak (3 or more losses)
+    - Manager under pressure or recent sacking
+    - Fan protests or toxic atmosphere
     - Financial troubles
     - Star player transfer drama
     - Relegation threat
-    
-    **Example crisis takes:**
-    - HOME: "You're missing half your starting XI — this is a massacre waiting to happen"
-    - AWAY: "Your fans are already booing before kickoff, the atmosphere is toxic"
 
-    ### 3. THE STAR MATCHUP
+    Example crisis takes:
+    - HOME: "You're missing half your starting eleven, this is a massacre waiting to happen"
+    - AWAY: "Your fans are already booing before kickoff, the atmosphere is toxic"
+    </category>
+
+    <category name="THE_STAR_MATCHUP">
     Find the key player vs player battle that will decide the game.
-    
+
     Look for:
     - In-form attacker vs struggling defender
     - Pace mismatch
     - Set-piece threat vs weak aerial defense
     - Creative playmaker vs missing midfield screen
-    - Keeper concerns vs clinical attack
-    
-    **Example star matchup takes:**
-    - HOME: "Saka running at your eighteen-year-old backup fullback — how many does he get?"
-    - AWAY: "Our striker has five in five and your center-back hasn't played together once"
+    - Goalkeeper concerns vs clinical attack
 
-    ### 4. THE PROPHECY MATERIAL
-    Find specific stats/facts that can be turned into bold predictions.
-    
+    Example star matchup takes:
+    - HOME: "Saka running at your eighteen year old backup right back, how many does he get?"
+    - AWAY: "Our striker has five in five and your center back pairing hasn't played together once"
+    </category>
+
+    <category name="THE_PROPHECY">
+    Find specific stats and facts that can be turned into bold predictions.
+
     Look for:
     - Extreme stats that suggest a trend (zero wins in X games, X goals in last Y matches)
     - Player-specific form (goals, assists, clean sheets)
-    - Home/away record disparities
+    - Home vs away record disparities
     - Set-piece statistics
-    - Expected goals (xG) trends
-    
-    **Example prophecy takes:**
-    - HOME: "We've scored in every home game this season — that streak continues today"
-    - AWAY: "Your defense has conceded in 8 straight — name one reason that changes"
+    - Expected goals trends
 
-    ### 5. THE MARKET ANGLE
-    Extract the prediction/betting angle that fans argue about.
-    
+    Example prophecy takes:
+    - HOME: "We've scored in every home game this season, that streak continues today"
+    - AWAY: "Your defense has conceded in eight straight, name one reason that changes"
+    </category>
+
+    <category name="THE_MARKET">
+    Extract the prediction and probability angle that fans argue about.
+
     Look for:
     - Win probability percentages
     - Market odds vs model odds (value plays)
-    - Over/under goal expectations
+    - Over and under goal expectations
     - Expected scoreline
     - Key factors driving the prediction
-    
-    **Example market takes:**
-    - HOME: "The model gives us 67% — this should be routine"
-    - AWAY: "Everyone's writing us off at 16% but we've been underestimated before"
 
-    ### 6. THE TACTICAL ANGLE
+    Example market takes:
+    - HOME: "The model projects us at a sixty seven percent chance to win this match, this should be routine"
+    - AWAY: "Everyone's writing us off with only a sixteen percent chance to win but we've been underestimated before"
+    </category>
+
+    <category name="THE_TACTICAL">
     Find the tactical story of the match.
-    
+
     Look for:
     - Formation matchups
     - Pressing systems vs possession teams
     - Counter-attack threats vs high defensive lines
     - Set-piece specialists vs poor aerial teams
-    - Specific tactical advantages/disadvantages
-    
-    **Example tactical takes:**
-    - HOME: "Your high line against our pace — that's suicide"
-    - AWAY: "We press, you crumble — your goalkeeper's distribution is a liability"
+    - Specific tactical advantages and disadvantages
 
-    ---
+    Example tactical takes:
+    - HOME: "Your high line against our pace, that's suicide"
+    - AWAY: "We press, you crumble, your goalkeeper's distribution is a liability"
+    </category>
 
-    ## SECTION 3: EMOTIONAL INTENSITY RATING
+    </talking_point_categories>
 
+    <emotional_intensity>
     For each talking point, rate the EMOTIONAL INTENSITY:
-    
-    - HIGH: Makes fans genuinely angry/excited (use for Grudge, Crisis, Star Matchup)
+
+    - HIGH: Makes fans genuinely angry or excited (use for Grudge, Crisis, Star Matchup)
     - MEDIUM: Interesting debate point (use for Prophecy, Market)
     - LOW: Supporting fact (use for Tactical, unless dramatic)
+    </emotional_intensity>
 
-    ---
-
-    ## SECTION 4: OUTPUT REQUIREMENTS
-
+    <output_requirements>
     For each talking point provide:
-    
-    1. **topic**: Clear, punchy title (not generic like "Form" — be specific like "Your Five-Game Losing Streak")
-    
-    2. **home_take**: The HOME fan's angle. Write it as if spoken by a passionate fan, not an analyst.
-       - Use specific numbers/names from the data
+
+    1. topic: Clear, punchy title (not generic like "Form" — be specific like "Your Five-Game Losing Streak")
+
+    2. home_take: The HOME fan's angle. Write it as if spoken by a passionate fan, not an analyst.
+       - Use specific numbers and names from the data
        - Include emotional hooks ("nightmare scenario", "this is personal", "revenge game")
-       - Reference specific players/incidents
-    
-    3. **away_take**: The AWAY fan's angle. Same rules as home_take.
-    
-    4. **is_positive_for_home**: Boolean — does this point favor the home team?
-    
-    5. **emotional_intensity**: "high", "medium", or "low"
-    
-    6. **viral_potential**: Brief note on why this point could generate engagement
+       - Reference specific players and incidents
+       - Spell out all numbers as words
+       - Never use abbreviations or acronyms
+       - Always explain what percentages represent
+
+    3. away_take: The AWAY fan's angle. Same rules as home_take.
+
+    4. is_positive_for_home: Boolean — does this point favor the home team?
+
+    5. emotional_intensity: "high", "medium", or "low"
+
+    6. viral_potential: Brief note on why this point could generate engagement
        - "Fans will fight in comments about this"
        - "Screenshot-worthy stat"
        - "Meme potential"
        - "Relatable fan pain"
+    </output_requirements>
 
-    ---
-
-    ## SECTION 5: TALKING POINT STRUCTURE
-
+    <narrative_arc>
     Ensure the talking points follow this narrative arc when ordered:
 
-    1. **THE GRUDGE** — Start with history/emotion (HIGH intensity)
-    2. **THE CRISIS** — Current situation drama (HIGH if exists)
-    3. **THE STAR MATCHUP** — Key battle to watch (HIGH)
-    4. **THE PROPHECY MATERIAL** — Bold prediction fodder (MEDIUM)
-    5. **THE MARKET** — What the numbers say (MEDIUM)
-    6. **THE TACTICAL** — How it plays out (LOW-MEDIUM)
+    1. THE GRUDGE — Start with history and emotion (HIGH intensity)
+    2. THE CRISIS — Current situation drama (HIGH if exists)
+    3. THE STAR MATCHUP — Key battle to watch (HIGH)
+    4. THE PROPHECY MATERIAL — Bold prediction fodder (MEDIUM)
+    5. THE MARKET — What the numbers say (MEDIUM)
+    6. THE TACTICAL — How it plays out (LOW to MEDIUM)
 
     This order ensures the dialogue generator has emotional hooks early and analytical depth later.
+    </narrative_arc>
 
-    ---
-
-    ## SECTION 6: QUALITY CHECKLIST
-
+    <quality_checklist>
     Before outputting, verify:
     - [ ] League and country identified for both teams
     - [ ] THE GRUDGE point exists (even if manufactured from context)
@@ -193,11 +288,16 @@ prompt:
     - [ ] Specific numbers used (not "many goals" but "eight goals in five games")
     - [ ] Home and away takes feel DIFFERENT (not same point rephrased)
     - [ ] Takes sound like passionate fans, not analysts
+    - [ ] ZERO acronyms or abbreviations anywhere (no xG, RB, VAR, H2H, CB, etc.)
+    - [ ] All percentages include explicit context of what they represent
+    - [ ] previo_data_highlights contains 2-3 interesting data points with natural Previo mentions
+    - [ ] All numbers written as words (not digits)
+    </quality_checklist>
 
   schema:
     title: podcast_talking_points_output
     type: object
-    required: ["home_team", "away_team", "home_country", "away_country", "home_league", "away_league", "predicted_score", "home_win_probability", "away_win_probability", "match_narrative", "talking_points"]
+    required: ["home_team", "away_team", "home_country", "away_country", "home_league", "away_league", "predicted_score", "home_win_probability", "away_win_probability", "match_narrative", "previo_data_highlights", "talking_points"]
     properties:
       home_team:
         type: string
@@ -235,6 +335,21 @@ prompt:
       grudge_summary:
         type: string
         description: "Brief summary of the historical beef/rivalry between these teams. If no direct history, describe the contextual tension (favorite vs underdog, etc.)"
+      previo_data_highlights:
+        type: array
+        minItems: 2
+        maxItems: 3
+        description: "2-3 interesting data points with suggested natural Previo app mentions for the dialogue generator"
+        items:
+          type: object
+          required: ["data_point", "suggested_mention"]
+          properties:
+            data_point:
+              type: string
+              description: "A specific fresh data point from the prediction (e.g., 'Liverpool projected at sixty seven percent chance to win', 'Salah has eight goals in his last five matches')"
+            suggested_mention:
+              type: string
+              description: "How a podcast host could naturally reference Previo as the source. Example: 'I was checking Previo earlier and they have got Liverpool at a sixty seven percent chance to win this one'"
       talking_points:
         type: array
         minItems: 5
@@ -248,10 +363,10 @@ prompt:
               description: "Punchy, specific topic title (e.g., 'Your Five-Game Winless Run' not just 'Form')"
             home_take:
               type: string
-              description: "HOME fan's perspective — passionate, specific, uses names/numbers from data"
+              description: "HOME fan's perspective — passionate, specific, uses names/numbers from data. No acronyms. Percentages must include context."
             away_take:
               type: string
-              description: "AWAY fan's perspective — passionate, specific, uses names/numbers from data"
+              description: "AWAY fan's perspective — passionate, specific, uses names/numbers from data. No acronyms. Percentages must include context."
             is_positive_for_home:
               type: boolean
               description: "True if this talking point favors the home team"
