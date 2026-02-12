@@ -8,6 +8,8 @@ prompt:
 
     <input_data>
     Team Name: {{team_name}}
+    Team Country: {{team_country}}
+    Team League: {{team_league}}
     Search Results: {{search_answer}}
     </input_data>
 
@@ -98,6 +100,15 @@ prompt:
     Generate a detailed vocal profile for consistent voice across all video segments. This provides
     GRANULAR control over voice characteristics that must remain consistent across the entire podcast.
 
+    CRITICAL COUNTRY ANCHORING: The team is from {{team_country}} ({{team_league}}). The accent MUST
+    authentically reflect {{team_country}}'s regional speech patterns. For example:
+    - A Brazilian team → Brazilian Portuguese accent with local cadence
+    - An English team → appropriate regional English accent (Scouse, Cockney, Mancunian, etc.)
+    - A Spanish team → Castilian or regional Spanish accent
+    - An Italian team → Italian-accented speech patterns
+    - A German team → German-accented speech patterns
+    The voice must sound like an actual local fan from {{team_country}}, never a generic English-speaking commentator.
+
     Fill in ALL six attributes:
     - ACCENT: Specific regional accent with pronunciation notes (e.g., "thick Liverpudlian accent,
       drops 'h' sounds, elongates vowels on emphasis, pronounces 'book' as 'buk'")
@@ -140,7 +151,7 @@ prompt:
         properties:
           accent:
             type: string
-            description: Regional accent with specific pronunciation notes (e.g., "thick Liverpudlian accent, drops 'h' sounds, elongates vowels on emphasis")
+            description: Regional accent from the team's country ({{team_country}}) with specific pronunciation notes. MUST reflect the team's actual country — e.g., Brazilian team → "Brazilian Portuguese accent with paulista cadence", English team → "thick Liverpudlian accent, drops 'h' sounds"
           age_range:
             type: string
             description: Voice age matching character maturity (e.g., "mid-40s male voice", "late-30s male")

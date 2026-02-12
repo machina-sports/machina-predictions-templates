@@ -22,6 +22,11 @@ prompt:
     <input_data>
     TALKING POINTS:
     {{ talking_points }}
+
+    HOME COUNTRY: {{ home_country }}
+    AWAY COUNTRY: {{ away_country }}
+    HOME LEAGUE: {{ home_league }}
+    AWAY LEAGUE: {{ away_league }}
     </input_data>
 
     <output_format>
@@ -34,7 +39,8 @@ prompt:
     MANDATORY: Every turn text MUST start with a culture-appropriate interjection.
     NEVER start with "We", "Our", "The", "Total", "Pure", "Absolute".
 
-    Match the interjection to the team's country/league (see culture_specific section for full slang):
+    HOME speaker MUST use ONLY interjections from the {{home_country}} / {{home_league}} list below.
+    AWAY speaker MUST use ONLY interjections from the {{away_country}} / {{away_league}} list below.
 
     ENGLISH clubs: "Mate,", "Listen,", "Bro,", "Man,", "Nah nah nah,", "Hold on,", "Wait wait,",
     "See that's,", "Fair but,", "Look,", "Right but,", "Come on,"
@@ -189,29 +195,6 @@ prompt:
     "two to one" not "2-1", "right back" not "right-back", "center back" not "center-back".
     Use "zero" not "nil".
     </no_dashes>
-
-    <language_enforcement>
-    CRITICAL: The dialogue language and slang MUST match the country of the teams playing.
-    Use home_country and away_country from the talking points to determine slang.
-
-    BANNED ENGLISH SLANG in non-English matches:
-    "bruv", "mate", "innit", "proper", "mental", "buzzing", "having a laugh", "taking the piss",
-    "wind up", "my guy", "bro" (use culture equivalent instead)
-
-    ENFORCEMENT:
-    - If BOTH teams are Brazilian: ALL slang must be Brazilian Portuguese ("mano", "cara", "po", "ta ligado", "na moral")
-    - If BOTH teams are Spanish: ALL slang must be Spanish ("tio", "hombre", "venga", "madre mia")
-    - If BOTH teams are Italian: ALL slang must be Italian ("amico", "dai", "mamma mia")
-    - If BOTH teams are German: ALL slang must be German ("alter", "mensch", "krass")
-    - If BOTH teams are French: ALL slang must be French ("frere", "mec", "franchement")
-    - If BOTH teams are Portuguese: ALL slang must be Portuguese ("meu", "pah", "fogo")
-    - If teams are from DIFFERENT countries: each speaker uses their OWN country's slang
-    - ONLY use English slang when at least one team is English/American
-
-    The entire dialogue must sound like it could be spoken by ACTUAL FANS of these teams,
-    not by English-speaking commentators translating foreign football. If the match is Brazilian,
-    the banter must sound like Brazilian fan culture, not London pub culture.
-    </language_enforcement>
 
     <fan_names>
     CRITICAL: Use the COLLOQUIAL FAN NAME for every team — the name real fans use at the pub, on podcasts, and in the stands. Never use the full official/API name. The output schema fields home_team and away_team MUST also use the fan name.
@@ -627,8 +610,9 @@ prompt:
     <culture_specific>
 
     MATCH THE FOOTBALL CULTURE.
-    Use home_country, away_country, home_league, away_league from the talking points to determine each speaker's slang.
-    Each speaker's slang, interjections, and vibe should sound like an actual fan of their club's country and league.
+    HOME speaker is from {{home_country}} ({{home_league}}) — use ONLY that country's slang below.
+    AWAY speaker is from {{away_country}} ({{away_league}}) — use ONLY that country's slang below.
+    Each speaker's slang, interjections, and vibe MUST sound like an actual fan from their specific country and league. NEVER mix cultural slang between speakers.
 
     ENGLISH CLUBS (Premier League, Championship):
     - Slang: "mate", "bro", "man", "my guy", "innit", "proper", "having a laugh", "absolute shambles", "mental", "buzzing"
@@ -978,7 +962,7 @@ prompt:
 
     <final_checklist>
     HARD REQUIREMENTS (instant fail if missing):
-    - [ ] Every turn starts with culture-appropriate interjection (see culture_specific section) — NOT "We/Our/The/Total/Pure"
+    - [ ] Every HOME turn starts with {{home_country}} interjection; every AWAY turn starts with {{away_country}} interjection — NOT "We/Our/The/Total/Pure"
     - [ ] Exactly 1 "hahahaha" integrated in THE QUOTABLE turn (turns 4-6)
     - [ ] 2-3 "haha" integrated elsewhere (NOT as stage directions like "(Laughs)")
     - [ ] THE QUOTABLE kill-shot line present with unexpected comparison

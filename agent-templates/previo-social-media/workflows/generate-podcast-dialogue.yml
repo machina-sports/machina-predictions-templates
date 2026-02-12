@@ -75,6 +75,10 @@ workflow:
         provider: vertex_ai
       inputs:
         talking_points: "$.get('talking_points')"
+        home_country: "$.get('talking_points', {}).get('home_country', '')"
+        away_country: "$.get('talking_points', {}).get('away_country', '')"
+        home_league: "$.get('talking_points', {}).get('home_league', '')"
+        away_league: "$.get('talking_points', {}).get('away_league', '')"
       outputs:
         podcast_script: "$"
         video_caption: "$.get('video_caption', '')"
