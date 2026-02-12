@@ -70,7 +70,7 @@ workflow:
       connector:
         name: google-genai
         command: invoke_prompt
-        model: "gemini-3-flash-preview"
+        model: "gemini-3-pro-preview"
         location: global
         provider: vertex_ai
       inputs:
