@@ -69,7 +69,6 @@ workflow:
         home_character_doc_id: $.get('documents')[0].get('_id') if len($.get('documents', [])) > 0 else None
         home_character_doc: $.get('documents')[0].get('value') if len($.get('documents', [])) > 0 else {}
         home_animal_cached: $.get('documents')[0].get('value', {}).get('animal', '') if len($.get('documents', [])) > 0 else ''
-        home_voice_description_cached: $.get('documents')[0].get('value', {}).get('voice_description', '') if len($.get('documents', [])) > 0 else ''
         home_personality_description_cached: $.get('documents')[0].get('value', {}).get('personality_description', '') if len($.get('documents', [])) > 0 else ''
         home_character_bible_cached: $.get('documents')[0].get('value', {}).get('character_bible', '') if len($.get('documents', [])) > 0 else ''
         home_vocal_profile_cached: $.get('documents')[0].get('value', {}).get('vocal_profile', {}) if len($.get('documents', [])) > 0 else {}
@@ -94,7 +93,6 @@ workflow:
         away_character_doc_id: $.get('documents')[0].get('_id') if len($.get('documents', [])) > 0 else None
         away_character_doc: $.get('documents')[0].get('value') if len($.get('documents', [])) > 0 else {}
         away_animal_cached: $.get('documents')[0].get('value', {}).get('animal', '') if len($.get('documents', [])) > 0 else ''
-        away_voice_description_cached: $.get('documents')[0].get('value', {}).get('voice_description', '') if len($.get('documents', [])) > 0 else ''
         away_personality_description_cached: $.get('documents')[0].get('value', {}).get('personality_description', '') if len($.get('documents', [])) > 0 else ''
         away_character_bible_cached: $.get('documents')[0].get('value', {}).get('character_bible', '') if len($.get('documents', [])) > 0 else ''
         away_vocal_profile_cached: $.get('documents')[0].get('value', {}).get('vocal_profile', {}) if len($.get('documents', [])) > 0 else {}
@@ -246,7 +244,7 @@ workflow:
           {
             'team_name': $.get('home_team', ''),
             'animal': $.get('home_animal_response', {}).get('animal', '') if $.get('home_animal_response', {}).get('animal', '') != '' else $.get('home_animal_cached', ''),
-            'voice_description': $.get('home_animal_response', {}).get('voice_description', '') if $.get('home_animal_response', {}).get('voice_description', '') != '' else $.get('home_voice_description_cached', ''),
+
             'personality_description': $.get('home_animal_response', {}).get('personality_description', '') if $.get('home_animal_response', {}).get('personality_description', '') != '' else $.get('home_personality_description_cached', ''),
             'character_bible': $.get('home_animal_response', {}).get('character_bible', '') if $.get('home_animal_response', {}).get('character_bible', '') != '' else $.get('home_character_bible_cached', ''),
             'vocal_profile': $.get('home_animal_response', {}).get('vocal_profile', {}) if $.get('home_animal_response', {}).get('vocal_profile', {}) else $.get('home_vocal_profile_cached', {}),
@@ -272,7 +270,7 @@ workflow:
           {
             'team_name': $.get('home_team', ''),
             'animal': $.get('home_animal_response', {}).get('animal', ''),
-            'voice_description': $.get('home_animal_response', {}).get('voice_description', ''),
+
             'personality_description': $.get('home_animal_response', {}).get('personality_description', ''),
             'character_bible': $.get('home_animal_response', {}).get('character_bible', ''),
             'vocal_profile': $.get('home_animal_response', {}).get('vocal_profile', {}),
@@ -301,7 +299,7 @@ workflow:
           {
             'team_name': $.get('away_team', ''),
             'animal': $.get('away_animal_response', {}).get('animal', '') if $.get('away_animal_response', {}).get('animal', '') != '' else $.get('away_animal_cached', ''),
-            'voice_description': $.get('away_animal_response', {}).get('voice_description', '') if $.get('away_animal_response', {}).get('voice_description', '') != '' else $.get('away_voice_description_cached', ''),
+
             'personality_description': $.get('away_animal_response', {}).get('personality_description', '') if $.get('away_animal_response', {}).get('personality_description', '') != '' else $.get('away_personality_description_cached', ''),
             'character_bible': $.get('away_animal_response', {}).get('character_bible', '') if $.get('away_animal_response', {}).get('character_bible', '') != '' else $.get('away_character_bible_cached', ''),
             'vocal_profile': $.get('away_animal_response', {}).get('vocal_profile', {}) if $.get('away_animal_response', {}).get('vocal_profile', {}) else $.get('away_vocal_profile_cached', {}),
@@ -327,7 +325,7 @@ workflow:
           {
             'team_name': $.get('away_team', ''),
             'animal': $.get('away_animal_response', {}).get('animal', ''),
-            'voice_description': $.get('away_animal_response', {}).get('voice_description', ''),
+
             'personality_description': $.get('away_animal_response', {}).get('personality_description', ''),
             'character_bible': $.get('away_animal_response', {}).get('character_bible', ''),
             'vocal_profile': $.get('away_animal_response', {}).get('vocal_profile', {}),
@@ -359,7 +357,7 @@ workflow:
         emotion: $.get('greetings_intro_home_emotion')
         home_team: $.get('home_team')
         home_animal: ($.get('home_animal_response') or {}).get('animal') or $.get('home_animal_cached') or ''
-        home_voice_description: ($.get('home_animal_response') or {}).get('voice_description') or $.get('home_voice_description_cached') or ''
+
         home_personality_description: ($.get('home_animal_response') or {}).get('personality_description') or $.get('home_personality_description_cached') or ''
         home_character_bible: ($.get('home_animal_response') or {}).get('character_bible') or $.get('home_character_bible_cached') or ''
         home_vocal_accent: (($.get('home_animal_response') or {}).get('vocal_profile') or $.get('home_vocal_profile_cached') or {}).get('accent', '')
@@ -392,7 +390,7 @@ workflow:
         emotion: $.get('greetings_intro_home_emotion')
         home_team: $.get('home_team')
         home_animal: ($.get('home_animal_response') or {}).get('animal') or $.get('home_animal_cached') or ''
-        home_voice_description: ($.get('home_animal_response') or {}).get('voice_description') or $.get('home_voice_description_cached') or ''
+
         home_personality_description: ($.get('home_animal_response') or {}).get('personality_description') or $.get('home_personality_description_cached') or ''
         home_character_bible: ($.get('home_animal_response') or {}).get('character_bible') or $.get('home_character_bible_cached') or ''
         home_vocal_accent: (($.get('home_animal_response') or {}).get('vocal_profile') or $.get('home_vocal_profile_cached') or {}).get('accent', '')
@@ -419,7 +417,7 @@ workflow:
         concurrent: false
         name: turn_item
         expr: $
-        value: "[{**t, 'idx': i, 'previous_text': $.get('greetings_intro_home_text') if i == 0 else $.get('turns')[i-1].get('text', ''), 'emotion': t.get('emotion', 'Neutral delivery'), 'speaker_team_name': $.get('home_team') if t.get('speaker') == 'HOME' else $.get('away_team'), 'speaker_animal': (($.get('home_animal_response') or {}).get('animal') or $.get('home_animal_cached') or '') if t.get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('animal') or $.get('away_animal_cached') or ''), 'speaker_voice_description': (($.get('home_animal_response') or {}).get('voice_description') or $.get('home_voice_description_cached') or '') if t.get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('voice_description') or $.get('away_voice_description_cached') or ''), 'speaker_personality_description': (($.get('home_animal_response') or {}).get('personality_description') or $.get('home_personality_description_cached') or '') if t.get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('personality_description') or $.get('away_personality_description_cached') or ''), 'speaker_character_bible': (($.get('home_animal_response') or {}).get('character_bible') or $.get('home_character_bible_cached') or '') if t.get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('character_bible') or $.get('away_character_bible_cached') or ''), 'speaker_vocal_profile': (($.get('home_animal_response') or {}).get('vocal_profile') or $.get('home_vocal_profile_cached') or {}) if t.get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('vocal_profile') or $.get('away_vocal_profile_cached') or {})} for i, t in enumerate($.get('turns', []))]"
+        value: "[{**t, 'idx': i, 'previous_text': $.get('greetings_intro_home_text') if i == 0 else $.get('turns')[i-1].get('text', ''), 'emotion': t.get('emotion', 'Neutral delivery'), 'speaker_team_name': $.get('home_team') if t.get('speaker') == 'HOME' else $.get('away_team'), 'speaker_animal': (($.get('home_animal_response') or {}).get('animal') or $.get('home_animal_cached') or '') if t.get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('animal') or $.get('away_animal_cached') or ''), 'speaker_personality_description': (($.get('home_animal_response') or {}).get('personality_description') or $.get('home_personality_description_cached') or '') if t.get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('personality_description') or $.get('away_personality_description_cached') or ''), 'speaker_character_bible': (($.get('home_animal_response') or {}).get('character_bible') or $.get('home_character_bible_cached') or '') if t.get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('character_bible') or $.get('away_character_bible_cached') or ''), 'speaker_vocal_profile': (($.get('home_animal_response') or {}).get('vocal_profile') or $.get('home_vocal_profile_cached') or {}) if t.get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('vocal_profile') or $.get('away_vocal_profile_cached') or {})} for i, t in enumerate($.get('turns', []))]"
       inputs:
         model_name: "'veo-3.1-fast-generate-preview'"
         poll_interval: $.get('poll_interval')
@@ -431,7 +429,7 @@ workflow:
         emotion: $.get('turn_item', {}).get('emotion', 'Neutral delivery')
         speaker_team_name: $.get('turn_item', {}).get('speaker_team_name', '')
         speaker_animal: $.get('turn_item', {}).get('speaker_animal', '')
-        speaker_voice_description: $.get('turn_item', {}).get('speaker_voice_description', '')
+
         speaker_personality_description: $.get('turn_item', {}).get('speaker_personality_description', '')
         speaker_character_bible: $.get('turn_item', {}).get('speaker_character_bible', '')
         speaker_vocal_accent: $.get('turn_item', {}).get('speaker_vocal_profile', {}).get('accent', '')
@@ -460,7 +458,7 @@ workflow:
         concurrent: false
         name: retry_turn_item
         expr: $
-        value: "[{**$.get('turns', [])[i], 'original_idx': i, 'previous_text': $.get('greetings_intro_home_text') if i == 0 else $.get('turns')[i-1].get('text', ''), 'emotion': $.get('turns', [])[i].get('emotion', 'Neutral delivery'), 'speaker_team_name': $.get('home_team') if $.get('turns', [])[i].get('speaker') == 'HOME' else $.get('away_team'), 'speaker_animal': (($.get('home_animal_response') or {}).get('animal') or $.get('home_animal_cached') or '') if $.get('turns', [])[i].get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('animal') or $.get('away_animal_cached') or ''), 'speaker_voice_description': (($.get('home_animal_response') or {}).get('voice_description') or $.get('home_voice_description_cached') or '') if $.get('turns', [])[i].get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('voice_description') or $.get('away_voice_description_cached') or ''), 'speaker_personality_description': (($.get('home_animal_response') or {}).get('personality_description') or $.get('home_personality_description_cached') or '') if $.get('turns', [])[i].get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('personality_description') or $.get('away_personality_description_cached') or ''), 'speaker_character_bible': (($.get('home_animal_response') or {}).get('character_bible') or $.get('home_character_bible_cached') or '') if $.get('turns', [])[i].get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('character_bible') or $.get('away_character_bible_cached') or ''), 'speaker_vocal_profile': (($.get('home_animal_response') or {}).get('vocal_profile') or $.get('home_vocal_profile_cached') or {}) if $.get('turns', [])[i].get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('vocal_profile') or $.get('away_vocal_profile_cached') or {})} for i, p in enumerate($.get('turn_video_paths', [])) if p is None]"
+        value: "[{**$.get('turns', [])[i], 'original_idx': i, 'previous_text': $.get('greetings_intro_home_text') if i == 0 else $.get('turns')[i-1].get('text', ''), 'emotion': $.get('turns', [])[i].get('emotion', 'Neutral delivery'), 'speaker_team_name': $.get('home_team') if $.get('turns', [])[i].get('speaker') == 'HOME' else $.get('away_team'), 'speaker_animal': (($.get('home_animal_response') or {}).get('animal') or $.get('home_animal_cached') or '') if $.get('turns', [])[i].get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('animal') or $.get('away_animal_cached') or ''), 'speaker_personality_description': (($.get('home_animal_response') or {}).get('personality_description') or $.get('home_personality_description_cached') or '') if $.get('turns', [])[i].get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('personality_description') or $.get('away_personality_description_cached') or ''), 'speaker_character_bible': (($.get('home_animal_response') or {}).get('character_bible') or $.get('home_character_bible_cached') or '') if $.get('turns', [])[i].get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('character_bible') or $.get('away_character_bible_cached') or ''), 'speaker_vocal_profile': (($.get('home_animal_response') or {}).get('vocal_profile') or $.get('home_vocal_profile_cached') or {}) if $.get('turns', [])[i].get('speaker') == 'HOME' else (($.get('away_animal_response') or {}).get('vocal_profile') or $.get('away_vocal_profile_cached') or {})} for i, p in enumerate($.get('turn_video_paths', [])) if p is None]"
       inputs:
         model_name: "'veo-3.1-fast-generate-preview'"
         poll_interval: $.get('poll_interval')
@@ -472,7 +470,7 @@ workflow:
         emotion: $.get('retry_turn_item', {}).get('emotion', 'Neutral delivery')
         speaker_team_name: $.get('retry_turn_item', {}).get('speaker_team_name', '')
         speaker_animal: $.get('retry_turn_item', {}).get('speaker_animal', '')
-        speaker_voice_description: $.get('retry_turn_item', {}).get('speaker_voice_description', '')
+
         speaker_personality_description: $.get('retry_turn_item', {}).get('speaker_personality_description', '')
         speaker_character_bible: $.get('retry_turn_item', {}).get('speaker_character_bible', '')
         speaker_vocal_accent: $.get('retry_turn_item', {}).get('speaker_vocal_profile', {}).get('accent', '')
@@ -524,7 +522,7 @@ workflow:
         previous_dialogue: $.get('turns', [])[-1].get('text', '') if len($.get('turns', [])) > 0 else ''
         speaker_team_name: $.get('home_team') if $.get('closing_cta_speaker', 'HOME') == 'HOME' else $.get('away_team')
         speaker_animal: (($.get('home_animal_response') or {}).get('animal') or $.get('home_animal_cached') or '') if $.get('closing_cta_speaker', 'HOME') == 'HOME' else (($.get('away_animal_response') or {}).get('animal') or $.get('away_animal_cached') or '')
-        speaker_voice_description: (($.get('home_animal_response') or {}).get('voice_description') or $.get('home_voice_description_cached') or '') if $.get('closing_cta_speaker', 'HOME') == 'HOME' else (($.get('away_animal_response') or {}).get('voice_description') or $.get('away_voice_description_cached') or '')
+
         speaker_personality_description: (($.get('home_animal_response') or {}).get('personality_description') or $.get('home_personality_description_cached') or '') if $.get('closing_cta_speaker', 'HOME') == 'HOME' else (($.get('away_animal_response') or {}).get('personality_description') or $.get('away_personality_description_cached') or '')
         speaker_character_bible: (($.get('home_animal_response') or {}).get('character_bible') or $.get('home_character_bible_cached') or '') if $.get('closing_cta_speaker', 'HOME') == 'HOME' else (($.get('away_animal_response') or {}).get('character_bible') or $.get('away_character_bible_cached') or '')
         speaker_vocal_accent: ((($.get('home_animal_response') or {}).get('vocal_profile') or $.get('home_vocal_profile_cached') or {}).get('accent', '')) if $.get('closing_cta_speaker', 'HOME') == 'HOME' else ((($.get('away_animal_response') or {}).get('vocal_profile') or $.get('away_vocal_profile_cached') or {}).get('accent', ''))
@@ -557,7 +555,7 @@ workflow:
         previous_dialogue: $.get('turns', [])[-1].get('text', '') if len($.get('turns', [])) > 0 else ''
         speaker_team_name: $.get('home_team') if $.get('closing_cta_speaker', 'HOME') == 'HOME' else $.get('away_team')
         speaker_animal: (($.get('home_animal_response') or {}).get('animal') or $.get('home_animal_cached') or '') if $.get('closing_cta_speaker', 'HOME') == 'HOME' else (($.get('away_animal_response') or {}).get('animal') or $.get('away_animal_cached') or '')
-        speaker_voice_description: (($.get('home_animal_response') or {}).get('voice_description') or $.get('home_voice_description_cached') or '') if $.get('closing_cta_speaker', 'HOME') == 'HOME' else (($.get('away_animal_response') or {}).get('voice_description') or $.get('away_voice_description_cached') or '')
+
         speaker_personality_description: (($.get('home_animal_response') or {}).get('personality_description') or $.get('home_personality_description_cached') or '') if $.get('closing_cta_speaker', 'HOME') == 'HOME' else (($.get('away_animal_response') or {}).get('personality_description') or $.get('away_personality_description_cached') or '')
         speaker_character_bible: (($.get('home_animal_response') or {}).get('character_bible') or $.get('home_character_bible_cached') or '') if $.get('closing_cta_speaker', 'HOME') == 'HOME' else (($.get('away_animal_response') or {}).get('character_bible') or $.get('away_character_bible_cached') or '')
         speaker_vocal_accent: ((($.get('home_animal_response') or {}).get('vocal_profile') or $.get('home_vocal_profile_cached') or {}).get('accent', '')) if $.get('closing_cta_speaker', 'HOME') == 'HOME' else ((($.get('away_animal_response') or {}).get('vocal_profile') or $.get('away_vocal_profile_cached') or {}).get('accent', ''))
@@ -575,7 +573,7 @@ workflow:
     - type: document
       name: save-video-incomplete
       description: Tag this match as having incomplete video for retry on next orchestrator run
-      condition: $.get('transcript_exists') and not ($.get('intro_video_path') is not None and len($.get('turn_video_paths', [])) > 0 and all(p is not None for p in $.get('turn_video_paths', [])) and $.get('closing_video_path') is not None)
+      condition: $.get('transcript_exists') and sum(1 for p in [$.get('intro_video_path')] + $.get('turn_video_paths', []) + [$.get('closing_video_path')] if p is not None) < max(2, int(0.75 * (2 + len($.get('turn_video_paths', [])))))
       config:
         action: save
         embed-vector: false
@@ -606,7 +604,7 @@ workflow:
     - type: connector
       name: consolidate-videos
       description: Merge all generated video segments into one final video
-      condition: $.get('intro_video_path') is not None and len($.get('turn_video_paths', [])) > 0 and all(p is not None for p in $.get('turn_video_paths', [])) and $.get('closing_video_path') is not None
+      condition: sum(1 for p in [$.get('intro_video_path')] + $.get('turn_video_paths', []) + [$.get('closing_video_path')] if p is not None) >= max(2, int(0.75 * (2 + len($.get('turn_video_paths', [])))))
       connector:
         name: soccer-video-consolidator
         command: consolidate_videos
@@ -656,6 +654,8 @@ workflow:
               'closing_video_path': $.get('closing_video_path')
             },
             'total_segments': 2 + len($.get('turn_video_paths', [])),
+            'successful_segments': sum(1 for p in [$.get('intro_video_path')] + $.get('turn_video_paths', []) + [$.get('closing_video_path')] if p is not None),
+            'partial_video': any(p is None for p in [$.get('intro_video_path')] + $.get('turn_video_paths', []) + [$.get('closing_video_path')]),
             'timestamp': datetime.utcnow().isoformat()
           }
       metadata:

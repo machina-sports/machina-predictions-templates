@@ -52,26 +52,6 @@ prompt:
     - CRITICAL: Only select mammals. The character will be animated speaking in photorealistic video — it MUST have lips, expressive eyes, and a face capable of human-like mouth movement.
     </animal_selection>
 
-    <voice_description>
-    For the voice description:
-    - The character is an animal that speaks like a REAL HUMAN podcast host — natural cadence, conversational tone
-    - Generate a short description (2-3 sentences) of the character's speaking voice
-    - The character is ALWAYS MALE — ensure the voice description reflects masculine characteristics
-    - REGIONAL ACCENT: Match the accent to the country/city where {{team_name}} is based (e.g., Scouse for Liverpool, Cockney for West Ham, Catalan-accented for Barcelona, Neapolitan for Napoli)
-    - PERSONALITY-DRIVEN, NOT SPECIES-DRIVEN: The voice reflects the fanbase personality (working-class grit, posh confidence, fiery passion) — NOT the animal's sound
-    - NEVER CARTOONISH: No growling, roaring, squawking, or animal sound effects. No exaggerated pitch shifts. No "deep rumbling voice of a bear"
-    - Think of professional sports podcast hosts — articulate, engaging, opinionated, with natural warmth
-
-    Good examples:
-    - "A warm, confident baritone with a thick Mancunian accent. Speaks with the authority of someone who's watched every match for 30 years — measured but passionate when making a point."
-    - "A sharp, fast-talking voice with a working-class South London accent. Gets animated when discussing tactics, with a dry wit and a tendency to cut through BS."
-
-    Bad examples (AVOID):
-    - "A deep, roaring voice like a mighty lion" — too cartoonish
-    - "A sharp, piercing screech like an eagle" — animal sound, not human
-    - "A gruff, growling voice" — too one-dimensional
-    </voice_description>
-
     <personality_description>
     For the personality description:
     - Generate a short description (2-3 sentences) of the character's personality traits
@@ -141,9 +121,6 @@ prompt:
       animal:
         type: string
         description: The MALE mammal name that best represents the team. MUST be a mammal with an expressive face suitable for photorealistic speaking animation (lips, eyes, facial muscles). Never a bird, reptile, fish, or insect. Always specify the male version (e.g., "male lion", "bull", "stallion", etc.) - animal name only, no explanation
-      voice_description:
-        type: string
-        description: A natural, human-sounding voice description for podcast audio. Describe the accent (matching the team's city/country), speaking style, and vocal personality. Must sound like a real sports podcast host — never cartoonish, never mimicking animal sounds. 2-3 sentences.
       personality_description:
         type: string
         description: A short description (2-3 sentences) of the character's personality traits, based on the characteristics, culture, and behavior of the team's fanbase as described in the search results
@@ -186,7 +163,6 @@ prompt:
           - speech_patterns
     required:
       - animal
-      - voice_description
       - personality_description
       - character_bible
       - vocal_profile

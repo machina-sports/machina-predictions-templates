@@ -15,6 +15,7 @@ workflow:
     home_podcast_frame_url: $.get('home_podcast_frame_url', '')
     away_podcast_frame_url: $.get('away_podcast_frame_url', '')
     video_caption: $.get('video_caption', '')
+    thread_document_id: $.get('thread_document_id', '')
   outputs:
     workflow-status: $.get('slack_status', 'executed')
   tasks:
@@ -110,6 +111,38 @@ workflow:
         thread-id: $.get('slack_thread_ts')
         message: |
           f":memo: *Video Caption (copy-paste ready)*\n\n{$.get('video_caption', '')}"
+        slack_emoji: $.get('slack_emoji', ':soccer:')
+        slack_username: $.get('slack_username', 'Previo Bot')
+      outputs:
+        slack_status: "'executed'"
+
+    # 6. Load Twitter thread document
+    - type: document
+      name: load-twitter-thread
+      condition: $.get('slack_thread_ts') is not None and $.get('thread_document_id', '') != ''
+      config:
+        action: search
+        search-limit: 1
+      filters:
+        _id: $.get('thread_document_id')
+      inputs:
+        name: "'soccer-twitter-thread'"
+      outputs:
+        twitter_tweets: $.get('documents')[0].get('value', {}).get('tweets', []) if len($.get('documents', [])) > 0 else []
+
+    # 7. Reply in thread with Twitter thread content
+    - type: connector
+      name: notify-slack-twitter-thread
+      connector:
+        name: sdk-slack-sender
+        command: send_slack_message
+      continue_on_error: true
+      condition: $.get('slack_thread_ts') is not None and len($.get('twitter_tweets', [])) > 0
+      inputs:
+        channel_id: $.get('slack_channel_id')
+        thread-id: $.get('slack_thread_ts')
+        message: |
+          f":bird: *Twitter Thread (copy-paste ready)*\n\n" + "\n\n".join([t.get('text', '') if isinstance(t, dict) else str(t) for t in $.get('twitter_tweets', [])])
         slack_emoji: $.get('slack_emoji', ':soccer:')
         slack_username: $.get('slack_username', 'Previo Bot')
       outputs:

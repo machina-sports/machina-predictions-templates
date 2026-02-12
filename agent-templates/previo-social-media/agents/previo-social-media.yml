@@ -54,3 +54,4 @@ agent:
         home_podcast_frame_url: $.get('home_podcast_frame_url', '')
         away_podcast_frame_url: $.get('away_podcast_frame_url', '')
         video_caption: $.get('video_caption', '')
+        thread_document_id: $.get('thread_document_id', '')
