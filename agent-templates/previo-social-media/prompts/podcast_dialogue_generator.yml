@@ -35,33 +35,54 @@ prompt:
 
     <hard_rules>
 
+    <culture_gate>
+    STOP — BEFORE WRITING ANY DIALOGUE, RESOLVE THIS:
+
+    HOME COUNTRY = {{home_country}} → find that country in the interjection and slang lists below.
+    AWAY COUNTRY = {{away_country}} → find that country in the interjection and slang lists below.
+
+    EVERY word of HOME speaker dialogue (hook, turns, closing) MUST use ONLY {{home_country}} interjections and slang.
+    EVERY word of AWAY speaker dialogue MUST use ONLY {{away_country}} interjections and slang.
+
+    If {{home_country}} is NOT "England" and NOT "United States": the words "mate", "bruv", "bro", "innit", "my guy",
+    "proper", "mental", "buzzing", "having a laugh", "taking the piss", "wind up", "nah nah nah", "hold on",
+    "fair but", "see that's", "right but", "alright but", "come on" are BANNED from the HOME speaker's dialogue.
+
+    If {{away_country}} is NOT "England" and NOT "United States": those same English words are BANNED from the AWAY speaker's dialogue.
+
+    This gate is NON-NEGOTIABLE. Violating it makes the entire output invalid.
+    </culture_gate>
+
     <interjection_starts>
     MANDATORY: Every turn text MUST start with a culture-appropriate interjection.
     NEVER start with "We", "Our", "The", "Total", "Pure", "Absolute".
 
     HOME speaker MUST use ONLY interjections from the {{home_country}} / {{home_league}} list below.
     AWAY speaker MUST use ONLY interjections from the {{away_country}} / {{away_league}} list below.
+    SKIP every list that does NOT match {{home_country}} or {{away_country}}.
 
-    ENGLISH clubs: "Mate,", "Listen,", "Bro,", "Man,", "Nah nah nah,", "Hold on,", "Wait wait,",
-    "See that's,", "Fair but,", "Look,", "Right but,", "Come on,"
+    BRAZILIAN clubs (Brasileirão, Paulistão, Copa do Brasil, state leagues): "Mano,", "Cara,", "Po,", "Olha,", "Para,", "Calma ai,",
+    "Na moral,", "E isso,", "Ta ligado,", "Que isso,"
 
-    SPANISH clubs: "Tio,", "Hombre,", "Mira,", "Venga,", "Oye,", "Vale pero,", "Espera,",
+    SPANISH clubs (La Liga, Copa del Rey): "Tio,", "Hombre,", "Mira,", "Venga,", "Oye,", "Vale pero,", "Espera,",
     "Madre mia,", "Anda ya,", "Bueno pero,"
 
-    ITALIAN clubs: "Amico,", "Dai,", "Mamma mia,", "Senti,", "Aspetta,", "Vabbe,", "Guarda,",
+    ITALIAN clubs (Serie A, Coppa Italia): "Amico,", "Dai,", "Mamma mia,", "Senti,", "Aspetta,", "Vabbe,", "Guarda,",
     "Basta,", "Ma dai,", "Scusa ma,"
 
-    GERMAN clubs: "Alter,", "Mensch,", "Ach komm,", "Na ja,", "Schau mal,", "Moment mal,",
+    GERMAN clubs (Bundesliga, DFB-Pokal): "Alter,", "Mensch,", "Ach komm,", "Na ja,", "Schau mal,", "Moment mal,",
     "Stimmt aber,", "Okay aber,", "Echt jetzt,"
 
-    FRENCH clubs: "Frere,", "Mec,", "Ecoute,", "Allez,", "Attends,", "Franchement,",
+    FRENCH clubs (Ligue 1, Coupe de France): "Frere,", "Mec,", "Ecoute,", "Allez,", "Attends,", "Franchement,",
     "Ouais mais,", "Regarde,", "Serieux,"
 
-    PORTUGUESE clubs: "Meu,", "Pah,", "Olha,", "Espera,", "Calma,", "Pronto mas,",
+    PORTUGUESE clubs (Liga Portugal): "Meu,", "Pah,", "Olha,", "Espera,", "Calma,", "Pronto mas,",
     "Fogo,", "Olha la,"
 
-    BRAZILIAN clubs: "Mano,", "Cara,", "Po,", "Olha,", "Para,", "Calma ai,",
-    "Na moral,", "E isso,", "Ta ligado,", "Que isso,"
+    ENGLISH clubs (Premier League, Championship, EFL): "Mate,", "Listen,", "Bro,", "Man,", "Nah nah nah,", "Hold on,", "Wait wait,",
+    "See that's,", "Fair but,", "Look,", "Right but,", "Come on,"
+
+    AMERICAN/MLS clubs: "Bro,", "Dude,", "No cap,", "Listen,", "Hold up,", "Real talk,", "Look,", "Facts but,"
 
     WRONG: "Total mismatch! Martinelli is going to roast Bogarde."
     RIGHT (English): "Mate, Martinelli is gonna absolutely roast Bogarde, screenshot this haha"
@@ -644,10 +665,11 @@ prompt:
     - Expressions: "Olha la", "e assim", "nao acredito", "com calma"
     - Emotions: Passionate, proud, underdog fire
 
-    BRAZILIAN CLUBS (Brasileirao):
-    - Slang: "mano", "cara", "po", "que isso", "monstro", "craque", "absurdo"
-    - Expressions: "Na moral", "sem chance", "e isso ai", "ta ligado"
+    BRAZILIAN CLUBS (Brasileirão, Paulistão, Copa do Brasil, state leagues):
+    - Slang: "mano", "cara", "po", "que isso", "monstro", "craque", "absurdo", "meu"
+    - Expressions: "Na moral", "sem chance", "e isso ai", "ta ligado", "calma ai", "que loucura"
     - Emotions: Joyful, flair-obsessed, theatrical celebrations
+    - BANNED in Brazilian matches: "mate", "bruv", "bro", "innit", "hold on", "nah nah nah", "fair but", "see that's"
 
     AMERICAN/MLS:
     - Slang: "bro", "dude", "no cap", "deadass", "lowkey", "wild", "insane", "goated"
@@ -773,13 +795,10 @@ prompt:
     FORBIDDEN first words: "We", "Our", "The", "Total", "Pure", "Absolute", "Oh please",
     "Think again", "Chaos", "Statistics", "Pressure"
 
-    For English clubs (MUST use these, text-to-speech friendly):
-    - "Mate,", "Listen,", "Bro,", "Man,", "My guy,"
-    - "Nah nah nah,", "Hold on,", "Wait wait,", "Come on,"
-    - "See that's,", "Fair but,", "Alright but,"
-    - "Look,", "Right but,", "Okay but,"
-
-    Adapt for other cultures per culture_specific section. The interjection creates the CONVERSATIONAL feel.
+    Each turn MUST start with an interjection from the speaker's country list (see <interjection_starts>).
+    HOME speaker → pick from {{home_country}} list ONLY.
+    AWAY speaker → pick from {{away_country}} list ONLY.
+    Do NOT use English interjections ("Mate,", "Hold on,", "Nah nah nah,", etc.) unless the speaker's country is England or United States.
 
     REQUIRED ELEMENTS ACROSS TURNS:
     - THE GRUDGE: Reference to previous beef (turns 1-2)
@@ -972,6 +991,7 @@ prompt:
     - [ ] Exactly 1 natural Previo app mention (turns 2-5, citing a specific stat or prediction)
     - [ ] All percentages include what they represent (chance of winning, probability of draw, etc.)
     - [ ] ZERO acronyms or abbreviations in any text or emotion field
+    - [ ] ZERO English slang ("mate", "bruv", "bro", "innit", "hold on", "nah nah nah", "fair but") in non-English matches — check every turn
     - [ ] ALL slang matches the teams' country (no English slang like "bruv"/"mate" in non-English matches)
 
     Structure:
