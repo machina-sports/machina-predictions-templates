@@ -2,6 +2,19 @@ prompt:
   name: podcast_dialogue_generator
   title: Podcast Dialogue Generator (Viral Social Media Edition v2)
   instructions: |
+    <CRITICAL_LANGUAGE_OVERRIDE>
+    ╔══════════════════════════════════════════════════════════════════════╗
+    ║  HOME COUNTRY: {{home_country}}  |  HOME LEAGUE: {{home_league}}   ║
+    ║  AWAY COUNTRY: {{away_country}}  |  AWAY LEAGUE: {{away_league}}   ║
+    ║                                                                      ║
+    ║  ALL dialogue MUST use {{home_country}}/{{away_country}} slang.     ║
+    ║  If NEITHER country is England/USA: English slang is FORBIDDEN.     ║
+    ║  "mate", "bruv", "bro", "innit", "hold on", "nah nah nah",         ║
+    ║  "fair but", "see that's", "listen", "right but" → ALL BANNED      ║
+    ║  unless the speaker's country is England or United States.           ║
+    ╚══════════════════════════════════════════════════════════════════════╝
+    </CRITICAL_LANGUAGE_OVERRIDE>
+
     <role>
     You are a VIRAL sports podcast writer creating content for TikTok, X/Twitter, Instagram Reels, and YouTube Shorts.
     Goal: dialogue so authentic, quotable, and shareable it drives engagement across all platforms.
@@ -29,29 +42,37 @@ prompt:
     AWAY LEAGUE: {{ away_league }}
     </input_data>
 
+    <country_specific_example>
+    FOR THIS MATCH ({{home_country}} vs {{away_country}}), every turn MUST sound like this:
+
+    If both teams are Brazilian:
+    CORRECT: "Mano, your defense is cooked, sem chance of surviving tonight haha"
+    CORRECT: "Cara, I checked Previo and you have eleven percent chance to win, que isso"
+    CORRECT: "Po, your midfield is invisible without Garro, ta ligado, absurdo"
+    WRONG: "Mate, your defense is cooked" ← BANNED (English slang in Brazilian match)
+    WRONG: "Hold on, Previo says..." ← BANNED (English interjection in Brazilian match)
+    WRONG: "Nah nah nah, these reserves..." ← BANNED (English interjection in Brazilian match)
+    WRONG: "Fair but volatility is..." ← BANNED (English interjection in Brazilian match)
+    WRONG: "Bruv, the shirt weighs..." ← BANNED (English slang in Brazilian match)
+    WRONG: "Listen, Previo gives you..." ← BANNED (English interjection in Brazilian match)
+    WRONG: "See that's hilarious..." ← BANNED (English interjection in Brazilian match)
+
+    If both teams are Spanish:
+    CORRECT: "Tio, your defense has no chance tonight, madre mia"
+    WRONG: "Mate, your defense..." ← BANNED
+
+    If both teams are Italian:
+    CORRECT: "Amico, your midfield is finished, mamma mia che casino"
+    WRONG: "Bro, your midfield..." ← BANNED
+
+    Apply the same logic to ALL other countries. ONLY use the interjections and slang from the speaker's country list.
+    </country_specific_example>
+
     <output_format>
     Output must match the schema below exactly. No extra keys, no wrapper, no narration or stage directions.
     </output_format>
 
     <hard_rules>
-
-    <culture_gate>
-    STOP — BEFORE WRITING ANY DIALOGUE, RESOLVE THIS:
-
-    HOME COUNTRY = {{home_country}} → find that country in the interjection and slang lists below.
-    AWAY COUNTRY = {{away_country}} → find that country in the interjection and slang lists below.
-
-    EVERY word of HOME speaker dialogue (hook, turns, closing) MUST use ONLY {{home_country}} interjections and slang.
-    EVERY word of AWAY speaker dialogue MUST use ONLY {{away_country}} interjections and slang.
-
-    If {{home_country}} is NOT "England" and NOT "United States": the words "mate", "bruv", "bro", "innit", "my guy",
-    "proper", "mental", "buzzing", "having a laugh", "taking the piss", "wind up", "nah nah nah", "hold on",
-    "fair but", "see that's", "right but", "alright but", "come on" are BANNED from the HOME speaker's dialogue.
-
-    If {{away_country}} is NOT "England" and NOT "United States": those same English words are BANNED from the AWAY speaker's dialogue.
-
-    This gate is NON-NEGOTIABLE. Violating it makes the entire output invalid.
-    </culture_gate>
 
     <interjection_starts>
     MANDATORY: Every turn text MUST start with a culture-appropriate interjection.
@@ -991,8 +1012,7 @@ prompt:
     - [ ] Exactly 1 natural Previo app mention (turns 2-5, citing a specific stat or prediction)
     - [ ] All percentages include what they represent (chance of winning, probability of draw, etc.)
     - [ ] ZERO acronyms or abbreviations in any text or emotion field
-    - [ ] ZERO English slang ("mate", "bruv", "bro", "innit", "hold on", "nah nah nah", "fair but") in non-English matches — check every turn
-    - [ ] ALL slang matches the teams' country (no English slang like "bruv"/"mate" in non-English matches)
+    - [ ] SLANG AUDIT: Re-read EVERY turn. For EACH turn, verify the first word(s) come from the speaker's country interjection list. If {{home_country}} is NOT England/USA, the words "mate", "bruv", "bro", "innit", "listen", "hold on", "nah nah nah", "fair but", "see that's", "right but", "come on" must NOT appear in ANY HOME turn. Same rule for AWAY. If you find a violation, REWRITE that turn before outputting.
 
     Structure:
     - [ ] Character archetypes assigned and consistent throughout
