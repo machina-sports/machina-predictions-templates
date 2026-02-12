@@ -75,8 +75,18 @@ prompt:
     <hard_rules>
 
     <interjection_starts>
-    MANDATORY: Every turn text MUST start with a culture-appropriate interjection.
+    MANDATORY: Every turn text MUST contain culture-appropriate interjections — usually at the start,
+    but they can also appear MID-SENTENCE or STACKED for emphasis. The goal is natural fan speech,
+    not a robotic "[Interjection], [statement]" pattern.
+
     NEVER start with "We", "Our", "The", "Total", "Pure", "Absolute".
+
+    NATURAL PLACEMENT EXAMPLES (Brazilian):
+    - AT START: "Mano your defense is cooked, sem chance tonight"
+    - MID-SENTENCE: "Your defense is cooked mano, sem chance tonight cara"
+    - STACKED: "Mano mano mano, you really believe that? Po, sem chance"
+    - WOVEN IN: "Relax cara, it's just the Paulista, ta ligado"
+    BAD (robotic): "Mano, your defense is cooked." ← comma-pause-statement every time is mechanical
 
     HOME speaker MUST use ONLY interjections from the {{home_country}} / {{home_league}} list below.
     AWAY speaker MUST use ONLY interjections from the {{away_country}} / {{away_league}} list below.
@@ -881,7 +891,6 @@ prompt:
     <tts_rules>
     Text-to-speech requirements for ALL text fields:
     - Numbers always as words: "three zero", "seventy two percent chance of winning"
-    - Contractions mandatory: we're, you're, it's, don't, can't, gonna, wanna
     - NO dashes or hyphens anywhere in dialogue text
     - No ALL CAPS, no em dash, no "&", no emojis in text
     - Laughs lowercase no spaces: "hahahaha" not "Ha! Ha!"
@@ -889,6 +898,31 @@ prompt:
     - NO abbreviations or acronyms — always spell out in full (see acronym_rules)
     - ALL percentages must include what they represent (see prediction_clarity_rules)
     </tts_rules>
+
+    <natural_speech>
+    CRITICAL: This is a PODCAST between REAL FANS. It must sound SPOKEN, not WRITTEN.
+
+    CONTRACTIONS ARE MANDATORY — NEVER use the formal version:
+    - "do not" → "don't"   |  "it is" → "it's"      |  "we are" → "we're"
+    - "will not" → "won't"  |  "cannot" → "can't"    |  "you are" → "you're"
+    - "going to" → "gonna"  |  "want to" → "wanna"   |  "have not" → "haven't"
+    - "is not" → "isn't"    |  "that is" → "that's"  |  "does not" → "doesn't"
+    If you write "do not", "will not", "cannot", "it is", "we are" etc. in dialogue, it sounds like a
+    LEGAL DOCUMENT, not a fan talking. This is an instant fail.
+
+    SENTENCE FRAGMENTS ARE GOOD — real fans don't speak in complete sentences:
+    - BAD (essay): "Your expected goals are only zero point four eight, which means you will not create chances."
+    - GOOD (spoken): "Zero point four eight expected goals, that's your attack? Haha who's scoring, the bus driver?"
+
+    STACK AND INTERRUPT — fans pile thoughts on top of each other:
+    - "No Depay, no Yuri Alberto, no Garro — cara who's even creating anything for you?"
+    - "Sixty four percent favorite at home, we average nearly two goals a game here, and you're sending kids?"
+    - "Park the bus? Mano your bus doesn't have wheels, it doesn't have an engine, it's finished"
+
+    TRAILING THOUGHTS — let sentences dissolve naturally:
+    - "I mean look at the numbers, zero point four eight expected goals, that's just... mano that's tragic"
+    - "The pressure is actually on you because if you can't beat our reserves then honestly..."
+    </natural_speech>
 
     <data_utilization>
     CRITICAL: The talking_points input contains 5 distinct debate topics, each with a home_take and away_take,
@@ -1117,6 +1151,7 @@ prompt:
     - [ ] Facts only from input
     - [ ] Numbers as words only
     - [ ] No caps, dashes, symbols, or "(Laughs)" stage directions
+    - [ ] CONTRACTION AUDIT: Re-read ALL dialogue. If you find "do not", "will not", "cannot", "it is", "we are", "you are", "is not", "does not" — replace with don't/won't/can't/it's/we're/you're/isn't/doesn't. Zero formal forms allowed in spoken dialogue.
 
     Video Caption:
     - [ ] video_caption present with hook line + body + hashtags
@@ -1152,7 +1187,7 @@ prompt:
         properties:
           text:
             type: string
-            description: "VIRAL HOOK (HOME speaks). Use BIGGEST insight. Contains 'my [home]' + 'your [away]'. Use controversy/callout/self-deprecation hook formula. 14-22 words. No generic greetings. No acronyms."
+            description: "VIRAL HOOK (HOME speaks). NATURAL SPOKEN dialogue with contractions (don't/can't/it's/you're — NEVER formal 'do not'/'cannot'). Use BIGGEST insight. Contains 'my [home]' + 'your [away]'. Use controversy/callout/self-deprecation hook formula. 14-22 words. No generic greetings. No acronyms."
           emotion:
             type: string
             description: "5-12 word SPECIFIC delivery cue for video generation. Be visual: 'Leaning back arms spread like come at me' not just 'Confident'. Match the hook type energy."
@@ -1160,7 +1195,7 @@ prompt:
         type: array
         minItems: 6
         maxItems: 7
-        description: "PRE-MATCH debate. 6-7 turns, AWAY first. EVERY turn starts with interjection. Must include: THE GRUDGE (1-2), THE PROPHECY (2-3), THE QUOTABLE with 'hahahaha' (4-6), THE ADMISSION (5-6), THE CALLBACK (5-7). Include 3+ baiting questions. Integrate 'haha' laughs into text. Exactly 1 natural Previo mention. No acronyms. Percentages include context. DATA RULE: Cover at least 4 of the 5 talking_point topics across turns (each turn = different topic). Name ALL key players from talking_points (e.g., if Depay, Yuri Alberto, Garro are mentioned, ALL THREE must appear). Every turn MUST contain at least one specific stat, player name, or data point from the input."
+        description: "PRE-MATCH debate. 6-7 turns, AWAY first. NATURAL SPOKEN dialogue — contractions mandatory (don't/can't/won't/it's/you're — NEVER formal), sentence fragments encouraged, interjections woven naturally throughout (not just at position 0). Must include: THE GRUDGE (1-2), THE PROPHECY (2-3), THE QUOTABLE with 'hahahaha' (4-6), THE ADMISSION (5-6), THE CALLBACK (5-7). 3+ baiting questions. Integrate 'haha' laughs. Exactly 1 natural Previo mention. No acronyms. Percentages include context. DATA RULE: Cover at least 4/5 talking_point topics. Name ALL key players. Every turn needs at least one specific stat, player name, or data point."
         items:
           type: object
           required: ["speaker", "text", "emotion"]
@@ -1170,7 +1205,7 @@ prompt:
               enum: ["HOME", "AWAY"]
             text:
               type: string
-              description: "14-22 words. MUST start with a culture-appropriate interjection from the speaker's COUNTRY (e.g., Brazilian: 'Mano,', 'Cara,', 'Po,'; Spanish: 'Tio,', 'Hombre,'; Italian: 'Amico,', 'Dai,'; English: 'Mate,', 'Bruv,' — NEVER We/Our/The/Total/Pure). REACT to previous turn. Integrate 'haha' or 'hahahaha' on punchlines. Include baiting questions. No acronyms. Percentages must include context. MUST contain at least 1 specific data reference: a player name, a stat (win %, xG, goals avg), or a direct talking_point detail. If a turn has ZERO specific data from the input, it is FILLER — rewrite it."
+              description: "14-22 words of NATURAL SPOKEN dialogue. MUST contain culture-appropriate interjections from the speaker's COUNTRY woven naturally — at start, mid-sentence, or stacked (e.g., Brazilian: 'mano', 'cara', 'po'; Spanish: 'tio', 'hombre'; Italian: 'amico', 'dai'; English: 'mate', 'bruv' — NEVER start with We/Our/The/Total/Pure). CONTRACTIONS MANDATORY: use don't/can't/won't/it's/we're/you're/gonna — NEVER 'do not'/'cannot'/'will not'/'it is'. Sentence fragments and stacked thoughts are encouraged. REACT to previous turn. Integrate 'haha'/'hahahaha' on punchlines. No acronyms. Percentages must include context. MUST contain at least 1 specific data reference (player name, stat, or talking_point detail)."
             emotion:
               type: string
               description: "5-12 word SPECIFIC delivery cue. Be visual and physical: 'Slapping desk, wheezing, pointing at camera' not just 'Laughing'. Match the turn's place in escalation arc."
@@ -1180,7 +1215,7 @@ prompt:
         properties:
           text:
             type: string
-            description: "THE PREDICTION PAYOFF. EXPLICIT PREDICTED SCORE + CALLBACK to hook theme. 14-22 words. No acronyms. TONE: If closing speaker's team is projected WINNER → confident ('mark my words [score]', 'calling it [score]'). If closing speaker's team is projected LOSER → defiant acceptance ('the models say [score] but I still believe', 'fine [score] is the prediction but do not count us out')."
+            description: "THE PREDICTION PAYOFF. NATURAL SPOKEN dialogue with contractions (don't/can't/it's — NEVER formal). EXPLICIT PREDICTED SCORE + CALLBACK to hook theme. 14-22 words. No acronyms. TONE: If closing speaker's team is projected WINNER → confident ('mark my words [score]', 'calling it [score]'). If closing speaker's team is projected LOSER → defiant acceptance ('the models say [score] but I still believe', 'fine [score] is what they're predicting but don't count us out')."
           emotion:
             type: string
             description: "5-12 word SPECIFIC delivery cue for video generation. Match predicted outcome: win = triumphant, loss = dignified concession, draw = mutual exasperation. Be visual."
