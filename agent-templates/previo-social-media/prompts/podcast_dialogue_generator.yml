@@ -64,6 +64,9 @@ prompt:
       4. Speaker fields (HOME/AWAY), archetype names, and emotion descriptions stay in English (metadata)
       5. Stats and numbers as words IN THE LOCAL LANGUAGE (e.g., "sessenta e quatro por cento")
       6. "Previo" brand name stays as "Previo" (never translated)
+      7. ALL acronym rules STILL APPLY — expand abbreviations IN THE LOCAL LANGUAGE:
+         xG → "gols esperados" (Portuguese), "goles esperados" (Spanish), "gol attesi" (Italian), "erwartete Tore" (German), "buts attendus" (French)
+         ALL other acronyms from the acronym_rules section must also be expanded in the local language
 
     IF local_language is False or not provided:
       Write all dialogue in English with culture-appropriate interjections and slang (default behavior).
