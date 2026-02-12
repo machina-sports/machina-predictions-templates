@@ -683,10 +683,10 @@ workflow:
     - type: document
       name: remove-incomplete-marker
       description: Delete the found incomplete marker document
-      condition: $.get('incomplete_marker_to_delete') is not None
+      condition: $.get('incomplete_marker_to_delete') is not None and $.get('incomplete_marker_to_delete') != ''
       config:
         action: delete
       filters:
-        document_id: $.get('incomplete_marker_to_delete')
+        document_id: "$.get('incomplete_marker_to_delete', '')"
       inputs:
         name: "'previo-video-incomplete'"
