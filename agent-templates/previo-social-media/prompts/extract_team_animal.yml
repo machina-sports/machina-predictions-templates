@@ -81,6 +81,56 @@ prompt:
     - Make it vivid and descriptive, capturing the essence of the fanbase's collective personality
     </personality_description>
 
+    <character_bible>
+    Generate an ultra-detailed visual character bible (5-8 sentences) that will be repeated
+    IDENTICALLY across every video generation to ensure consistency. This is the MOST CRITICAL
+    output for video consistency — it must contain enough specific detail that Veo 3.1 can
+    reproduce the EXACT SAME character across multiple generations.
+
+    Include ALL of the following in the character_bible string:
+    - EXACT PHYSICAL DESCRIPTORS: Age range, specific fur/skin coloring with hex codes if possible,
+      distinctive markings, facial structure details (muzzle shape, eye color with specifics like
+      "amber eyes with dark rings", ear positioning, whisker details)
+    - BODY BUILD: Muscular definition details, body proportions, any unique physical identifiers
+    - WARDROBE LOCK: Exact clothing description including "fitted [team color] team jersey with
+      [accent color] trim, black over-ear Sony WH-1000XM5 headphones, [any accessories like chains,
+      watches, etc.]"
+    - DISTINCTIVE FEATURES: Scars, unique markings, fur patterns, any visual identifiers that
+      differentiate this character
+    - POSE BASELINE: "Seated at walnut desk, positioned on [LEFT for home/RIGHT for away] of frame"
+
+    Example character_bible:
+    "35-year-old male lion with a thick, voluminous golden mane (#D4A853) cascading past his
+    shoulders, amber eyes with distinctive dark rings around the iris, prominent white whiskers,
+    and a broad muscular jaw with visible fangs. Heavily muscled build with defined deltoids and
+    biceps visible through his fitted red Liverpool jersey with gold trim. Black over-ear Sony
+    WH-1000XM5 headphones rest on his mane. Subtle scar above his left eyebrow. Seated at walnut
+    desk, positioned on LEFT of frame, looking right toward conversation partner."
+
+    This character_bible string will be included VERBATIM in every video prompt.
+    </character_bible>
+
+    <vocal_profile>
+    Generate a detailed vocal profile for consistent voice across all video segments. This provides
+    GRANULAR control over voice characteristics that must remain consistent across the entire podcast.
+
+    Fill in ALL six attributes:
+    - ACCENT: Specific regional accent with pronunciation notes (e.g., "thick Liverpudlian accent,
+      drops 'h' sounds, elongates vowels on emphasis, pronounces 'book' as 'buk'")
+    - AGE_RANGE: Voice age matching character maturity (e.g., "mid-40s male voice", "late-30s male")
+    - TONE: Base vocal quality (e.g., "warm baritone with natural rasp", "sharp tenor with gravelly
+      undertones", "deep bass with velvet smoothness")
+    - PACING: Speech rhythm (e.g., "measured, deliberate, pauses for emphasis", "rapid-fire when
+      excited, slows down for serious points", "steady, unhurried cadence")
+    - ENERGY_BASELINE: Default energy level that persists across segments (e.g., "confident but not
+      loud, quiet intensity", "high energy but controlled", "laid-back with occasional bursts")
+    - SPEECH_PATTERNS: Distinctive verbal habits (e.g., "uses 'mate' frequently, trails off when
+      making concessions, voice rises when making predictions", "peppers in Spanish phrases, laughs
+      before disagreeing, emphasizes with repetition")
+
+    These attributes will be used individually in video prompts to ensure voice consistency.
+    </vocal_profile>
+
   schema:
     title: extract_team_animal_output
     description: The animal that represents the football team, its character voice description, and personality based on the fanbase (always returned, inferred from story if no official mascot exists)
@@ -95,7 +145,46 @@ prompt:
       personality_description:
         type: string
         description: A short description (2-3 sentences) of the character's personality traits, based on the characteristics, culture, and behavior of the team's fanbase as described in the search results
+      character_bible:
+        type: string
+        description: |
+          Ultra-detailed visual description (5-8 sentences) for video consistency across all generations.
+          Must include: exact age range, specific fur/skin coloring with color codes, distinctive markings,
+          facial structure details (muzzle shape, eye color, ear positioning), body build specifics,
+          team jersey details with colors, headphones style, accessories, and frame positioning.
+          This MUST be copy-pasted identically across all video generations for character consistency.
+      vocal_profile:
+        type: object
+        description: Structured voice characteristics for consistent voice across all video segments
+        properties:
+          accent:
+            type: string
+            description: Regional accent with specific pronunciation notes (e.g., "thick Liverpudlian accent, drops 'h' sounds, elongates vowels on emphasis")
+          age_range:
+            type: string
+            description: Voice age matching character maturity (e.g., "mid-40s male voice", "late-30s male")
+          tone:
+            type: string
+            description: Base vocal quality (e.g., "warm baritone with natural rasp", "sharp tenor with gravelly undertones")
+          pacing:
+            type: string
+            description: Speech rhythm (e.g., "measured, deliberate, pauses for emphasis", "rapid-fire when excited")
+          energy_baseline:
+            type: string
+            description: Default energy level (e.g., "confident but not loud, quiet intensity", "high energy but controlled")
+          speech_patterns:
+            type: string
+            description: Distinctive verbal habits, filler words, catchphrases (e.g., "uses 'mate' frequently, trails off when making concessions")
+        required:
+          - accent
+          - age_range
+          - tone
+          - pacing
+          - energy_baseline
+          - speech_patterns
     required:
       - animal
       - voice_description
       - personality_description
+      - character_bible
+      - vocal_profile

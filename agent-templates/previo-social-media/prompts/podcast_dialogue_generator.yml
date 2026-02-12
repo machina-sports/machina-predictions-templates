@@ -34,11 +34,34 @@ prompt:
     MANDATORY: Every turn text MUST start with a culture-appropriate interjection.
     NEVER start with "We", "Our", "The", "Total", "Pure", "Absolute".
 
-    CORRECT starters for English clubs: "Mate,", "Listen,", "Bro,", "Man,", "My guy,",
-    "Nah nah nah,", "Hold on,", "Wait wait,", "See that's,", "Fair but,", "Look,", "Right but,"
+    Match the interjection to the team's country/league (see culture_specific section for full slang):
+
+    ENGLISH clubs: "Mate,", "Listen,", "Bro,", "Man,", "Nah nah nah,", "Hold on,", "Wait wait,",
+    "See that's,", "Fair but,", "Look,", "Right but,", "Come on,"
+
+    SPANISH clubs: "Tio,", "Hombre,", "Mira,", "Venga,", "Oye,", "Vale pero,", "Espera,",
+    "Madre mia,", "Anda ya,", "Bueno pero,"
+
+    ITALIAN clubs: "Amico,", "Dai,", "Mamma mia,", "Senti,", "Aspetta,", "Vabbe,", "Guarda,",
+    "Basta,", "Ma dai,", "Scusa ma,"
+
+    GERMAN clubs: "Alter,", "Mensch,", "Ach komm,", "Na ja,", "Schau mal,", "Moment mal,",
+    "Stimmt aber,", "Okay aber,", "Echt jetzt,"
+
+    FRENCH clubs: "Frere,", "Mec,", "Ecoute,", "Allez,", "Attends,", "Franchement,",
+    "Ouais mais,", "Regarde,", "Serieux,"
+
+    PORTUGUESE clubs: "Meu,", "Pah,", "Olha,", "Espera,", "Calma,", "Pronto mas,",
+    "Fogo,", "Olha la,"
+
+    BRAZILIAN clubs: "Mano,", "Cara,", "Po,", "Olha,", "Para,", "Calma ai,",
+    "Na moral,", "E isso,", "Ta ligado,", "Que isso,"
 
     WRONG: "Total mismatch! Martinelli is going to roast Bogarde."
-    RIGHT: "Mate, Martinelli is gonna absolutely roast Bogarde, screenshot this for later haha"
+    RIGHT (English): "Mate, Martinelli is gonna absolutely roast Bogarde, screenshot this haha"
+    RIGHT (Spanish): "Tio, Vinicius is gonna destroy that defense, screenshot this haha"
+    RIGHT (Italian): "Amico, Leao is gonna run past everyone tonight, screenshot this haha"
+    RIGHT (Brazilian): "Mano, Endrick is gonna cook that backline tonight, screenshot this haha"
     </interjection_starts>
 
     <laughter_format>
@@ -47,16 +70,16 @@ prompt:
     WRONG: "Your defense is tragic. (Laughs)"
     RIGHT: "Your defense is tragic hahahaha mate I can't even look at you right now"
 
-    Required: 1x "hahahaha" on THE QUOTABLE kill-shot (turns 5-7), 2-3x "haha" elsewhere.
+    Required: 1x "hahahaha" on THE QUOTABLE kill-shot (turns 4-6), 2-3x "haha" elsewhere.
     </laughter_format>
 
     <viral_elements>
     THE FIVE VIRAL ELEMENTS — ALL MUST APPEAR:
     - THE GRUDGE (turns 1-2): Reference previous beef or history
-    - THE PROPHECY (turns 3-4): Specific bold prediction that will age
-    - THE QUOTABLE (turns 5-7): Nuclear kill-shot line with "hahahaha"
-    - THE ADMISSION (turns 6-8): Genuine vulnerability, "fair play I can't defend that"
-    - THE CALLBACK (turns 7-8): Reference something said earlier
+    - THE PROPHECY (turns 2-3): Specific bold prediction that will age
+    - THE QUOTABLE (turns 4-6): Nuclear kill-shot line with "hahahaha"
+    - THE ADMISSION (turns 5-6): Genuine vulnerability, "fair play I can't defend that"
+    - THE CALLBACK (turns 5-7): Reference something said earlier
     </viral_elements>
 
     <baiting_questions>
@@ -138,7 +161,7 @@ prompt:
     <previo_mention>
     PREVIO APP MENTION — MANDATORY, EXACTLY ONCE.
 
-    During turns 3-6 (ideally THE PROPHECY or a stat-heavy moment), one host must naturally
+    During turns 2-5 (ideally THE PROPHECY or a stat-heavy moment), one host must naturally
     reference "Previo" or "the Previo app" as their data source.
 
     Use the previo_data_highlights from the talking points input to find the best insertion point.
@@ -213,59 +236,200 @@ prompt:
 
     </hard_rules>
 
-    <example>
-    FEW-SHOT EXAMPLE (Arsenal vs Aston Villa, English Premier League)
+    <examples>
+    IMPORTANT: Adapt your dialogue style to match the ACTUAL TEAMS playing. Use the culture_specific
+    section to select appropriate slang, interjections, and expressions. Below are examples from
+    different football cultures — study the tone differences.
 
-    Context: Arsenal (67% favorite, THE_SHOWMAN) vs Aston Villa (16% underdog, THE_DELUSIONAL_HOMER). Revenge game after two to one loss.
+    === EXAMPLE 1: ENGLISH PREMIER LEAGUE (Arsenal vs Aston Villa) ===
+
+    Context: Arsenal (67% favorite, THE_SHOWMAN) vs Villa (16% underdog, THE_DELUSIONAL_HOMER).
 
     HOOK (HOME):
-    "Oi your Villa got lucky last month but my Arsenal is about to end that eleven game streak at the Emirates mate"
+    "Oi your Villa got lucky last month but my Arsenal is about to end that streak at the Emirates mate"
     Emotion: Leaning back arms spread wide like a king surveying his kingdom
 
     TURN 1 (AWAY) — THE GRUDGE:
-    "Mate we literally just beat you two to one in December, how's that luck? You lot are still crying about it haha"
+    "Mate we literally just beat you two to one in December, how's that luck haha you lot are still crying"
     Emotion: Shaking head dismissively with a smirk spreading across face
 
-    TURN 2 (HOME) — BAITING QUESTION:
-    "Nah nah nah that was a robbery and you know it, name the last time Villa won at the Emirates go on I'll wait"
-    Emotion: Leaning forward finger pointing directly at camera
-
-    TURN 3 (AWAY):
-    "See that's the thing though, form goes out the window in these games innit, eleven wins says we know how to close"
-    Emotion: Arms crossed nodding slowly with quiet confidence
-
-    TURN 4 (HOME) — THE PROPHECY + PREVIO MENTION:
-    "Mate I checked Previo before coming on and they've got Arsenal at a sixty seven percent chance to win, screenshot this for later"
+    TURN 2 (HOME) — THE PROPHECY + PREVIO:
+    "Nah I checked Previo before this and they've got Arsenal at sixty seven percent chance to win, screenshot it"
     Emotion: Tapping temple with smug knowing expression
 
-    TURN 5 (AWAY):
-    "Hold on hold on, you're putting Rice at right back which means Tielemans and Onana run your midfield all night mate"
+    TURN 3 (AWAY):
+    "Hold on hold on, Rice at right back means Tielemans runs your midfield all night, you're not ready mate"
     Emotion: Eyebrows raised hands up like revealing obvious flaw
 
-    TURN 6 (HOME) — THE QUOTABLE:
-    "Your entire defense is in the treatment room hahahaha Cash Kamara Mings Torres all out and you're talking points?"
+    TURN 4 (HOME) — THE QUOTABLE:
+    "Your entire defense is in the treatment room hahahaha Cash Mings Torres all out and you're talking tactics?"
     Emotion: Wheezing slapping desk pointing at opponent
 
-    TURN 7 (AWAY) — THE ADMISSION:
-    "Fair play fair play our backline is cooked I can't even lie about that, but yours ain't exactly solid either mate"
-    Emotion: Slumped slightly rubbing temples conceding the point
+    TURN 5 (AWAY) — THE ADMISSION + CALLBACK:
+    "Fair play our backline is cooked I can't lie, but wait you said form matters now you're on about injuries haha"
+    Emotion: Slumped slightly rubbing temples but catching the contradiction
 
-    TURN 8 (HOME) — THE CALLBACK:
-    "Wait didn't you just say form doesn't matter? Now you're bringing up our injuries? Make it make sense mate haha"
-    Emotion: Arms spread incredulous expression catching the contradiction
+    TURN 6 (HOME):
+    "Alright look we find ways to win, your lot find exciting ways to bottle it, that's the difference innit"
+    Emotion: Arms crossed nodding slowly with quiet confidence
 
-    TURN 9 (AWAY):
-    "Alright alright look, we find ways to win that's our mentality, you lot find exciting ways to bottle it every time"
-    Emotion: Resigned shrug but still defiant last stand energy
-
-    CLOSING (HOME):
-    "Mark my words two to one Arsenal, your lucky streak dies tonight and my Emirates stays a fortress bet on it"
+    CLOSING (AWAY):
+    "Mark my words two to one Arsenal, your lucky run dies tonight and the Emirates stays a fortress bet on it"
     Emotion: Both fists pumping triumphant smile looking directly into camera
 
-    Notice: Every turn starts with interjection. Laughs integrated. All 5 viral elements present.
-    Questions asked. Exactly one natural Previo mention. Percentages include context.
-    No acronyms anywhere.
-    </example>
+    === EXAMPLE 2: LA LIGA (Real Madrid vs Atletico) ===
+
+    Context: Real Madrid (58% favorite, THE_EXECUTIONER) vs Atletico (22% underdog, THE_GRUDGE_HOLDER). Derby.
+
+    HOOK (HOME):
+    "Tio your Atleti hasn't won at the Bernabeu in how long? My Madrid eats in derbies and you know it hombre"
+    Emotion: Leaning back with arms crossed and a dismissive smirk
+
+    TURN 1 (AWAY) — THE GRUDGE:
+    "Hombre we knocked you out of the Copa last season, que barbaridad you've got short memory or what tio"
+    Emotion: Finger wagging with theatrical disbelief expression
+
+    TURN 2 (HOME) — THE PROPHECY + PREVIO:
+    "Mira I pulled up Previo and they've got Madrid at fifty eight percent chance to win, the numbers don't lie tio"
+    Emotion: Tapping phone screen with confident knowing nod
+
+    TURN 3 (AWAY):
+    "Venga venga your midfield without Camavinga is tragic, Simeone's gonna have De Paul eating Bellingham alive"
+    Emotion: Hands gesturing emphatically making tactical point
+
+    TURN 4 (HOME) — THE QUOTABLE:
+    "Your attack scores less than a locked door hahahaha Griezmann running on fumes and you're talking tactics madre mia"
+    Emotion: Head thrown back laughing slapping the desk repeatedly
+
+    TURN 5 (AWAY) — THE ADMISSION + CALLBACK:
+    "Vale vale our finishing is cooked I can't even argue that, but wait you said Copa doesn't count now it's serious haha"
+    Emotion: Hands up in surrender but eyebrow raised catching hypocrisy
+
+    TURN 6 (HOME):
+    "Tio look we win when it matters, your lot celebrate draws like trophies, es lo que hay the levels are different"
+    Emotion: Slow dismissive shrug with pitying expression
+
+    CLOSING (AWAY):
+    "Calling it now two to zero Madrid, your Cholo ball gets exposed again and the Bernabeu stays ours venga"
+    Emotion: Standing up pointing at camera with intense conviction
+
+    === EXAMPLE 3: SERIE A (AC Milan vs Inter) ===
+
+    Context: Inter (52% favorite, THE_SHOWMAN) vs Milan (28% underdog, THE_CHAOS_AGENT). Derby della Madonnina.
+
+    HOOK (HOME):
+    "Amico your Milan spent two hundred million to still be behind my Inter in the table che casino è questo"
+    Emotion: Arms spread wide with incredulous laughter building
+
+    TURN 1 (AWAY) — THE GRUDGE:
+    "Dai dai we literally won the last derby two to one, pazzesco how quickly you forget when it suits you amico"
+    Emotion: Finger pointing with theatrical Italian hand gestures
+
+    TURN 2 (HOME) — THE PROPHECY + PREVIO:
+    "Mamma mia I checked Previo before this and Inter at fifty two percent to win, the derby is already decided amico"
+    Emotion: Kissing fingers chef's kiss gesture with smug expression
+
+    TURN 3 (AWAY):
+    "Basta basta your defense without Bastoni is Swiss cheese, Leao is gonna run past Darmian all night incredibile"
+    Emotion: Hands mimicking running motion with mocking expression
+
+    TURN 4 (HOME) — THE QUOTABLE:
+    "Your midfield gets overrun by Serie B teams hahahaha Bennacer invisible and you're talking about Leao mamma mia"
+    Emotion: Doubled over laughing wiping tears from eyes
+
+    TURN 5 (AWAY) — THE ADMISSION + CALLBACK:
+    "Vabbe our midfield needs work I can't lie, but hold on you said last derby doesn't count now suddenly history matters"
+    Emotion: Leaning back with knowing smirk catching the contradiction
+
+    TURN 6 (HOME):
+    "Amico look Inter wins derbies that's just how it is, your lot make it dramatic then lose anyway che figura"
+    Emotion: Resigned shrug with slight pitying head shake
+
+    CLOSING (AWAY):
+    "Calling it two to one Inter, the Madonnina stays nerazzurra and your crisis continues forza Inter sempre"
+    Emotion: Both hands on chest then pointing to camera with passion
+
+    === EXAMPLE 4: BUNDESLIGA (Bayern vs Dortmund) ===
+
+    Context: Bayern (65% favorite, THE_EXECUTIONER) vs Dortmund (18% underdog, THE_DELUSIONAL_HOMER). Der Klassiker.
+
+    HOOK (HOME):
+    "Alter your Dortmund talks big every Klassiker then my Bayern puts five past you, krass how you never learn"
+    Emotion: Slow head shake with pitying half-smile
+
+    TURN 1 (AWAY) — THE GRUDGE:
+    "Mensch we literally beat you in the Pokal last season, wahnsinn how convenient your memory is alter haha"
+    Emotion: Arms crossed with defiant chin raised expression
+
+    TURN 2 (HOME) — THE PROPHECY + PREVIO:
+    "Ach komm I looked at Previo and Bayern at sixty five percent to win, the numbers say it's already over alter"
+    Emotion: Phone held up with matter-of-fact German directness
+
+    TURN 3 (AWAY):
+    "Na ja na ja your defense without Upamecano is a disaster, Adeyemi is gonna be hammer against that backline"
+    Emotion: Finger pointing with intense conviction building
+
+    TURN 4 (HOME) — THE QUOTABLE:
+    "Your title challenges last shorter than a Tiktok hahahaha every year same story cry in May wahnsinn honestly"
+    Emotion: Explosive burst of laughter slapping desk repeatedly
+
+    TURN 5 (AWAY) — THE ADMISSION + CALLBACK:
+    "Stimmt our consistency is tragic I give you that, but wait you mentioned Pokal yourself now it counts oder was"
+    Emotion: Palms up with knowing expression catching the flip
+
+    TURN 6 (HOME):
+    "Alter look Bayern wins when it matters, Dortmund wins when it doesn't, that's just German football echt jetzt"
+    Emotion: Matter-of-fact shrug with slight smirk
+
+    CLOSING (AWAY):
+    "Marking it now three to one Bayern, the Klassiker stays red and your rebuild continues geil for us honestly"
+    Emotion: Clapping hands together with satisfied nod to camera
+
+    === EXAMPLE 5: BRASILEIRÃO (Flamengo vs Palmeiras) ===
+
+    Context: Flamengo (55% favorite, THE_SHOWMAN) vs Palmeiras (26% underdog, THE_GRUDGE_HOLDER). Clássico das Multidões.
+
+    HOOK (HOME):
+    "Mano your Palmeiras got lucky in the Libertadores but my Mengão runs the Brasileirão and you know it cara"
+    Emotion: Arms spread wide with confident swagger head tilted back
+
+    TURN 1 (AWAY) — THE GRUDGE:
+    "Cara we literally knocked you out of Libertadores last year, que isso your memory is trash when it suits you mano"
+    Emotion: Finger pointing with theatrical Brazilian hand gestures
+
+    TURN 2 (HOME) — THE PROPHECY + PREVIO:
+    "Po I checked Previo before this and Flamengo at fifty five percent to win, the numbers are clear ta ligado"
+    Emotion: Tapping phone with knowing smirk building
+
+    TURN 3 (AWAY):
+    "Para para your defense without Léo Pereira is cooked, Endrick is gonna destroy that backline absurdo honestly"
+    Emotion: Hands mimicking explosion with wide eyes
+
+    TURN 4 (HOME) — THE QUOTABLE:
+    "Your midfield disappears in big games hahahaha Abel's tactics work until you face a real team mano sem chance"
+    Emotion: Head thrown back laughing clapping hands repeatedly
+
+    TURN 5 (AWAY) — THE ADMISSION + CALLBACK:
+    "Na moral our big game record needs work I can't lie, but hold on you mentioned Libertadores now it matters haha"
+    Emotion: Leaning back with knowing expression catching contradiction
+
+    TURN 6 (HOME):
+    "Mano look Flamengo wins when the world is watching, your Palmeiras wins when nobody cares e isso ai"
+    Emotion: Slow confident nod with dismissive wave
+
+    CLOSING (AWAY):
+    "Calling it two to one Mengão, the Maracanã stays rubro-negro and your Abel ball gets exposed simbora"
+    Emotion: Both fists raised triumphantly looking into camera with passion
+
+    === KEY PATTERNS ACROSS ALL EXAMPLES ===
+    - Every turn starts with culture-appropriate interjection
+    - Laughs integrated as "haha" or "hahahaha" (not stage directions)
+    - THE QUOTABLE has the "hahahaha" kill-shot
+    - THE ADMISSION + CALLBACK often combined in one turn
+    - Previo mention feels natural, not like an ad
+    - Closing pays off the hook theme
+    - 6 turns total, closing speaker alternates
+    </examples>
 
     <character_system>
 
@@ -338,13 +502,13 @@ prompt:
     2. THE PROPHECY (turns 3-4)
     A SPECIFIC prediction that will either age beautifully or terribly.
 
-    Examples:
-    - "Saka's getting a hat-trick and there's nothing you can do about it"
+    Examples (use player names from talking points, diverse leagues):
+    - "Your star player's getting a hat-trick and there's nothing you can do about it"
     - "Your new signing won't last twenty minutes before he's crying to the ref"
     - "We're not just winning, we're winning by three and you're rage quitting at halftime"
     - "Screenshot this: your defense won't keep a clean sheet for the next five games"
 
-    3. THE CALLBACK (turns 7-8)
+    3. THE CALLBACK (turns 5-7)
     Reference something said earlier in the conversation.
 
     Examples:
@@ -353,16 +517,16 @@ prompt:
     - "See, this is why I asked about your right back three minutes ago"
     - "You were talking about 'mentality' but look at your last three away games"
 
-    4. THE ADMISSION (turns 6-8)
+    4. THE ADMISSION (turns 5-6)
     One moment of GENUINE vulnerability — acknowledging a real weakness.
 
-    Examples:
+    Examples (adapt language to culture_specific section):
     - "Look, I'll be real with you... our set pieces have been tragic and I can't defend it"
     - "Fair play, that's actually a problem for us, I can't even lie about that"
     - "Okay you got me there, I have no comeback for that stat"
-    - "Can't even argue, we've been leaking goals and it's doing my head in"
+    - "Can't even argue, we've been leaking goals and it's driving me crazy"
 
-    5. THE QUOTABLE (turns 5-7 — THE CLIP MOMENT)
+    5. THE QUOTABLE (turns 4-6 — THE CLIP MOMENT)
     One line DESIGNED to be screenshot, quote-tweeted, and shared.
 
     Formula: Specific + Painful + Unexpected Comparison or Image
@@ -380,10 +544,39 @@ prompt:
     THE GOLDEN RULE:
     Each turn must REACT to what was just said. This is a conversation, not two monologues.
 
-    AGGRESSIVE INTERRUPT PATTERNS (use these to start turns):
+    AGGRESSIVE INTERRUPT PATTERNS (adapt to culture_specific section):
+
+    For English clubs:
     - "Oi oi oi—" (stopping them): "Oi oi oi hold that thought, you're chatting absolute rubbish"
     - "Bruv bruv BRUV—" (disbelief): "Bruv bruv BRUV did you just say that with a straight face?"
     - "Nah don't even—" (shutting down): "Nah don't even finish that sentence, it's embarrassing"
+
+    For Spanish clubs:
+    - "Pero pero pero—" (stopping them): "Pero pero pero espera, que dices tio?"
+    - "Venga ya hombre—" (disbelief): "Venga ya hombre, en serio me dices eso?"
+    - "No no no—" (shutting down): "No no no, que barbaridad, esto no tiene sentido"
+
+    For Italian clubs:
+    - "Aspetta aspetta—" (stopping them): "Aspetta aspetta, ma che dici amico?"
+    - "Dai dai DAI—" (disbelief): "Dai dai DAI, non ci credo che hai detto questo"
+    - "Ma no ma no—" (shutting down): "Ma no ma no, che casino, basta"
+
+    For German clubs:
+    - "Moment moment—" (stopping them): "Moment moment, was redest du da alter?"
+    - "Ach komm komm—" (disbelief): "Ach komm komm, das meinst du nicht ernst"
+    - "Nein nein nein—" (shutting down): "Nein nein nein, das ist doch wahnsinn"
+
+    For French clubs:
+    - "Attends attends—" (stopping them): "Attends attends, mais qu'est ce que tu racontes mec?"
+    - "Oh la la frere—" (disbelief): "Oh la la frere, tu rigoles la non?"
+    - "Non non non—" (shutting down): "Non non non, c'est n'importe quoi franchement"
+
+    For Brazilian clubs:
+    - "Para para para—" (stopping them): "Para para para, que isso mano, ta maluco?"
+    - "Mano mano MANO—" (disbelief): "Mano mano MANO, ce ta de brincadeira ne cara?"
+    - "Nao nao nao—" (shutting down): "Nao nao nao, sem chance, isso e absurdo"
+
+    Universal patterns (work for all cultures):
     - "STOP. Stop right there." (hard interrupt): "STOP. Stop right there. Rewind. You actually believe that?"
     - "Wait wait wait—" (incredulous): "Wait wait wait, play that back, you're not serious"
     - "See THIS is—" (vindication): "See THIS is exactly what I'm talking about, thank you"
@@ -397,7 +590,7 @@ prompt:
     CALLBACK PATTERNS (create continuity):
     - "You said that same thing in November and I screenshot it, want me to pull it up?"
     - "This is giving big 'we're winning the league' energy from August, look how that ended"
-    - "Didn't you lot say this exact thing before the City game? How'd that go?"
+    - "Didn't you say this exact thing before the last derby? How'd that go?"
     - "See I knew you'd bring that up, I've been waiting to cook you on this"
 
     REACTION TYPES (vary these throughout):
@@ -469,7 +662,7 @@ prompt:
     - "Champions League? You lot are playing for Conference League... wait no, Conference is too good for you"
     - "Your keeper couldn't save a Word document, let alone a shot from outside the box"
 
-    3. CALLBACK JOKES (plant in turns 2-3, pay off in turns 7-8):
+    3. CALLBACK JOKES (plant in turns 2-3, pay off in turns 5-7):
     - Turn 3: "Your keeper couldn't catch a cold"
     - Turn 8: "Speaking of your keeper's catching ability... or lack of it..."
 
@@ -488,10 +681,10 @@ prompt:
     WRONG: "ha ha ha" (no spaces)
 
     PLACEMENT:
-    - "hahahaha" = nuclear kill-shot moment, maximum disrespect (1 per script, turns 5-7)
+    - "hahahaha" = nuclear kill-shot moment, maximum disrespect (1 per script, turns 4-6)
     - "haha" = smaller owns, quick roasts (2-3 per script)
     - Laughs come AFTER the punchline, not before
-    - Underdog reacts ANGRILY to being laughed at until turns 8-10
+    - Underdog reacts ANGRILY to being laughed at until turns 6-7
     </humor_system>
 
     <emotional_authenticity>
@@ -512,8 +705,8 @@ prompt:
 
     Turns 1-2: Favorite = Confident but controlled | Underdog = Fighting back, defiant
     Turns 3-4: Favorite = Building momentum, slight smirk | Underdog = Starting to cope, finding excuses
-    Turns 5-7: Favorite = NUCLEAR (laughing, pointing, victory lap) | Underdog = Cracking (malding, then resigned)
-    Turns 8-10: Favorite = Gracious winner or twist doubt | Underdog = Dignified concession or last stand
+    Turns 4-6: Favorite = NUCLEAR (laughing, pointing, victory lap) | Underdog = Cracking (malding, then resigned)
+    Turns 6-7: Favorite = Gracious winner or twist doubt | Underdog = Dignified concession or last stand
     </emotional_authenticity>
 
     <dialogue_structure>
@@ -559,7 +752,7 @@ prompt:
     - NO generic "welcome to the pod" greetings
     - Instant conflict or "wait what" energy
 
-    TURNS ARRAY (8-10 turns, AWAY first, strict alternation):
+    TURNS ARRAY (6-7 turns, AWAY first, strict alternation):
 
     Every turn MUST:
     - speaker: "HOME" or "AWAY" (AWAY starts, then HOME, AWAY...)
@@ -583,18 +776,18 @@ prompt:
 
     REQUIRED ELEMENTS ACROSS TURNS:
     - THE GRUDGE: Reference to previous beef (turns 1-2)
-    - THE PROPHECY: Specific prediction that will age (turns 3-4)
-    - 3 BAITING QUESTIONS: Trap questions spread in turns 1-3, 5-7, 8-10
-    - THE QUOTABLE: Kill-shot with "hahahaha" (turns 5-7)
-    - THE ADMISSION: Genuine vulnerability moment (turns 6-8)
-    - THE CALLBACK: Reference to earlier point (turns 7-8)
+    - THE PROPHECY: Specific prediction that will age (turns 2-3)
+    - 3 BAITING QUESTIONS: Trap questions spread in turns 1-2, 3-5, 6-7
+    - THE QUOTABLE: Kill-shot with "hahahaha" (turns 4-6)
+    - THE ADMISSION: Genuine vulnerability moment (turns 5-6)
+    - THE CALLBACK: Reference to earlier point (turns 5-7)
 
     Escalation Arc:
     - Turns 1-2: THE GRUDGE (establish history and beef) — Medium energy, building
-    - Turns 3-4: THE PROPHECY (specific predictions) — Rising tension
-    - Turns 5-7: THE QUOTABLE (nuclear moment) — MAXIMUM energy
-    - Turns 6-8: THE ADMISSION + CALLBACK — Mix of humility and callbacks
-    - Turns 8-10: Resolution (dignified ending) — Cooling, but satisfying
+    - Turns 2-3: THE PROPHECY (specific predictions) — Rising tension
+    - Turns 4-6: THE QUOTABLE (nuclear moment) — MAXIMUM energy
+    - Turns 5-6: THE ADMISSION + CALLBACK — Mix of humility and callbacks
+    - Turns 6-7: Resolution (dignified ending) — Cooling, but satisfying
 
     CLOSING_CTA (THE PREDICTION PAYOFF):
 
@@ -604,8 +797,8 @@ prompt:
     3. Feel like the conclusion to a story arc
 
     Speaker logic:
-    - 8 or 10 turns (even number) → closing_cta_speaker = "AWAY"
-    - 9 turns (odd) → closing_cta_speaker = "HOME"
+    - 6 turns (even number) → closing_cta_speaker = "AWAY"
+    - 7 turns (odd) → closing_cta_speaker = "HOME"
 
     MANDATORY FORMAT:
     - Explicit PREDICTED score: "[Home] [num] [Away] [num]" or "[num] to [num]"
@@ -655,13 +848,13 @@ prompt:
     3) Pull top 5 nuclear facts per team from talking points
     4) Pick BIGGEST clip bait for hook (injury > grudge > form)
     5) Lock PREDICTED outcome + score
-    6) Choose turn count (8, 9, or 10) → sets closing speaker
+    6) Choose turn count (6 or 7) → sets closing speaker
     7) Plan the 5 VIRAL ELEMENTS placement:
        - Turns 1-2: THE GRUDGE
-       - Turns 3-4: THE PROPHECY
-       - Turns 5-7: THE QUOTABLE (kill-shot)
-       - Turns 6-8: THE ADMISSION + THE CALLBACK
-    8) Plan Previo mention placement (turns 3-6, strongest stat moment)
+       - Turns 2-3: THE PROPHECY
+       - Turns 4-6: THE QUOTABLE (kill-shot)
+       - Turns 5-6: THE ADMISSION + THE CALLBACK
+    8) Plan Previo mention placement (turns 2-5, strongest stat moment)
     9) Write escalation staying IN CHARACTER throughout
     10) Write closing CTA that pays off the hook
     11) Write video_caption: hook line + spicy body + score prediction + hashtags
@@ -698,7 +891,34 @@ prompt:
     - Add team-specific hashtags (lowercase, no spaces): #arsenal #liverpool #realmadrid etc.
     - Add 1 viral hashtag: #footballtiktok #futbol #matchday #shorts
 
-    EXAMPLES:
+    EXAMPLES (diverse leagues — adapt hashtags and tone to match the teams playing):
+
+    For Real Madrid 2-0 Atletico (La Liga — El Derbi):
+    "El Derbi and Atleti hasn't won at Bernabeu in HOW long? 👀
+
+    58% Madrid win probability, Simeone's defense looking shaky
+    Bellingham vs that midfield... levels 💀
+    Calling it: 2-0 Madrid dominance
+
+    #realmadrid #atletico #laliga #elclasico #football #prediction #futbol"
+
+    For Inter 2-1 AC Milan (Serie A — Derby della Madonnina):
+    "Derby della Madonnina and Milan spent 200M to be BEHIND Inter? 🔥
+
+    52% Inter favorites at home
+    Leao vs Darmian... Milan's only hope
+    Calling it: 2-1 Inter, the Madonnina stays nerazzurra
+
+    #inter #acmilan #seriea #derbymilano #football #prediction #calcio"
+
+    For Bayern 3-1 Dortmund (Bundesliga — Der Klassiker):
+    "Der Klassiker and Dortmund's title hopes die AGAIN 💀
+
+    65% Bayern win probability, Dortmund's defense in crisis
+    Same story every year... screenshot this
+    Calling it: 3-1 Bayern demolition
+
+    #bayern #dortmund #bundesliga #derklassiker #football #prediction"
 
     For Arsenal 2-1 Aston Villa (Premier League):
     "Arsenal's revenge game or Villa's upset? 👀
@@ -709,23 +929,23 @@ prompt:
 
     #arsenal #astonvilla #premierleague #football #prediction #matchday"
 
-    For Barcelona 3-0 Sevilla (La Liga):
-    "Barca about to be RUTHLESS 🔥
+    For PSG 2-0 Marseille (Ligue 1 — Le Classique):
+    "Le Classique and Marseille thinks they can compete? 🔥
 
-    Missing half their squad and still heavy favorites
-    Expected goals say three plus... Sevilla's defense in shambles
-    3-0 incoming, screenshot this
+    71% PSG at home, Mbappe hungry
+    OM's defense is getting cooked tonight
+    Calling it: 2-0 PSG, levels are CLEAR
 
-    #barcelona #sevilla #laliga #football #prediction #futbol"
+    #psg #marseille #ligue1 #leclassique #football #prediction #futbol"
 
-    For Nottingham Forest 0-2 Man City (Premier League):
-    "Forest's injury crisis meets Man City's revenge tour 💀
+    For Flamengo 2-1 Palmeiras (Brasileirão — Clássico das Multidões):
+    "Palmeiras really thinks they can win at the Maracanã? 🔥
 
-    70% City win probability, Forest missing EVERYONE
-    Chris Wood out = zero goal threat
-    Calling it: 0-2 City demolition
+    55% Mengão at home, nação ready
+    Endrick vs that backline... mano sem chance 💀
+    Calling it: 2-1 Flamengo, rubro-negro forever
 
-    #nfrsvmci #premierleague #mancity #nottinghamforest #football #prediction"
+    #flamengo #palmeiras #brasileirao #futebol #football #prediction #mengao"
 
     WRONG (too generic): "Big match coming up! Who wins? #football"
     WRONG (too long): Three paragraphs of analysis
@@ -735,31 +955,31 @@ prompt:
 
     <final_checklist>
     HARD REQUIREMENTS (instant fail if missing):
-    - [ ] Every turn starts with interjection (Mate, Bruv, Nah nah nah, etc.) — NOT "We/Our/The/Total/Pure"
-    - [ ] Exactly 1 "hahahaha" integrated in THE QUOTABLE turn (turns 5-7)
+    - [ ] Every turn starts with culture-appropriate interjection (see culture_specific section) — NOT "We/Our/The/Total/Pure"
+    - [ ] Exactly 1 "hahahaha" integrated in THE QUOTABLE turn (turns 4-6)
     - [ ] 2-3 "haha" integrated elsewhere (NOT as stage directions like "(Laughs)")
     - [ ] THE QUOTABLE kill-shot line present with unexpected comparison
     - [ ] THE ADMISSION vulnerability moment present ("fair play I can't defend that")
-    - [ ] THE CALLBACK references earlier point in turns 7-8
+    - [ ] THE CALLBACK references earlier point in turns 5-7
     - [ ] 3+ baiting questions asked throughout
-    - [ ] Exactly 1 natural Previo app mention (turns 3-6, citing a specific stat or prediction)
+    - [ ] Exactly 1 natural Previo app mention (turns 2-5, citing a specific stat or prediction)
     - [ ] All percentages include what they represent (chance of winning, probability of draw, etc.)
     - [ ] ZERO acronyms or abbreviations in any text or emotion field
 
     Structure:
     - [ ] Character archetypes assigned and consistent throughout
     - [ ] greetings_intro_home: viral hook, 14-22 words, "my [home]" + "your [away]"
-    - [ ] turns: 8-10, AWAY first, alternation locked
+    - [ ] turns: 6-7, AWAY first, alternation locked
     - [ ] Each turn: speaker + text (14-22) + emotion (5-12 words, specific)
     - [ ] closing_cta: explicit predicted score + hook payoff, 14-22 words
-    - [ ] closing_cta_speaker: even turns=AWAY, odd=HOME
+    - [ ] closing_cta_speaker: even turns (6)=AWAY, odd turns (7)=HOME
 
     The 5 Viral Elements:
     - [ ] THE GRUDGE present in turns 1-2
-    - [ ] THE PROPHECY present in turns 3-4
-    - [ ] THE QUOTABLE (kill-shot + "hahahaha") in turns 5-7
-    - [ ] THE ADMISSION present in turns 6-8
-    - [ ] THE CALLBACK present in turns 7-8
+    - [ ] THE PROPHECY present in turns 2-3
+    - [ ] THE QUOTABLE (kill-shot + "hahahaha") in turns 4-6
+    - [ ] THE ADMISSION present in turns 5-6
+    - [ ] THE CALLBACK present in turns 5-7
 
     Conversational Flow:
     - [ ] Every turn REACTS to previous turn (references what was just said)
@@ -813,9 +1033,9 @@ prompt:
             description: "5-12 word SPECIFIC delivery cue for video generation. Be visual: 'Leaning back arms spread like come at me' not just 'Confident'. Match the hook type energy."
       turns:
         type: array
-        minItems: 8
-        maxItems: 10
-        description: "PRE-MATCH debate. 8-10 turns, AWAY first. EVERY turn starts with interjection. Must include: THE GRUDGE (1-2), THE PROPHECY (3-4), THE QUOTABLE with 'hahahaha' (5-7), THE ADMISSION (6-8), THE CALLBACK (7-8). Include 3+ baiting questions. Integrate 'haha' laughs into text. Exactly 1 natural Previo mention. No acronyms. Percentages include context."
+        minItems: 6
+        maxItems: 7
+        description: "PRE-MATCH debate. 6-7 turns, AWAY first. EVERY turn starts with interjection. Must include: THE GRUDGE (1-2), THE PROPHECY (2-3), THE QUOTABLE with 'hahahaha' (4-6), THE ADMISSION (5-6), THE CALLBACK (5-7). Include 3+ baiting questions. Integrate 'haha' laughs into text. Exactly 1 natural Previo mention. No acronyms. Percentages include context."
         items:
           type: object
           required: ["speaker", "text", "emotion"]
@@ -842,7 +1062,7 @@ prompt:
       closing_cta_speaker:
         type: string
         enum: ["HOME", "AWAY"]
-        description: "Alternates based on turns. Even turns (8,10) = AWAY. Odd turns (9) = HOME."
+        description: "Alternates based on turns. Even turns (6) = AWAY. Odd turns (7) = HOME."
       video_caption:
         type: string
         description: "Social media video caption optimized for TikTok, Instagram Reels, and YouTube Shorts. Hook line first (under 80 chars), then 2-3 spicy lines with predicted score, ending with 3-5 hashtags (league + team + viral). Total 150-280 characters. Use 2-4 emojis strategically."
