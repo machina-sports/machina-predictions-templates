@@ -900,15 +900,22 @@ prompt:
        topic 2 is "home form," turn 1 should cover one and turn 3 should cover the other, not both rehashing
        the same "B-team" angle.
 
-    2. NAME EVERY KEY PLAYER mentioned in the talking_points. If the input mentions Depay, Yuri Alberto, AND
-       Garro as absences, ALL THREE must appear in the dialogue — not just one. Players are what fans connect
-       with. A turn that says "your stars are missing" is FILLER. A turn that says "no Depay, no Yuri Alberto,
-       no Garro — who is creating anything?" is SPECIFIC and engaging.
+    2. NAME EVERY KEY PLAYER mentioned in the talking_points — not "most", not "some", ALL OF THEM.
+       Scan every talking_point topic for player names. If Depay, Yuri Alberto, AND Garro are mentioned,
+       ALL THREE must appear BY NAME in the dialogue. Do not combine them as "your stars" or "the big names."
+       Fans connect with specific players — listing them by name IS the engagement.
+       BAD: "without Memphis or Garro" (misses Yuri Alberto)
+       GOOD: "no Depay, no Yuri Alberto, no Garro — who is creating anything?"
 
-    3. USE BOTH TEAMS' KEY STATS. The talking_points contain stats for both sides (win probabilities, xG,
-       home goals average, draw probability, etc.). Both speakers should weaponize their own stats AND attack
-       the opponent's. If the home team averages 1.7 goals/game at home, the HOME speaker MUST flex that number.
-       If the away team has only 11% win probability, the AWAY speaker should express outrage at the disrespect.
+    3. USE ALL KEY STATS FROM BOTH TEAMS. Scan the talking_points for EVERY number: win probabilities, xG,
+       home goals average, draw probability, etc. Each stat must appear in at least one turn.
+       CHECKLIST — verify EACH of these appears somewhere in the dialogue:
+       - Home win probability (e.g., "sixty-four percent")
+       - Away win probability (e.g., "eleven percent")
+       - Draw probability (e.g., "twenty-five percent")
+       - Expected goals if mentioned (e.g., "zero point four eight expected goals")
+       - Home goals average if mentioned (e.g., "one point seven goals per game at home")
+       If a stat exists in the talking_points and does NOT appear in the dialogue, you have missed data.
 
     4. USE THE GRUDGE_SUMMARY. It exists for a reason — it's the narrative hook. THE GRUDGE viral element (turns
        1-2) must reference specific details from grudge_summary, not generic "we always beat you" filler.
@@ -1092,8 +1099,8 @@ prompt:
 
     Data Utilization (CRITICAL — filler kills engagement):
     - [ ] At least 4 of 5 talking_point topics are covered across the turns
-    - [ ] ALL key player names from talking_points appear in the dialogue (not just one)
-    - [ ] Both teams' key stats are used (win %, xG, home goals avg, draw %, etc.)
+    - [ ] PLAYER AUDIT: List every player name from talking_points. Verify EACH appears BY NAME in dialogue. If any are missing, add them.
+    - [ ] STAT AUDIT: List every stat from talking_points (home win %, away win %, draw %, xG, home goals avg). Verify EACH appears as spoken words in dialogue. If any are missing, add them.
     - [ ] grudge_summary details appear in THE GRUDGE turns (1-2)
     - [ ] Every turn contains at least 1 specific reference (player name, stat, or talking_point detail)
     - [ ] No two consecutive turns repeat the same argument angle
@@ -1153,7 +1160,7 @@ prompt:
         type: array
         minItems: 6
         maxItems: 7
-        description: "PRE-MATCH debate. 6-7 turns, AWAY first. EVERY turn starts with interjection. Must include: THE GRUDGE (1-2), THE PROPHECY (2-3), THE QUOTABLE with 'hahahaha' (4-6), THE ADMISSION (5-6), THE CALLBACK (5-7). Include 3+ baiting questions. Integrate 'haha' laughs into text. Exactly 1 natural Previo mention. No acronyms. Percentages include context."
+        description: "PRE-MATCH debate. 6-7 turns, AWAY first. EVERY turn starts with interjection. Must include: THE GRUDGE (1-2), THE PROPHECY (2-3), THE QUOTABLE with 'hahahaha' (4-6), THE ADMISSION (5-6), THE CALLBACK (5-7). Include 3+ baiting questions. Integrate 'haha' laughs into text. Exactly 1 natural Previo mention. No acronyms. Percentages include context. DATA RULE: Cover at least 4 of the 5 talking_point topics across turns (each turn = different topic). Name ALL key players from talking_points (e.g., if Depay, Yuri Alberto, Garro are mentioned, ALL THREE must appear). Every turn MUST contain at least one specific stat, player name, or data point from the input."
         items:
           type: object
           required: ["speaker", "text", "emotion"]
@@ -1163,7 +1170,7 @@ prompt:
               enum: ["HOME", "AWAY"]
             text:
               type: string
-              description: "14-22 words. MUST start with a culture-appropriate interjection from the speaker's COUNTRY (e.g., Brazilian: 'Mano,', 'Cara,', 'Po,'; Spanish: 'Tio,', 'Hombre,'; Italian: 'Amico,', 'Dai,'; English: 'Mate,', 'Bruv,' — NEVER We/Our/The/Total/Pure). REACT to previous turn. Integrate 'haha' or 'hahahaha' on punchlines. Include baiting questions. No acronyms. Percentages must include context."
+              description: "14-22 words. MUST start with a culture-appropriate interjection from the speaker's COUNTRY (e.g., Brazilian: 'Mano,', 'Cara,', 'Po,'; Spanish: 'Tio,', 'Hombre,'; Italian: 'Amico,', 'Dai,'; English: 'Mate,', 'Bruv,' — NEVER We/Our/The/Total/Pure). REACT to previous turn. Integrate 'haha' or 'hahahaha' on punchlines. Include baiting questions. No acronyms. Percentages must include context. MUST contain at least 1 specific data reference: a player name, a stat (win %, xG, goals avg), or a direct talking_point detail. If a turn has ZERO specific data from the input, it is FILLER — rewrite it."
             emotion:
               type: string
               description: "5-12 word SPECIFIC delivery cue. Be visual and physical: 'Slapping desk, wheezing, pointing at camera' not just 'Laughing'. Match the turn's place in escalation arc."
