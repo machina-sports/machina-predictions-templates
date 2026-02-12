@@ -850,15 +850,30 @@ prompt:
     MANDATORY FORMAT:
     - Explicit PREDICTED score: "[Home] [num] [Away] [num]" or "[num] to [num]"
     - Reference the hook theme (odds, injuries, stats, fraud, etc.)
-    - Use prediction language: "calling it", "gonna be", "mark my words", "bet on it"
     - 14-22 words
 
+    CRITICAL — TONE DEPENDS ON WHETHER THE CLOSING SPEAKER'S TEAM WINS OR LOSES IN THE PREDICTION:
+
+    If the closing speaker's team is the PROJECTED WINNER:
+    - Use CONFIDENT language: "calling it", "mark my words", "bet on it", "screenshot this"
+    - Triumphant energy — they are claiming victory
+    - Examples: "Mark my words [score], your squad has no answer for us"
+    - Examples: "Calling it [score], the data backs us and so does reality"
+
+    If the closing speaker's team is the PROJECTED LOSER:
+    - NEVER use "mark my words" or "calling it" to predict their own loss
+    - Use DEFIANT ACCEPTANCE: acknowledge the prediction but refuse to surrender hope
+    - The tone is "I see the numbers, but I still believe" — NOT celebrating their own defeat
+    - Examples: "Fine, the models say [score] against us, but I have seen crazier upsets and tonight could be one"
+    - Examples: "The data says [score] your way, but this shirt has pulled off miracles before, do not count us out"
+    - Examples: "Okay [score] is what they are predicting, but football does not care about percentages, we show up and fight"
+
     HOOK → PAYOFF ALIGNMENT (must match):
-    - CONTROVERSY hook → Payoff: "Still waiting for that trophy, [score], screenshot secured"
-    - SELF-DEPRECATION hook → Payoff: "Both fraudulent as predicted, [score], we're all losers here"
-    - CALLOUT hook → Payoff: "The 'we go again' crowd goes home sad, [score], called it"
-    - INJURY APOCALYPSE hook → Payoff: "Hospital FC gets buried, [score], they needed a full squad"
-    - GRUDGE hook → Payoff: "History repeats, [score], some things never change"
+    - CONTROVERSY hook → Payoff references the controversy theme
+    - SELF-DEPRECATION hook → Payoff: mutual suffering energy
+    - CALLOUT hook → Payoff references the original callout
+    - INJURY APOCALYPSE hook → Payoff references the injury crisis
+    - GRUDGE hook → Payoff: "History repeats" or "history gets rewritten"
     </dialogue_structure>
 
     <technical_requirements>
@@ -1103,7 +1118,7 @@ prompt:
         properties:
           text:
             type: string
-            description: "THE PREDICTION PAYOFF. EXPLICIT PREDICTED SCORE with prediction language: 'calling it [score]', 'mark my words [score]'. CALLBACK to opening hook theme. 14-22 words. No acronyms."
+            description: "THE PREDICTION PAYOFF. EXPLICIT PREDICTED SCORE + CALLBACK to hook theme. 14-22 words. No acronyms. TONE: If closing speaker's team is projected WINNER → confident ('mark my words [score]', 'calling it [score]'). If closing speaker's team is projected LOSER → defiant acceptance ('the models say [score] but I still believe', 'fine [score] is the prediction but do not count us out')."
           emotion:
             type: string
             description: "5-12 word SPECIFIC delivery cue for video generation. Match predicted outcome: win = triumphant, loss = dignified concession, draw = mutual exasperation. Be visual."
