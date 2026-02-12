@@ -92,9 +92,10 @@ prompt:
       distinctive markings, facial structure details (muzzle shape, eye color with specifics like
       "amber eyes with dark rings", ear positioning, whisker details)
     - BODY BUILD: Muscular definition details, body proportions, any unique physical identifiers
-    - WARDROBE LOCK: Exact clothing description including "fitted [team color] team jersey with
-      [accent color] trim, black over-ear Sony WH-1000XM5 headphones, [any accessories like chains,
-      watches, etc.]"
+    - WARDROBE LOCK: Exact clothing description including "FULL short-sleeved fitted [team color] team
+      football jersey with [accent color] trim that COMPLETELY COVERS the entire torso and upper arms
+      (standard football shirt — NOT a tank top, NOT a vest, NOT sleeveless), black over-ear Sony
+      WH-1000XM5 headphones, [any accessories like chains, watches, etc.]"
     - DISTINCTIVE FEATURES: Scars, unique markings, fur patterns, any visual identifiers that
       differentiate this character
     - POSE BASELINE: "Seated at walnut desk, positioned on [LEFT for home/RIGHT for away] of frame"
@@ -103,7 +104,8 @@ prompt:
     "35-year-old male lion with a thick, voluminous golden mane (#D4A853) cascading past his
     shoulders, amber eyes with distinctive dark rings around the iris, prominent white whiskers,
     and a broad muscular jaw with visible fangs. Heavily muscled build with defined deltoids and
-    biceps visible through his fitted red Liverpool jersey with gold trim. Black over-ear Sony
+    biceps visible through his FULL short-sleeved fitted red Liverpool football jersey with gold
+    trim that completely covers his torso and upper arms. Black over-ear Sony
     WH-1000XM5 headphones rest on his mane. Subtle scar above his left eyebrow. Seated at walnut
     desk, positioned on LEFT of frame, looking right toward conversation partner."
 
