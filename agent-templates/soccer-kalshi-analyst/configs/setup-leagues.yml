@@ -36,6 +36,13 @@ workflow:
                 "league_name": "Brasileirão",
                 "title": "Brazilian Brasileirão",
                 "enabled": True
+              },
+              {
+                "league_id": "475",
+                "series_ticker": "",
+                "league_name": "Paulista A1",
+                "title": "Brazilian Paulista - A1",
+                "enabled": True
               }
             ]
           }
@@ -96,6 +103,13 @@ workflow:
                 "league_name": "Brasileirão",
                 "title": "Brazilian Brasileirão",
                 "enabled": True
+              },
+              {
+                "league_id": "475",
+                "series_ticker": "",
+                "league_name": "Paulista A1",
+                "title": "Brazilian Paulista - A1",
+                "enabled": True
               }
             ]
           }
@@ -140,6 +154,13 @@ workflow:
                 "league_name": "Bundesliga",
                 "title": "German Bundesliga",
                 "season": "2025",
+                "enabled": True
+              },
+              {
+                "league_id": "475",
+                "league_name": "Paulista A1",
+                "title": "Brazilian Paulista - A1",
+                "season": "2026",
                 "enabled": True
               }
             ]
@@ -205,6 +226,13 @@ workflow:
                 "league_id": "71",
                 "league_name": "Brasileirão",
                 "title": "Brazilian Brasileirão",
+                "season": "2026",
+                "enabled": True
+              },
+              {
+                "league_id": "475",
+                "league_name": "Paulista A1",
+                "title": "Brazilian Paulista - A1",
                 "season": "2026",
                 "enabled": True
               }
