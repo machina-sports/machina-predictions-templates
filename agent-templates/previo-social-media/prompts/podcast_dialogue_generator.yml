@@ -214,11 +214,11 @@ prompt:
 
     Use the previo_data_highlights from the talking points input to find the best insertion point.
 
-    CORRECT (natural, fan citing their source):
-    - "Mate I was looking at Previo before this and they've got your lot at only a sixteen percent chance to win, that's brutal"
-    - "Hold on, the Previo app has the expected goals at two point three for us, your defense is cooked"
-    - "Bro according to Previo there's a sixty seven percent chance we win this match, the numbers don't lie"
-    - "See that's the thing, I pulled up Previo and your expected goals against is tragic this season"
+    CORRECT (natural, fan citing their source — adapt slang to speaker's country):
+    - English: "Mate I was looking at Previo before this and they've got your lot at only a sixteen percent chance to win, that's brutal"
+    - Brazilian: "Mano eu abri o Previo antes e your team has only a sixteen percent chance to win, sem chance cara"
+    - Spanish: "Tio mira I pulled up Previo and they've got your team at only sixteen percent chance to win, madre mia"
+    - Italian: "Amico I checked Previo and your team has only a sixteen percent chance to win, incredibile honestly"
 
     WRONG (forced ad):
     - "As our sponsor Previo would say..."
@@ -1093,7 +1093,7 @@ prompt:
               enum: ["HOME", "AWAY"]
             text:
               type: string
-              description: "14-22 words. MUST start with interjection (Mate, Bruv, Nah nah nah, Hold on, See that's, Fair but — NEVER We/Our/The/Total/Pure). REACT to previous turn. Integrate 'haha' or 'hahahaha' on punchlines. Include baiting questions. No acronyms. Percentages must include context."
+              description: "14-22 words. MUST start with a culture-appropriate interjection from the speaker's COUNTRY (e.g., Brazilian: 'Mano,', 'Cara,', 'Po,'; Spanish: 'Tio,', 'Hombre,'; Italian: 'Amico,', 'Dai,'; English: 'Mate,', 'Bruv,' — NEVER We/Our/The/Total/Pure). REACT to previous turn. Integrate 'haha' or 'hahahaha' on punchlines. Include baiting questions. No acronyms. Percentages must include context."
             emotion:
               type: string
               description: "5-12 word SPECIFIC delivery cue. Be visual and physical: 'Slapping desk, wheezing, pointing at camera' not just 'Laughing'. Match the turn's place in escalation arc."
