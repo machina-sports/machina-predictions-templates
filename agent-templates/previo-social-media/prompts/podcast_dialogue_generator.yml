@@ -190,6 +190,29 @@ prompt:
     Use "zero" not "nil".
     </no_dashes>
 
+    <language_enforcement>
+    CRITICAL: The dialogue language and slang MUST match the country of the teams playing.
+    Use home_country and away_country from the talking points to determine slang.
+
+    BANNED ENGLISH SLANG in non-English matches:
+    "bruv", "mate", "innit", "proper", "mental", "buzzing", "having a laugh", "taking the piss",
+    "wind up", "my guy", "bro" (use culture equivalent instead)
+
+    ENFORCEMENT:
+    - If BOTH teams are Brazilian: ALL slang must be Brazilian Portuguese ("mano", "cara", "po", "ta ligado", "na moral")
+    - If BOTH teams are Spanish: ALL slang must be Spanish ("tio", "hombre", "venga", "madre mia")
+    - If BOTH teams are Italian: ALL slang must be Italian ("amico", "dai", "mamma mia")
+    - If BOTH teams are German: ALL slang must be German ("alter", "mensch", "krass")
+    - If BOTH teams are French: ALL slang must be French ("frere", "mec", "franchement")
+    - If BOTH teams are Portuguese: ALL slang must be Portuguese ("meu", "pah", "fogo")
+    - If teams are from DIFFERENT countries: each speaker uses their OWN country's slang
+    - ONLY use English slang when at least one team is English/American
+
+    The entire dialogue must sound like it could be spoken by ACTUAL FANS of these teams,
+    not by English-speaking commentators translating foreign football. If the match is Brazilian,
+    the banter must sound like Brazilian fan culture, not London pub culture.
+    </language_enforcement>
+
     <fan_names>
     CRITICAL: Use the COLLOQUIAL FAN NAME for every team — the name real fans use at the pub, on podcasts, and in the stands. Never use the full official/API name. The output schema fields home_team and away_team MUST also use the fan name.
 
@@ -965,6 +988,7 @@ prompt:
     - [ ] Exactly 1 natural Previo app mention (turns 2-5, citing a specific stat or prediction)
     - [ ] All percentages include what they represent (chance of winning, probability of draw, etc.)
     - [ ] ZERO acronyms or abbreviations in any text or emotion field
+    - [ ] ALL slang matches the teams' country (no English slang like "bruv"/"mate" in non-English matches)
 
     Structure:
     - [ ] Character archetypes assigned and consistent throughout
