@@ -25,15 +25,17 @@ prompt:
     - Bears: grizzly, polar bear, brown bear (humanoid posture, expressive)
     - Canines: wolf, bulldog, husky, german shepherd (very expressive mouths/eyes)
     - Bovines: bull, buffalo, bison (powerful presence, workable faces)
-    - Other mammals: fox, boar/warthog, rhino, hippo, horse/stallion, ram
+    - Other mammals: fox, boar/warthog, rhino, hippo, ram
 
     BANNED — Cannot animate realistic speaking:
+    - All equines (horse, stallion, mare, pony, zebra) — elongated snouts produce uncanny teeth/mouth artifacts in video
     - All birds (eagle, hawk, rooster, parrot, owl, etc.) — beaks cannot form human words
     - All reptiles (crocodile, snake, lizard, chameleon, etc.) — rigid faces, no expression
     - All fish and marine life (shark, dolphin, etc.) — no facial musculature for speech
     - All insects and arachnids — alien features, impossible lip sync
 
     FALLBACK RULE: If the team's official mascot or symbol is a banned animal, you MUST infer the closest mammal that shares the same identity traits. Examples:
+    - Horse/stallion (speed, power, grace) → bull or ram
     - Eagle/hawk (pride, power, aerial dominance) → lion or panther
     - Rooster (aggression, dawn, fighting spirit) → bull or wolf
     - Snake (cunning, danger) → panther or fox
@@ -48,7 +50,7 @@ prompt:
     - Characteristics described (strength, speed, aggression, elegance, etc.)
     - Historical or mythological references
     - The overall story and narrative about the team
-    - IMPORTANT: The animal character is ALWAYS MALE — specify the male version of the animal (e.g., "male lion", "bull" instead of "cow", "stallion" instead of "mare", etc.)
+    - IMPORTANT: The animal character is ALWAYS MALE — specify the male version of the animal (e.g., "male lion", "bull" instead of "cow", "male wolf" instead of generic "wolf", etc.)
     - CRITICAL: Only select mammals. The character will be animated speaking in photorealistic video — it MUST have lips, expressive eyes, and a face capable of human-like mouth movement.
     </animal_selection>
 
@@ -120,7 +122,7 @@ prompt:
     properties:
       animal:
         type: string
-        description: The MALE mammal name that best represents the team. MUST be a mammal with an expressive face suitable for photorealistic speaking animation (lips, eyes, facial muscles). Never a bird, reptile, fish, or insect. Always specify the male version (e.g., "male lion", "bull", "stallion", etc.) - animal name only, no explanation
+        description: The MALE mammal name that best represents the team. MUST be a mammal with an expressive face suitable for photorealistic speaking animation (lips, eyes, facial muscles). Never a bird, reptile, fish, insect, or horse/equine. Always specify the male version (e.g., "male lion", "bull", "male wolf", etc.) - animal name only, no explanation
       personality_description:
         type: string
         description: A short description (2-3 sentences) of the character's personality traits, based on the characteristics, culture, and behavior of the team's fanbase as described in the search results
