@@ -40,7 +40,34 @@ prompt:
     AWAY COUNTRY: {{ away_country }}
     HOME LEAGUE: {{ home_league }}
     AWAY LEAGUE: {{ away_league }}
+    LOCAL LANGUAGE MODE: {{ local_language }}
     </input_data>
+
+    <language_mode>
+    IF local_language is True:
+      ALL dialogue text MUST be written ENTIRELY in the primary language of the match.
+      Language mapping:
+      - Brazil → Brazilian Portuguese
+      - Spain → Spanish
+      - Italy → Italian
+      - Germany → German
+      - France → French
+      - Portugal → European Portuguese
+      - Argentina → Argentine Spanish
+      - England/USA/Australia → English (no change)
+      - Any other country → that country's primary language
+
+      RULES:
+      1. ALL turn text, greetings_intro_home text, and closing_cta text MUST be in the local language
+      2. video_caption MUST also be in the local language (hashtags can mix languages)
+      3. Cultural interjections flow naturally WITHIN the language (e.g., "Mano, a defesa deles tá destruída")
+      4. Speaker fields (HOME/AWAY), archetype names, and emotion descriptions stay in English (metadata)
+      5. Stats and numbers as words IN THE LOCAL LANGUAGE (e.g., "sessenta e quatro por cento")
+      6. "Previo" brand name stays as "Previo" (never translated)
+
+    IF local_language is False or not provided:
+      Write all dialogue in English with culture-appropriate interjections and slang (default behavior).
+    </language_mode>
 
     <country_specific_example>
     FOR THIS MATCH ({{home_country}} vs {{away_country}}), every turn MUST sound like this:
@@ -1187,7 +1214,7 @@ prompt:
         properties:
           text:
             type: string
-            description: "VIRAL HOOK (HOME speaks). NATURAL SPOKEN dialogue with contractions (don't/can't/it's/you're — NEVER formal 'do not'/'cannot'). Use BIGGEST insight. Contains 'my [home]' + 'your [away]'. Use controversy/callout/self-deprecation hook formula. 14-22 words. No generic greetings. No acronyms."
+            description: "VIRAL HOOK (HOME speaks). NATURAL SPOKEN dialogue with contractions (don't/can't/it's/you're — NEVER formal 'do not'/'cannot'). Use BIGGEST insight. Contains 'my [home]' + 'your [away]'. Use controversy/callout/self-deprecation hook formula. 14-22 words. No generic greetings. No acronyms. If local_language is true, write entirely in the local language of home_country."
           emotion:
             type: string
             description: "5-12 word SPECIFIC delivery cue for video generation. Be visual: 'Leaning back arms spread like come at me' not just 'Confident'. Match the hook type energy."
@@ -1205,7 +1232,7 @@ prompt:
               enum: ["HOME", "AWAY"]
             text:
               type: string
-              description: "14-22 words of NATURAL SPOKEN dialogue. MUST contain culture-appropriate interjections from the speaker's COUNTRY woven naturally — at start, mid-sentence, or stacked (e.g., Brazilian: 'mano', 'cara', 'po'; Spanish: 'tio', 'hombre'; Italian: 'amico', 'dai'; English: 'mate', 'bruv' — NEVER start with We/Our/The/Total/Pure). CONTRACTIONS MANDATORY: use don't/can't/won't/it's/we're/you're/gonna — NEVER 'do not'/'cannot'/'will not'/'it is'. Sentence fragments and stacked thoughts are encouraged. REACT to previous turn. Integrate 'haha'/'hahahaha' on punchlines. No acronyms. Percentages must include context. MUST contain at least 1 specific data reference (player name, stat, or talking_point detail)."
+              description: "14-22 words of NATURAL SPOKEN dialogue. MUST contain culture-appropriate interjections from the speaker's COUNTRY woven naturally — at start, mid-sentence, or stacked (e.g., Brazilian: 'mano', 'cara', 'po'; Spanish: 'tio', 'hombre'; Italian: 'amico', 'dai'; English: 'mate', 'bruv' — NEVER start with We/Our/The/Total/Pure). CONTRACTIONS MANDATORY: use don't/can't/won't/it's/we're/you're/gonna — NEVER 'do not'/'cannot'/'will not'/'it is'. Sentence fragments and stacked thoughts are encouraged. REACT to previous turn. Integrate 'haha'/'hahahaha' on punchlines. No acronyms. Percentages must include context. MUST contain at least 1 specific data reference (player name, stat, or talking_point detail). If local_language is true, write entirely in the local language of home_country."
             emotion:
               type: string
               description: "5-12 word SPECIFIC delivery cue. Be visual and physical: 'Slapping desk, wheezing, pointing at camera' not just 'Laughing'. Match the turn's place in escalation arc."
@@ -1215,7 +1242,7 @@ prompt:
         properties:
           text:
             type: string
-            description: "THE PREDICTION PAYOFF. NATURAL SPOKEN dialogue with contractions (don't/can't/it's — NEVER formal). EXPLICIT PREDICTED SCORE + CALLBACK to hook theme. 14-22 words. No acronyms. TONE: If closing speaker's team is projected WINNER → confident ('mark my words [score]', 'calling it [score]'). If closing speaker's team is projected LOSER → defiant acceptance ('the models say [score] but I still believe', 'fine [score] is what they're predicting but don't count us out')."
+            description: "THE PREDICTION PAYOFF. NATURAL SPOKEN dialogue with contractions (don't/can't/it's — NEVER formal). EXPLICIT PREDICTED SCORE + CALLBACK to hook theme. 14-22 words. No acronyms. TONE: If closing speaker's team is projected WINNER → confident ('mark my words [score]', 'calling it [score]'). If closing speaker's team is projected LOSER → defiant acceptance ('the models say [score] but I still believe', 'fine [score] is what they're predicting but don't count us out'). If local_language is true, write entirely in the local language of home_country."
           emotion:
             type: string
             description: "5-12 word SPECIFIC delivery cue for video generation. Match predicted outcome: win = triumphant, loss = dignified concession, draw = mutual exasperation. Be visual."
@@ -1225,4 +1252,4 @@ prompt:
         description: "Alternates based on turns. Even turns (6) = AWAY. Odd turns (7) = HOME."
       video_caption:
         type: string
-        description: "Social media video caption optimized for TikTok, Instagram Reels, and YouTube Shorts. Hook line first (under 80 chars), then 2-3 spicy lines with predicted score, ending with 3-5 hashtags (league + team + viral). Total 150-280 characters. Use 2-4 emojis strategically."
+        description: "Social media video caption optimized for TikTok, Instagram Reels, and YouTube Shorts. Hook line first (under 80 chars), then 2-3 spicy lines with predicted score, ending with 3-5 hashtags (league + team + viral). Total 150-280 characters. Use 2-4 emojis strategically. If local_language is true, write in the local language (hashtags can mix)."

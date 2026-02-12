@@ -10,6 +10,7 @@ agent:
     status: "inactive"
   context-agent:
     eventCode: "$.get('eventCode')"
+    local_language: "$.get('local_language', False)"
   workflows:
 
     # 1. Generate the Twitter thread
@@ -26,6 +27,7 @@ agent:
       description: Generate a HOME vs AWAY podcast dialogue script for the specified match
       inputs:
         eventCode: $.get('eventCode')
+        local_language: $.get('local_language', False)
       outputs:
         podcast_script_document_id: $.get('podcast_script_document_id')
         podcast_script_ready: $.get('workflow-status', 'skipped') == 'executed'
@@ -37,6 +39,7 @@ agent:
       condition: $.get('podcast_script_ready') == True
       inputs:
         eventCode: $.get('eventCode')
+        local_language: $.get('local_language', False)
       outputs:
         podcast_videos_document_id: $.get('podcast_videos_document_id')
         final_video_url: $.get('final_video_url')

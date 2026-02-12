@@ -11,6 +11,7 @@ workflow:
       api_key: "$TEMP_CONTEXT_VARIABLE_GOOGLE_GENERATIVE_AI_API_KEY"
   inputs:
     eventCode: "$.get('eventCode')"
+    local_language: "$.get('local_language', False)"
   outputs:
     workflow-status: "$.get('workflow_executed_status', 'executed')"
     podcast_script_document_id: "$.get('podcast_script_document_id')"
@@ -79,6 +80,7 @@ workflow:
         away_country: "$.get('talking_points', {}).get('away_country', '')"
         home_league: "$.get('talking_points', {}).get('home_league', '')"
         away_league: "$.get('talking_points', {}).get('away_league', '')"
+        local_language: "$.get('local_language', False)"
       outputs:
         podcast_script: "$"
         video_caption: "$.get('video_caption', '')"
@@ -100,6 +102,7 @@ workflow:
             'talking_points': $.get('talking_points'),
             'script': $.get('podcast_script'),
             'video_caption': $.get('video_caption', ''),
+            'local_language': $.get('local_language', False),
             'timestamp': datetime.utcnow().isoformat()
           }
       metadata:
