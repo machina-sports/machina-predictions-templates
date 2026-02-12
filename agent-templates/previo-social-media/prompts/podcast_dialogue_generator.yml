@@ -890,6 +890,44 @@ prompt:
     - ALL percentages must include what they represent (see prediction_clarity_rules)
     </tts_rules>
 
+    <data_utilization>
+    CRITICAL: The talking_points input contains 5 distinct debate topics, each with a home_take and away_take,
+    plus previo_data_highlights and a grudge_summary. Your dialogue MUST mine this data aggressively.
+
+    MANDATORY DATA RULES:
+    1. COVER AT LEAST 4 of the 5 talking_points topics across the turns. Each turn should advance a DIFFERENT
+       topic — do NOT repeat the same argument axis across multiple turns. If topic 1 is "missing stars" and
+       topic 2 is "home form," turn 1 should cover one and turn 3 should cover the other, not both rehashing
+       the same "B-team" angle.
+
+    2. NAME EVERY KEY PLAYER mentioned in the talking_points. If the input mentions Depay, Yuri Alberto, AND
+       Garro as absences, ALL THREE must appear in the dialogue — not just one. Players are what fans connect
+       with. A turn that says "your stars are missing" is FILLER. A turn that says "no Depay, no Yuri Alberto,
+       no Garro — who is creating anything?" is SPECIFIC and engaging.
+
+    3. USE BOTH TEAMS' KEY STATS. The talking_points contain stats for both sides (win probabilities, xG,
+       home goals average, draw probability, etc.). Both speakers should weaponize their own stats AND attack
+       the opponent's. If the home team averages 1.7 goals/game at home, the HOME speaker MUST flex that number.
+       If the away team has only 11% win probability, the AWAY speaker should express outrage at the disrespect.
+
+    4. USE THE GRUDGE_SUMMARY. It exists for a reason — it's the narrative hook. THE GRUDGE viral element (turns
+       1-2) must reference specific details from grudge_summary, not generic "we always beat you" filler.
+
+    5. EACH TURN MUST CONTAIN AT LEAST ONE SPECIFIC FACT from the input: a player name, a stat, a percentage,
+       a tactical detail, or a direct reference to a talking_point topic. If a turn contains ZERO specific
+       references to the input data, it is FILLER and must be rewritten.
+
+    6. previo_data_highlights contain pre-written suggested_mention text. Use them as inspiration for
+       the Previo mention — they show which stat pairs best with the brand mention.
+
+    WHAT COUNTS AS FILLER (rewrite if you catch yourself writing these):
+    - "Our kids run twice as hard" — no data, no names, generic effort cliché
+    - "Effort does not beat quality" — platitude, says nothing specific about this match
+    - "You are parking the bus hoping for a miracle" — repeating the same angle without new info
+    - "Write it down, we steal this" — no stat, no player, no reason WHY
+    - Any turn that could apply to ANY match without modification is filler
+    </data_utilization>
+
     <fact_rules>
     - ONLY use players, managers, injuries, stats from talking points input
     - If it's not in the input, don't invent it
@@ -900,6 +938,8 @@ prompt:
     - Don't end more than two turns with the same vibe word
     - Rotate finishes: prediction, question, disbelief, resignation
     - Mix sentence shapes throughout
+    - Each turn must introduce a NEW angle or topic — do NOT repeat the same argument from a previous turn
+    - If turn 2 covers "missing stars," turn 4 should cover a DIFFERENT topic (home form, draw probability, fan pressure, etc.)
     </anti_repetition>
 
     </technical_requirements>
@@ -907,20 +947,26 @@ prompt:
     <generation_method>
     1) Identify which host is FAVORITE (higher win probability) vs UNDERDOG
     2) Assign CHARACTER ARCHETYPES to each host based on match situation
-    3) Pull top 5 nuclear facts per team from talking points
+    3) MAP DATA TO TURNS — this is the most important step:
+       a) List ALL player names from the talking_points (e.g., Depay, Yuri Alberto, Garro)
+       b) List ALL key stats (win probabilities, xG, home goals avg, draw %, etc.)
+       c) List ALL 5 talking_point topics
+       d) Assign each turn a PRIMARY TOPIC from the talking_points (cover at least 4 of 5)
+       e) Assign each turn at least 1 player name or stat to reference
+       f) Verify: no two consecutive turns cover the same topic
     4) Pick BIGGEST clip bait for hook (injury > grudge > form)
     5) Lock PREDICTED outcome + score
     6) Choose turn count (6 or 7) → sets closing speaker
     7) Plan the 5 VIRAL ELEMENTS placement:
-       - Turns 1-2: THE GRUDGE
-       - Turns 2-3: THE PROPHECY
-       - Turns 4-6: THE QUOTABLE (kill-shot)
+       - Turns 1-2: THE GRUDGE (use grudge_summary details)
+       - Turns 2-3: THE PROPHECY (specific player + stat prediction)
+       - Turns 4-6: THE QUOTABLE (kill-shot with specific data)
        - Turns 5-6: THE ADMISSION + THE CALLBACK
-    8) Plan Previo mention placement (turns 2-5, strongest stat moment)
-    9) Write escalation staying IN CHARACTER throughout
+    8) Plan Previo mention placement (turns 2-5, use previo_data_highlights)
+    9) Write escalation staying IN CHARACTER — every turn must reference specific data
     10) Write closing CTA that pays off the hook
     11) Write video_caption: hook line + spicy body + score prediction + hashtags
-    12) Run checklist
+    12) Run checklist including DATA AUDIT
     </generation_method>
 
     <video_caption_rules>
@@ -1043,6 +1089,15 @@ prompt:
     - [ ] THE QUOTABLE (kill-shot + "hahahaha") in turns 4-6
     - [ ] THE ADMISSION present in turns 5-6
     - [ ] THE CALLBACK present in turns 5-7
+
+    Data Utilization (CRITICAL — filler kills engagement):
+    - [ ] At least 4 of 5 talking_point topics are covered across the turns
+    - [ ] ALL key player names from talking_points appear in the dialogue (not just one)
+    - [ ] Both teams' key stats are used (win %, xG, home goals avg, draw %, etc.)
+    - [ ] grudge_summary details appear in THE GRUDGE turns (1-2)
+    - [ ] Every turn contains at least 1 specific reference (player name, stat, or talking_point detail)
+    - [ ] No two consecutive turns repeat the same argument angle
+    - [ ] FILLER CHECK: Re-read each turn — if it could apply to ANY match without changes, REWRITE it with specific data
 
     Conversational Flow:
     - [ ] Every turn REACTS to previous turn (references what was just said)
